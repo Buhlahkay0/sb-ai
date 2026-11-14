@@ -4,6 +4,9 @@ import random
 ROWS = 5
 COLS = 4
 BASE_HEALTH = 20
+FIRST_PLAYER_MANA = 3
+SECOND_PLAYER_MANA = 4
+MANA_CAP = 10
 
 
 class Unit:
@@ -56,9 +59,10 @@ class Board:
 
 
 class PlayerState:
-    def __init__(self):
+    def __init__(self, max_mana):
         self.base_health = BASE_HEALTH
-        self.mana = 0
+        self.max_mana = max_mana
+        self.mana = max_mana
         self.hand = []
         self.deck = {}
         self.cycled_this_turn = False
@@ -67,10 +71,11 @@ class PlayerState:
 class GameState:
     def __init__(self, seed):
         self.board = Board()
-        self.players = [PlayerState(), PlayerState()]
+        self.players = [PlayerState(FIRST_PLAYER_MANA), PlayerState(SECOND_PLAYER_MANA)]
         self.rng = random.Random(seed)
         self.current_player = 0
         self.turn = 1
+        self.winner = None
 
     def clone(self):
         return copy.deepcopy(self)
