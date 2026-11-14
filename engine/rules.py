@@ -1,4 +1,5 @@
-from engine.state import COLS, MANA_CAP, ROWS
+from engine.actions import Action
+from engine.state import COLS, MANA_CAP, ROWS, Unit
 
 
 def opponent(player):
@@ -76,9 +77,12 @@ def fight(state, row, col, target_row, target_col):
         state.board.remove(target_row, target_col)
     if attacker.strength == 0:
         state.board.remove(row, col)
-    elif defender.strength == 0:
+        return False
+    if defender.strength == 0:
         state.board.remove(row, col)
         state.board.place(target_row, target_col, attacker)
+        return True
+    return False
 
 
 def attack_base(state, row, col):
@@ -88,3 +92,130 @@ def attack_base(state, row, col):
     state.board.remove(row, col)
     if enemy.base_health == 0:
         state.winner = unit.owner
+
+
+def baseline(player):
+    if player == 0:
+        return ROWS - 1
+    return 0
+
+
+def frontline(state, player):
+    front = baseline(player)
+    for row, col, unit in state.board.units():
+        if unit.owner == player:
+            if player == 0 and row < front:
+                front = row
+            if player == 1 and row > front:
+                front = row
+
+    # Prevent placement at baseline
+    if player == 0:
+        return max(front, 1)
+    return min(front, ROWS - 2)
+
+
+def placement_tiles(state, player):
+    front = frontline(state, player)
+    back = baseline(player)
+    tiles = []
+    for row in range(min(front, back), max(front, back) + 1):
+        for col in range(COLS):
+            if state.board.get(row, col) is None:
+                tiles.append((row, col))
+    return tiles
+
+
+def inward(col):
+    if col < COLS // 2:
+        return col + 1
+    return col - 1
+
+
+def outward(col):
+    if col < COLS // 2:
+        return col - 1
+    return col + 1
+
+
+def is_enemy(state, row, col, player):
+    if not state.board.in_bounds(row, col):
+        return False
+    unit = state.board.get(row, col)
+    return unit is not None and unit.owner != player
+
+
+def initial_movement(state, row, col, steps):
+    player = state.board.get(row, col).owner
+    for step in range(steps):
+        next_row = row + forward(player)
+
+        if not state.board.in_bounds(next_row, col):
+            attack_base(state, row, col)
+            return
+
+        if is_enemy(state, next_row, col, player):
+            if not fight(state, row, col, next_row, col):
+                return
+            row = next_row
+        elif is_enemy(state, row, inward(col), player):
+            if not fight(state, row, col, row, inward(col)):
+                return
+            col = inward(col)
+        elif is_enemy(state, row, outward(col), player):
+            if not fight(state, row, col, row, outward(col)):
+                return
+            col = outward(col)
+        elif state.board.get(next_row, col) is None:
+            unit = state.board.remove(row, col)
+            state.board.place(next_row, col, unit)
+            row = next_row
+        else:
+            return
+
+
+def play_unit(state, card_id, row, col):
+    player_index = state.current_player
+    player = state.players[player_index]
+
+    if card_id not in player.hand:
+        raise ValueError(f"{card_id} is not in hand")
+    card = state.cards[card_id]
+    if card.card_type != "unit":
+        raise ValueError(f"{card_id} is not a unit")
+    if card.cost > player.mana:
+        raise ValueError(f"not enough mana for {card_id}")
+    if (row, col) not in placement_tiles(state, player_index):
+        raise ValueError(f"cannot place on ({row}, {col})")
+
+    player.mana -= card.cost
+    player.hand.remove(card_id)
+    state.board.place(row, col, Unit(player_index, card_id, card.strength))
+    initial_movement(state, row, col, card.movement)
+
+
+def legal_actions(state):
+    if state.winner is not None:
+        return []
+
+    player_index = state.current_player
+    player = state.players[player_index]
+    tiles = placement_tiles(state, player_index)
+
+    actions = []
+    for card_id in player.hand:
+        card = state.cards[card_id]
+        if card.card_type == "unit" and card.cost <= player.mana:
+            for row, col in tiles:
+                actions.append(Action("play", card_id, row, col))
+    actions.append(Action("end_turn"))
+    return actions
+
+
+def apply_action(state, action):
+    if action.kind == "play":
+        play_unit(state, action.card_id, action.row, action.col)
+    elif action.kind == "end_turn":
+        end_turn(state)
+    else:
+        raise ValueError(f"unknown action: {action.kind}")

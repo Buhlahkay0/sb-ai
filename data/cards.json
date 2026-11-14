@@ -1,1 +1,30 @@
-{}
+{
+    "recruits": {
+        "name": "Recruits",
+        "type": "unit",
+        "cost": 2,
+        "strength": 1,
+        "movement": 1
+    },
+    "sailors": {
+        "name": "Sailors",
+        "type": "unit",
+        "cost": 3,
+        "strength": 3,
+        "movement": 1
+    },
+    "runners": {
+        "name": "Runners",
+        "type": "unit",
+        "cost": 4,
+        "strength": 3,
+        "movement": 2
+    },
+    "guards": {
+        "name": "Guards",
+        "type": "unit",
+        "cost": 4,
+        "strength": 6,
+        "movement": 0
+    }
+}

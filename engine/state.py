@@ -6,7 +6,7 @@ COLS = 4
 BASE_HEALTH = 20
 FIRST_PLAYER_MANA = 3
 SECOND_PLAYER_MANA = 4
-MANA_CAP = 10
+MANA_CAP = 99
 
 
 class Unit:
@@ -69,7 +69,10 @@ class PlayerState:
 
 
 class GameState:
-    def __init__(self, seed):
+    def __init__(self, seed, cards=None):
+        if cards is None:
+            cards = {}
+        self.cards = cards
         self.board = Board()
         self.players = [PlayerState(FIRST_PLAYER_MANA), PlayerState(SECOND_PLAYER_MANA)]
         self.rng = random.Random(seed)
