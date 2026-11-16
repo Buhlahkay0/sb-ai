@@ -1,0 +1,506 @@
+:root {
+  --page: #f5f2ec;
+  --panel: #ffffff;
+  --border: #e4ded3;
+  --text: #2f2b26;
+  --muted: #7a7268;
+  --tile: #ebe5da;
+  --board: #ddd5c7;
+  --legal: #dcefd9;
+  --legal-ring: #8cc285;
+  --accent: #4f7fb5;
+  --accent-hover: #44709f;
+
+  --friendly-fill: #8fb8e0;
+  --friendly-stroke: #5a8fc4;
+  --friendly-text: #1f3f63;
+  --enemy-fill: #eba3a0;
+  --enemy-stroke: #cf7470;
+  --enemy-text: #5e2422;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: #cfc6b8;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+select {
+  font: inherit;
+  margin-left: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.hint,
+.seed {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.error {
+  color: #b04a45;
+}
+
+/* Menu */
+
+.menu {
+  max-width: 420px;
+  margin: 15vh auto 0;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.menu h1 {
+  font-size: 40px;
+}
+
+.menu p {
+  color: var(--muted);
+}
+
+.menu-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* Layout */
+
+/* The app is exactly one screen tall. The board takes whatever height is left over. */
+.app {
+  max-width: 980px;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+header .status {
+  flex: 1;
+  color: var(--muted);
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px;
+}
+
+.play-area {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 140px;
+    gap: 12px;
+  }
+}
+
+/* Board */
+
+.board-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  container-type: size;
+}
+
+.board {
+  /* Tiles are as big as the space allows, up to 88px */
+  --tile-size: min(88px, (100cqh - 44px) / 5, (100cqw - 38px) / 4);
+  display: grid;
+  grid-template-columns: repeat(4, var(--tile-size));
+  gap: 6px;
+  padding: 10px;
+  background: var(--board);
+  border-radius: 14px;
+}
+
+.tile {
+  width: var(--tile-size);
+  height: var(--tile-size);
+  padding: 4px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tile);
+}
+
+.tile.legal {
+  background: var(--legal);
+  box-shadow: inset 0 0 0 2px var(--legal-ring);
+}
+
+.unit {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.unit polygon {
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.unit text {
+  text-anchor: middle;
+}
+
+.unit-strength {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.unit-type {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.unit.friendly polygon {
+  fill: var(--friendly-fill);
+  stroke: var(--friendly-stroke);
+}
+
+.unit.friendly text {
+  fill: var(--friendly-text);
+}
+
+.unit.enemy polygon {
+  fill: var(--enemy-fill);
+  stroke: var(--enemy-stroke);
+}
+
+.unit.enemy text {
+  fill: var(--enemy-text);
+}
+
+/* Player info */
+
+.player-info {
+  width: min(382px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.player-info.active {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-color: transparent;
+}
+
+.player-name {
+  font-weight: 600;
+  min-width: 70px;
+}
+
+.player-info.friendly .player-name {
+  color: var(--friendly-text);
+}
+
+.player-info.enemy .player-name {
+  color: var(--enemy-text);
+}
+
+.health {
+  flex: 1;
+}
+
+.mana,
+.hand-size {
+  color: var(--muted);
+}
+
+/* Hand */
+
+.hand {
+  width: min(478px, 100%);
+  display: flex;
+  gap: 10px;
+}
+
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-body {
+  width: 100%;
+  height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  border-radius: 10px;
+  transition: transform 0.1s;
+}
+
+.card.selected .card-body {
+  border: 2px solid var(--accent);
+  transform: translateY(-4px);
+}
+
+.card-cost {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.card-name {
+  font-weight: 600;
+}
+
+.card-type {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-stats {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cycle {
+  padding: 2px;
+  font-size: 12px;
+}
+
+.turn-controls {
+  width: min(382px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Winner */
+
+.winner {
+  width: min(382px, 100%);
+  padding: 12px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  background: #e3f0e1;
+  color: #2f5d34;
+  border-radius: 10px;
+}
+
+/* Move log */
+
+.move-log {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.move-log h2 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.move-log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.move-log li {
+  padding: 5px 8px;
+  margin-bottom: 4px;
+  border-left: 3px solid var(--friendly-stroke);
+  background: #f3f7fb;
+}
+
+.move-log li.enemy {
+  border-left-color: var(--enemy-stroke);
+  background: #fbf3f2;
+}
+
+.move-log .seed {
+  margin: 10px 0 0;
+}
+
+/* Card details popup */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(47, 43, 38, 0.35);
+}
+
+.details {
+  width: 280px;
+  padding: 20px;
+  background: var(--panel);
+  border-radius: 14px;
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.details-header .card-cost {
+  position: static;
+}
+
+.details-type {
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.details dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 16px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.details dt {
+  color: var(--muted);
+}
+
+.details dd {
+  margin: 0;
+  text-align: right;
+}
+
+.ability {
+  padding: 10px;
+  background: var(--page);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Short screens: shrink everything around the board so the board keeps its space */
+
+@media (max-height: 760px) {
+  .app {
+    padding: 10px 16px;
+  }
+
+  header {
+    margin-bottom: 6px;
+  }
+
+  .play-area {
+    gap: 6px;
+  }
+
+  .player-info {
+    padding: 4px 10px;
+  }
+
+  .card-body {
+    height: 68px;
+  }
+
+  .card-stats {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .turn-controls {
+    justify-content: flex-end;
+  }
+
+  .turn-controls .hint {
+    display: none;
+  }
+}

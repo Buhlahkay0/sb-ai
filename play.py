@@ -1,8 +1,9 @@
 import random
 
 from agents.random_agent import RandomAgent
+from engine.describe import describe
 from engine.render import render
-from engine.rules import apply_action, legal_actions
+from engine.rules import apply_action, find_action
 from engine.setup import new_game
 
 DECK = "starter"
@@ -72,23 +73,6 @@ def show_hand(state):
 
 def is_card_number(text, player):
     return text.isdigit() and int(text) >= 1 and int(text) <= len(player.hand)
-
-
-def find_action(state, kind, card_id=None, row=None, col=None):
-    for action in legal_actions(state):
-        if action.kind == kind and action.card_id == card_id and action.row == row and action.col == col:
-            return action
-    return None
-
-
-def describe(state, action):
-    if action.kind == "play":
-        name = state.cards[action.card_id].name
-        return f"plays {name} at ({action.row}, {action.col})"
-    if action.kind == "cycle":
-        name = state.cards[action.card_id].name
-        return f"cycles {name}"
-    return "ends turn"
 
 
 if __name__ == "__main__":

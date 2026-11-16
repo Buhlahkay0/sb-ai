@@ -249,3 +249,10 @@ def apply_action(state, action):
         end_turn(state)
     else:
         raise ValueError(f"unknown action: {action.kind}")
+
+
+def find_action(state, kind, card_id=None, row=None, col=None):
+    for action in legal_actions(state):
+        if action.kind == kind and action.card_id == card_id and action.row == row and action.col == col:
+            return action
+    return None

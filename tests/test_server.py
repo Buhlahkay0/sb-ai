@@ -1,0 +1,86 @@
+from engine.setup import new_game
+from server import app
+
+
+def start(mode):
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": mode}).get_json()
+    return client, data
+
+
+def test_human_game_starts_on_the_human_turn():
+    client, data = start("human_vs_ai")
+    state = data["state"]
+    assert state["current_player"] == 0
+    assert len(state["players"][0]["hand"]) == 4
+    assert state["legal_actions"][-1]["kind"] == "end_turn"
+
+
+def test_ai_hand_is_hidden_from_the_human():
+    client, data = start("human_vs_ai")
+    ai = data["state"]["players"][1]
+    assert "hand" not in ai
+    assert ai["hand_size"] == 4
+
+
+def test_unknown_mode_is_rejected():
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "chess"})
+    assert response.status_code == 400
+
+
+def test_illegal_move_is_rejected():
+    client, data = start("human_vs_ai")
+    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "play", "card_id": "recruits", "row": 0, "col": 0})
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "That move isn't allowed"
+
+
+def test_ending_turn_lets_the_ai_play():
+    client, data = start("human_vs_ai")
+    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "end_turn"})
+    result = response.get_json()
+    assert response.status_code == 200
+    assert result["log"][0] == {"player": 0, "text": "ends turn"}
+    if result["state"]["winner"] is None:
+        assert result["state"]["current_player"] == 0
+        assert result["log"][-1] == {"player": 1, "text": "ends turn"}
+
+
+def test_spectator_sees_both_hands_and_steps_one_move():
+    client, data = start("ai_vs_ai")
+    for player in data["state"]["players"]:
+        assert len(player["hand"]) == 4
+    assert data["state"]["legal_actions"] == []
+
+    result = client.post(f"/api/games/{data['game_id']}/step").get_json()
+    assert len(result["log"]) == 1
+
+
+def test_human_game_cannot_be_stepped():
+    client, data = start("human_vs_ai")
+    response = client.post(f"/api/games/{data['game_id']}/step")
+    assert response.status_code == 400
+
+
+def test_unknown_game_is_404():
+    client = app.test_client()
+    assert client.get("/api/games/nope").status_code == 404
+
+
+def test_cards_include_unit_type():
+    client, data = start("human_vs_ai")
+    assert data["state"]["cards"]["sailors"]["unit_type"] == "Pirate"
+    assert data["state"]["cards"]["recruits"]["unit_type"] == "Knight"
+
+
+def test_first_player_is_random_and_gets_three_mana():
+    firsts = []
+    for seed in range(20):
+        state = new_game(seed, "starter")
+        first = state.current_player
+        firsts.append(first)
+        assert state.players[first].max_mana == 3
+        assert state.players[1 - first].max_mana == 4
+    assert 0 in firsts
+    assert 1 in firsts

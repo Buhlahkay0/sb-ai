@@ -3,7 +3,7 @@ import random
 
 ROWS = 5
 COLS = 4
-BASE_HEALTH = 20
+BASE_HEALTH = 10
 FIRST_PLAYER_MANA = 3
 SECOND_PLAYER_MANA = 4
 MANA_CAP = 99
@@ -69,14 +69,17 @@ class PlayerState:
 
 
 class GameState:
-    def __init__(self, seed, cards=None):
+    def __init__(self, seed, cards=None, first_player=0):
         if cards is None:
             cards = {}
         self.cards = cards
         self.board = Board()
-        self.players = [PlayerState(FIRST_PLAYER_MANA), PlayerState(SECOND_PLAYER_MANA)]
+        if first_player == 0:
+            self.players = [PlayerState(FIRST_PLAYER_MANA), PlayerState(SECOND_PLAYER_MANA)]
+        else:
+            self.players = [PlayerState(SECOND_PLAYER_MANA), PlayerState(FIRST_PLAYER_MANA)]
         self.rng = random.Random(seed)
-        self.current_player = 0
+        self.current_player = first_player
         self.turn = 1
         self.winner = None
 

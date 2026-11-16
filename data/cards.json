@@ -4,27 +4,31 @@
         "type": "unit",
         "cost": 2,
         "strength": 1,
-        "movement": 1
+        "movement": 1,
+        "unit_type": "Knight"
     },
     "sailors": {
         "name": "Sailors",
         "type": "unit",
         "cost": 3,
         "strength": 3,
-        "movement": 1
+        "movement": 1,
+        "unit_type": "Pirate"
     },
     "runners": {
         "name": "Runners",
         "type": "unit",
         "cost": 4,
         "strength": 3,
-        "movement": 2
+        "movement": 2,
+        "unit_type": "Knight"
     },
     "guards": {
         "name": "Guards",
         "type": "unit",
         "cost": 4,
         "strength": 6,
-        "movement": 0
+        "movement": 0,
+        "unit_type": "Knight"
     }
 }

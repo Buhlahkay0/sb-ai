@@ -1,4 +1,5 @@
 import json
+import random
 from pathlib import Path
 
 from engine.cards import load_cards
@@ -30,7 +31,8 @@ def new_game(seed, deck_name):
     for card_id in card_ids:
         deck_cards[card_id] = all_cards[card_id]
 
-    state = GameState(seed, deck_cards)
+    first_player = random.Random(seed).randrange(2)
+    state = GameState(seed, deck_cards, first_player)
     setup_deck(state, 0, card_ids)
     setup_deck(state, 1, card_ids)
     return state

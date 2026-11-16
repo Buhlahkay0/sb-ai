@@ -7,3 +7,7 @@ __pycache__/
 
 # Saved game logs and experiment output (regenerable from seeds)
 runs/
+
+# Web interface
+node_modules/
+dist/

@@ -2,13 +2,15 @@ import json
 
 
 class Card:
-    def __init__(self, card_id, name, card_type, cost, strength, movement):
+    def __init__(self, card_id, name, card_type, cost, strength, movement, unit_type=None, ability=""):
         self.card_id = card_id
         self.name = name
         self.card_type = card_type
         self.cost = cost
         self.strength = strength
         self.movement = movement
+        self.unit_type = unit_type
+        self.ability = ability
 
 
 def load_cards(path):
@@ -25,5 +27,7 @@ def load_cards(path):
             info["cost"],
             info.get("strength", 0),
             info.get("movement", 0),
+            info.get("unit_type"),
+            info.get("ability", ""),
         )
     return cards
