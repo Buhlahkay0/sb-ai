@@ -1,4 +1,5 @@
 from engine.actions import Action
+from engine.draw import draw_card, fill_hand, return_to_deck
 from engine.state import COLS, MANA_CAP, ROWS, Unit
 
 
@@ -26,6 +27,7 @@ def movement_order(player):
 
 
 def end_turn(state):
+    fill_hand(state, state.current_player)
     player = state.players[state.current_player]
     player.max_mana = min(player.max_mana + 1, MANA_CAP)
     state.current_player = opponent(state.current_player)
@@ -190,8 +192,25 @@ def play_unit(state, card_id, row, col):
 
     player.mana -= card.cost
     player.hand.remove(card_id)
+    return_to_deck(state, player_index, card_id)
     state.board.place(row, col, Unit(player_index, card_id, card.strength))
     initial_movement(state, row, col, card.movement)
+
+
+def cycle(state, card_id):
+    player_index = state.current_player
+    player = state.players[player_index]
+
+    if player.cycled_this_turn:
+        raise ValueError("already cycled this turn")
+    if card_id not in player.hand:
+        raise ValueError(f"{card_id} is not in hand")
+
+    # Draw before returning the card so it can't come straight back (matches Stormbound-Kitty)
+    player.hand.remove(card_id)
+    draw_card(state, player_index)
+    return_to_deck(state, player_index, card_id)
+    player.cycled_this_turn = True
 
 
 def legal_actions(state):
@@ -202,12 +221,21 @@ def legal_actions(state):
     player = state.players[player_index]
     tiles = placement_tiles(state, player_index)
 
-    actions = []
+    # A hand can hold copies of the same card, so only list each card once
+    unique_hand = []
     for card_id in player.hand:
+        if card_id not in unique_hand:
+            unique_hand.append(card_id)
+
+    actions = []
+    for card_id in unique_hand:
         card = state.cards[card_id]
         if card.card_type == "unit" and card.cost <= player.mana:
             for row, col in tiles:
                 actions.append(Action("play", card_id, row, col))
+    if not player.cycled_this_turn:
+        for card_id in unique_hand:
+            actions.append(Action("cycle", card_id))
     actions.append(Action("end_turn"))
     return actions
 
@@ -215,6 +243,8 @@ def legal_actions(state):
 def apply_action(state, action):
     if action.kind == "play":
         play_unit(state, action.card_id, action.row, action.col)
+    elif action.kind == "cycle":
+        cycle(state, action.card_id)
     elif action.kind == "end_turn":
         end_turn(state)
     else:

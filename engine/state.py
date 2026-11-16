@@ -64,7 +64,7 @@ class PlayerState:
         self.max_mana = max_mana
         self.mana = max_mana
         self.hand = []
-        self.deck = {}
+        self.deck = []
         self.cycled_this_turn = False
 
 
