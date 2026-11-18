@@ -1,20 +1,9 @@
 from engine.rules import legal_actions
-from engine.state import BASE_HEALTH, COLS, ROWS
+from engine.state import BASE_HEALTH
 
 
 def state_to_dict(state, viewer):
     """Viewer is the player index whose hand may be shown, or None for a spectator who sees both."""
-    board = []
-    for row in range(ROWS):
-        line = []
-        for col in range(COLS):
-            unit = state.board.get(row, col)
-            if unit is None:
-                line.append(None)
-            else:
-                line.append({"owner": unit.owner, "card_id": unit.card_id, "strength": unit.strength})
-        board.append(line)
-
     players = []
     for index in range(len(state.players)):
         player = state.players[index]
@@ -38,7 +27,7 @@ def state_to_dict(state, viewer):
         cards[card_id] = card_to_dict(state.cards[card_id])
 
     return {
-        "board": board,
+        "board": state.board.snapshot(),
         "players": players,
         "cards": cards,
         "current_player": state.current_player,

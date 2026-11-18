@@ -3,7 +3,6 @@ import random
 from flask import Flask, jsonify, request
 
 from agents.random_agent import RandomAgent
-from engine.describe import describe
 from engine.rules import apply_action, find_action
 from engine.serialize import state_to_dict
 from engine.setup import new_game
@@ -21,6 +20,7 @@ class Game:
         self.mode = mode
         self.seed = seed
         self.state = new_game(seed, DECK)
+        self.state.record_events = True
         self.agents = {}
         if mode == "human_vs_ai":
             self.viewer = HUMAN
@@ -31,28 +31,21 @@ class Game:
             self.agents[1] = RandomAgent(seed + 1)
 
 
-def play_move(game, action):
-    player = game.state.current_player
-    text = describe(game.state, action)
-    apply_action(game.state, action)
-    return {"player": player, "text": text}
-
-
 def play_ai_moves(game):
-    log = []
+    events = []
     while game.state.winner is None and game.state.current_player in game.agents:
         agent = game.agents[game.state.current_player]
-        log.append(play_move(game, agent.choose_action(game.state)))
-    return log
+        events.extend(apply_action(game.state, agent.choose_action(game.state)))
+    return events
 
 
-def game_data(game_id, game, log):
+def game_data(game_id, game, events):
     return {
         "game_id": game_id,
         "mode": game.mode,
         "seed": game.seed,
         "state": state_to_dict(game.state, game.viewer),
-        "log": log,
+        "events": events,
     }
 
 
@@ -70,10 +63,10 @@ def create_game():
     game = Game(mode, random.randrange(1000000))
     games[game_id] = game
 
-    log = []
+    events = []
     if mode == "human_vs_ai":
-        log = play_ai_moves(game)
-    return jsonify(game_data(game_id, game, log))
+        events = play_ai_moves(game)
+    return jsonify(game_data(game_id, game, events))
 
 
 @app.get("/api/games/<game_id>")
@@ -97,9 +90,9 @@ def take_action(game_id):
     if action is None:
         return error("That move isn't allowed", 400)
 
-    log = [play_move(game, action)]
-    log.extend(play_ai_moves(game))
-    return jsonify(game_data(game_id, game, log))
+    events = apply_action(game.state, action)
+    events.extend(play_ai_moves(game))
+    return jsonify(game_data(game_id, game, events))
 
 
 @app.post("/api/games/<game_id>/step")
@@ -110,11 +103,11 @@ def step_game(game_id):
     if game.mode != "ai_vs_ai":
         return error("Only AI vs AI games can be stepped", 400)
 
-    log = []
+    events = []
     if game.state.winner is None:
         agent = game.agents[game.state.current_player]
-        log.append(play_move(game, agent.choose_action(game.state)))
-    return jsonify(game_data(game_id, game, log))
+        events = apply_action(game.state, agent.choose_action(game.state))
+    return jsonify(game_data(game_id, game, events))
 
 
 if __name__ == "__main__":

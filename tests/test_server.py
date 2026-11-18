@@ -41,10 +41,15 @@ def test_ending_turn_lets_the_ai_play():
     response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "end_turn"})
     result = response.get_json()
     assert response.status_code == 200
-    assert result["log"][0] == {"player": 0, "text": "ends turn"}
+    events = result["events"]
+    assert events[0]["kind"] == "end_turn"
+    assert events[0]["player"] == 0
+    assert events[1]["kind"] == "turn_start"
+    assert events[1]["player"] == 1
     if result["state"]["winner"] is None:
         assert result["state"]["current_player"] == 0
-        assert result["log"][-1] == {"player": 1, "text": "ends turn"}
+        assert events[-1]["kind"] == "turn_start"
+        assert events[-1]["player"] == 0
 
 
 def test_spectator_sees_both_hands_and_steps_one_move():
@@ -54,7 +59,7 @@ def test_spectator_sees_both_hands_and_steps_one_move():
     assert data["state"]["legal_actions"] == []
 
     result = client.post(f"/api/games/{data['game_id']}/step").get_json()
-    assert len(result["log"]) == 1
+    assert len(result["events"]) >= 1
 
 
 def test_human_game_cannot_be_stepped():
@@ -84,3 +89,11 @@ def test_first_player_is_random_and_gets_three_mana():
         assert state.players[1 - first].max_mana == 4
     assert 0 in firsts
     assert 1 in firsts
+
+
+def test_events_carry_board_snapshots():
+    client, data = start("human_vs_ai")
+    result = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "end_turn"}).get_json()
+    for event in result["events"]:
+        assert len(event["board"]) == 5
+        assert len(event["base_health"]) == 2

@@ -27,6 +27,8 @@ def movement_order(player):
 
 
 def end_turn(state):
+    if state.record_events:
+        state.record({"kind": "end_turn", "player": state.current_player})
     fill_hand(state, state.current_player)
     player = state.players[state.current_player]
     player.max_mana = min(player.max_mana + 1, MANA_CAP)
@@ -39,6 +41,8 @@ def start_turn(state):
     player = state.players[state.current_player]
     player.mana = player.max_mana
     player.cycled_this_turn = False
+    if state.record_events:
+        state.record({"kind": "turn_start", "player": state.current_player})
     move_units(state, state.current_player)
 
 
@@ -61,8 +65,7 @@ def move_forward(state, row, col):
 
     target = state.board.get(next_row, col)
     if target is None:
-        state.board.remove(row, col)
-        state.board.place(next_row, col, unit)
+        move_unit(state, row, col, next_row, col)
     elif target.owner != unit.owner:
         fight(state, row, col, next_row, col)
 
@@ -74,26 +77,80 @@ def fight(state, row, col, target_row, target_col):
     damage = min(attacker.strength, defender.strength)
     attacker.strength -= damage
     defender.strength -= damage
+    if state.record_events:
+        state.record({
+            "kind": "attack",
+            "player": attacker.owner,
+            "unit": attacker.unit_id,
+            "card_id": attacker.card_id,
+            "from": [row, col],
+            "target": defender.unit_id,
+            "target_card_id": defender.card_id,
+            "to": [target_row, target_col],
+            "damage": damage,
+        })
 
+    # Defenders resolve first
     if defender.strength == 0:
-        state.board.remove(target_row, target_col)
+        remove_dead(state, target_row, target_col)
     if attacker.strength == 0:
-        state.board.remove(row, col)
+        remove_dead(state, row, col)
         return False
     if defender.strength == 0:
-        state.board.remove(row, col)
-        state.board.place(target_row, target_col, attacker)
+        move_unit(state, row, col, target_row, target_col)
         return True
     return False
 
 
 def attack_base(state, row, col):
     unit = state.board.get(row, col)
-    enemy = state.players[opponent(unit.owner)]
-    enemy.base_health = max(enemy.base_health - unit.strength, 0)
-    state.board.remove(row, col)
+    enemy_index = opponent(unit.owner)
+    enemy = state.players[enemy_index]
+    damage = unit.strength
+    enemy.base_health = max(enemy.base_health - damage, 0)
+    if state.record_events:
+        state.record({
+            "kind": "base_hit",
+            "player": unit.owner,
+            "unit": unit.unit_id,
+            "card_id": unit.card_id,
+            "from": [row, col],
+            "target_player": enemy_index,
+            "damage": damage,
+        })
+
+    remove_dead(state, row, col)
     if enemy.base_health == 0:
         state.winner = unit.owner
+        if state.record_events:
+            state.record({"kind": "game_over", "player": unit.owner})
+
+
+def move_unit(state, row, col, next_row, next_col):
+    unit = state.board.remove(row, col)
+    state.board.place(next_row, next_col, unit)
+    if state.record_events:
+        state.record({
+            "kind": "move",
+            "player": unit.owner,
+            "unit": unit.unit_id,
+            "card_id": unit.card_id,
+            "from": [row, col],
+            "to": [next_row, next_col],
+        })
+
+
+def remove_dead(state, row, col):
+    unit = state.board.remove(row, col)
+    if state.record_events:
+        state.record({
+            "kind": "die",
+            "player": unit.owner,
+            "unit": unit.unit_id,
+            "card_id": unit.card_id,
+            "strength": unit.strength,
+            "at": [row, col],
+        })
 
 
 def baseline(player):
@@ -169,8 +226,7 @@ def initial_movement(state, row, col, steps):
                 return
             col = outward(col)
         elif state.board.get(next_row, col) is None:
-            unit = state.board.remove(row, col)
-            state.board.place(next_row, col, unit)
+            move_unit(state, row, col, next_row, col)
             row = next_row
         else:
             return
@@ -193,7 +249,18 @@ def play_unit(state, card_id, row, col):
     player.mana -= card.cost
     player.hand.remove(card_id)
     return_to_deck(state, player_index, card_id)
-    state.board.place(row, col, Unit(player_index, card_id, card.strength))
+
+    unit = Unit(player_index, card_id, card.strength, state.next_unit_id)
+    state.next_unit_id += 1
+    state.board.place(row, col, unit)
+    if state.record_events:
+        state.record({
+            "kind": "place",
+            "player": player_index,
+            "unit": unit.unit_id,
+            "card_id": card_id,
+            "at": [row, col],
+        })
     initial_movement(state, row, col, card.movement)
 
 
@@ -211,6 +278,8 @@ def cycle(state, card_id):
     draw_card(state, player_index)
     return_to_deck(state, player_index, card_id)
     player.cycled_this_turn = True
+    if state.record_events:
+        state.record({"kind": "cycle", "player": player_index, "card_id": card_id})
 
 
 def legal_actions(state):
@@ -241,6 +310,8 @@ def legal_actions(state):
 
 
 def apply_action(state, action):
+    """Returns the events this action caused (empty unless state.record_events is on)."""
+    state.events = []
     if action.kind == "play":
         play_unit(state, action.card_id, action.row, action.col)
     elif action.kind == "cycle":
@@ -249,6 +320,7 @@ def apply_action(state, action):
         end_turn(state)
     else:
         raise ValueError(f"unknown action: {action.kind}")
+    return state.events
 
 
 def find_action(state, kind, card_id=None, row=None, col=None):

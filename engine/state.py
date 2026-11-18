@@ -10,10 +10,11 @@ MANA_CAP = 99
 
 
 class Unit:
-    def __init__(self, owner, card_id, strength):
+    def __init__(self, owner, card_id, strength, unit_id=None):
         self.owner = owner
         self.card_id = card_id
         self.strength = strength
+        self.unit_id = unit_id
 
 
 class Board:
@@ -52,6 +53,24 @@ class Board:
                     found.append((row, col, unit))
         return found
 
+    def snapshot(self):
+        rows = []
+        for row in range(ROWS):
+            line = []
+            for col in range(COLS):
+                unit = self.tiles[row][col]
+                if unit is None:
+                    line.append(None)
+                else:
+                    line.append({
+                        "id": unit.unit_id,
+                        "owner": unit.owner,
+                        "card_id": unit.card_id,
+                        "strength": unit.strength,
+                    })
+            rows.append(line)
+        return rows
+
     def check_tile(self, row, col):
         # Fix Python negative indexing
         if not self.in_bounds(row, col):
@@ -82,6 +101,16 @@ class GameState:
         self.current_player = first_player
         self.turn = 1
         self.winner = None
+        self.next_unit_id = 1
+
+        # Turn events off for search
+        self.record_events = False
+        self.events = []
+
+    def record(self, event):
+        event["board"] = self.board.snapshot()
+        event["base_health"] = [self.players[0].base_health, self.players[1].base_health]
+        self.events.append(event)
 
     def clone(self):
         return copy.deepcopy(self)

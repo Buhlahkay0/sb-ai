@@ -1,7 +1,18 @@
 import Unit from './Unit.jsx'
 
-export default function Board({ board, cards, legalTiles, onTileClick }) {
+// Which way an attacking unit lunges: -1, 0 or 1 for rows and columns
+function lungeDirection(event) {
+  if (event.kind === 'attack') {
+    return [event.to[0] - event.from[0], event.to[1] - event.from[1]]
+  }
+  // A base hit lunges off the board toward the enemy base
+  return [event.player === 0 ? -1 : 1, 0]
+}
+
+export default function Board({ board, cards, event, eventNumber, legalTiles, onTileClick }) {
   const tiles = []
+  const units = []
+
   for (let row = 0; row < board.length; row++) {
     for (let col = 0; col < board[row].length; col++) {
       const unit = board[row][col]
@@ -12,15 +23,57 @@ export default function Board({ board, cards, legalTiles, onTileClick }) {
           className={isLegal ? 'tile legal' : 'tile'}
           onClick={() => onTileClick(row, col, unit)}
           aria-label={`Tile ${row}, ${col}`}
-        >
-          {unit !== null && <Unit unit={unit} card={cards[unit.card_id]} />}
-        </button>
+        />
       )
+      if (unit !== null) {
+        units.push({ unit: unit, row: row, col: col })
+      }
     }
   }
+
+  // A unit that just died is no longer on the board, so draw it one last time while it fades out
+  if (event !== null && event.kind === 'die') {
+    const ghost = { id: `ghost-${event.unit}`, owner: event.player, card_id: event.card_id, strength: event.strength }
+    units.push({ unit: ghost, row: event.at[0], col: event.at[1], dying: true })
+  }
+
   return (
     <div className="board-area">
-      <div className="board">{tiles}</div>
+      <div className="board">
+        {tiles}
+        <div className="unit-layer">
+          {units.map(placed => {
+            const unit = placed.unit
+            let className = 'placed-unit'
+            let lunge = null
+            if (placed.dying) {
+              className += ' dying'
+            }
+            if (event !== null && (event.kind === 'attack' || event.kind === 'base_hit') && event.unit === unit.id) {
+              lunge = lungeDirection(event)
+            }
+            if (event !== null && event.kind === 'attack' && event.target === unit.id) {
+              className += ' hit'
+            }
+
+            return (
+              <div
+                key={unit.id}
+                className={className}
+                style={{ '--row': placed.row, '--col': placed.col }}
+              >
+                <div
+                  key={lunge === null ? 'still' : `lunge-${eventNumber}`}
+                  className={lunge === null ? 'unit-body' : 'unit-body lunge'}
+                  style={lunge === null ? undefined : { '--dy': lunge[0], '--dx': lunge[1] }}
+                >
+                  <Unit unit={unit} card={cards[unit.card_id]} />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }
