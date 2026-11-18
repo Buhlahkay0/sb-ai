@@ -202,3 +202,14 @@ def test_apply_action_plays_and_ends_turn():
     assert state.board.get(4, 2).card_id == "small"
     apply_action(state, Action("end_turn"))
     assert state.current_player == 1
+
+
+def test_load_cards_reads_faction_and_defaults_to_neutral(tmp_path):
+    path = tmp_path / "cards.json"
+    path.write_text(json.dumps({
+        "scout": {"name": "Scout", "type": "unit", "cost": 1, "strength": 2, "movement": 1, "faction": "Winter"},
+        "guard": {"name": "Guard", "type": "unit", "cost": 2, "strength": 4, "movement": 0},
+    }))
+    cards = load_cards(path)
+    assert cards["scout"].faction == "Winter"
+    assert cards["guard"].faction == "Neutral"

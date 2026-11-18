@@ -52,4 +52,16 @@ def card_to_dict(card):
         "movement": card.movement,
         "unit_type": card.unit_type,
         "ability": card.ability,
+        "faction": card.faction,
     }
+
+
+def events_for_viewer(events, viewer):
+    """Hide which card the opponent cycled. A spectator (viewer None) sees everything."""
+    result = []
+    for event in events:
+        if event["kind"] == "cycle" and viewer is not None and event["player"] != viewer:
+            event = dict(event)
+            event["card_id"] = None
+        result.append(event)
+    return result

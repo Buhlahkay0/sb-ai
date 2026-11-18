@@ -150,12 +150,13 @@ def test_duplicate_cards_are_listed_once():
     assert len(cycles) == 1
 
 
-def test_new_game_with_starter_deck():
-    state = new_game(1, "starter")
+def test_new_game_with_test_deck():
+    state = new_game(1, "test")
     for player in state.players:
         assert len(player.hand) == 4
         assert len(player.deck) == 8
-    assert sorted(state.cards) == ["guards", "recruits", "runners", "sailors"]
+    assert len(state.cards) == 12
+    assert sorted(state.deck_lists[0]) == sorted(state.cards)
 
 
 def test_load_deck_rejects_wrong_size(tmp_path):
@@ -173,7 +174,7 @@ def test_load_deck_rejects_unknown_card(tmp_path):
 
 
 def test_random_agents_finish_a_game():
-    state = new_game(3, "starter")
+    state = new_game(3, "test")
     agent = RandomAgent(seed=3)
     for i in range(5000):
         if state.winner is not None:

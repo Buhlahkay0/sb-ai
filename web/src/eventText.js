@@ -51,7 +51,7 @@ export function eventText(event, cards, mode) {
     case 'base_hit':
       return `${whose} ${card} hits ${lowerPossessive(event.target_player, mode)} base for ${event.damage}`
     case 'cycle':
-      return `${who} ${verb('cycle', event.player, mode)} ${card}`
+      return `${who} ${verb('cycle', event.player, mode)} ${card || 'a card'}`
     case 'game_over':
       return who === 'You' ? 'You win!' : `${who} wins!`
     default:

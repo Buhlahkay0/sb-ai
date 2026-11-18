@@ -103,6 +103,10 @@ class GameState:
         self.winner = None
         self.next_unit_id = 1
 
+        # Public information: each player's deck list and the cards they have played or cycled, in order
+        self.deck_lists = [[], []]
+        self.history = [[], []]
+
         # Turn events off for search
         self.record_events = False
         self.events = []

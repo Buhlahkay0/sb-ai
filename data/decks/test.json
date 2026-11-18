@@ -1,0 +1,17 @@
+{
+    "name": "Test",
+    "cards": [
+        "recruits_1",
+        "recruits_2",
+        "recruits_3",
+        "sailors_1",
+        "sailors_2",
+        "sailors_3",
+        "runners_1",
+        "runners_2",
+        "runners_3",
+        "guards_1",
+        "guards_2",
+        "guards_3"
+    ]
+}

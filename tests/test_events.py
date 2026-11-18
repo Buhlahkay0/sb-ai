@@ -124,8 +124,8 @@ def test_each_action_starts_with_a_fresh_event_list():
 
 
 def test_recording_events_does_not_change_the_game():
-    quiet = new_game(11, "starter")
-    loud = new_game(11, "starter")
+    quiet = new_game(11, "test")
+    loud = new_game(11, "test")
     loud.record_events = True
     quiet_agent = RandomAgent(11)
     loud_agent = RandomAgent(11)

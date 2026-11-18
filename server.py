@@ -4,10 +4,10 @@ from flask import Flask, jsonify, request
 
 from agents.random_agent import RandomAgent
 from engine.rules import apply_action, find_action
-from engine.serialize import state_to_dict
+from engine.serialize import events_for_viewer, state_to_dict
 from engine.setup import new_game
 
-DECK = "starter"
+DECK = "test"
 HUMAN = 0
 PORT = 5050
 
@@ -45,7 +45,7 @@ def game_data(game_id, game, events):
         "mode": game.mode,
         "seed": game.seed,
         "state": state_to_dict(game.state, game.viewer),
-        "events": events,
+        "events": events_for_viewer(events, game.viewer),
     }
 
 

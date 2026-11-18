@@ -6,7 +6,7 @@ from engine.render import render
 from engine.rules import apply_action, find_action
 from engine.setup import new_game
 
-DECK = "starter"
+DECK = "test"
 
 
 def main():

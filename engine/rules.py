@@ -249,6 +249,7 @@ def play_unit(state, card_id, row, col):
     player.mana -= card.cost
     player.hand.remove(card_id)
     return_to_deck(state, player_index, card_id)
+    state.history[player_index].append({"kind": "play", "card_id": card_id})
 
     unit = Unit(player_index, card_id, card.strength, state.next_unit_id)
     state.next_unit_id += 1
@@ -277,6 +278,7 @@ def cycle(state, card_id):
     player.hand.remove(card_id)
     draw_card(state, player_index)
     return_to_deck(state, player_index, card_id)
+    state.history[player_index].append({"kind": "cycle", "card_id": card_id})
     player.cycled_this_turn = True
     if state.record_events:
         state.record({"kind": "cycle", "player": player_index, "card_id": card_id})

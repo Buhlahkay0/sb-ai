@@ -31,7 +31,7 @@ def test_unknown_mode_is_rejected():
 
 def test_illegal_move_is_rejected():
     client, data = start("human_vs_ai")
-    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "play", "card_id": "recruits", "row": 0, "col": 0})
+    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "play", "card_id": "recruits_1", "row": 0, "col": 0})
     assert response.status_code == 400
     assert response.get_json()["error"] == "That move isn't allowed"
 
@@ -75,14 +75,14 @@ def test_unknown_game_is_404():
 
 def test_cards_include_unit_type():
     client, data = start("human_vs_ai")
-    assert data["state"]["cards"]["sailors"]["unit_type"] == "Pirate"
-    assert data["state"]["cards"]["recruits"]["unit_type"] == "Knight"
+    assert data["state"]["cards"]["sailors_2"]["unit_type"] == "Pirate"
+    assert data["state"]["cards"]["recruits_3"]["unit_type"] == "Knight"
 
 
 def test_first_player_is_random_and_gets_three_mana():
     firsts = []
     for seed in range(20):
-        state = new_game(seed, "starter")
+        state = new_game(seed, "test")
         first = state.current_player
         firsts.append(first)
         assert state.players[first].max_mana == 3
@@ -97,3 +97,20 @@ def test_events_carry_board_snapshots():
     for event in result["events"]:
         assert len(event["board"]) == 5
         assert len(event["base_health"]) == 2
+
+
+def test_ai_cycles_are_hidden_from_the_human():
+    client, data = start("human_vs_ai")
+    events = []
+    for i in range(10):
+        result = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "end_turn"}).get_json()
+        events.extend(result["events"])
+        if result["state"]["winner"] is not None:
+            break
+
+    ai_cycles = 0
+    for event in events:
+        if event["kind"] == "cycle" and event["player"] == 1:
+            assert event["card_id"] is None
+            ai_cycles += 1
+    assert ai_cycles > 0

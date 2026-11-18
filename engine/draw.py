@@ -11,17 +11,26 @@ def next_weight(weight):
     return weight * 1.6 + 100
 
 
+def opening_weights(count):
+    weights = []
+    weight = 1
+    for i in range(count):
+        weights.append(weight)
+        weight = next_weight(weight)
+    return weights
+
+
 def setup_deck(state, player_index, card_ids):
+    state.deck_lists[player_index] = list(card_ids)
     order = list(card_ids)
     state.rng.shuffle(order)
 
     player = state.players[player_index]
     player.deck = []
     player.hand = []
-    weight = 1
-    for card_id in order:
-        player.deck.append(DeckCard(card_id, weight))
-        weight = next_weight(weight)
+    weights = opening_weights(len(order))
+    for i in range(len(order)):
+        player.deck.append(DeckCard(order[i], weights[i]))
 
     fill_hand(state, player_index)
 

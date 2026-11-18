@@ -1,34 +1,110 @@
 {
-    "recruits": {
+    "recruits_1": {
         "name": "Recruits",
         "type": "unit",
         "cost": 2,
         "strength": 1,
         "movement": 1,
-        "unit_type": "Knight"
+        "unit_type": "Knight",
+        "faction": "Neutral"
     },
-    "sailors": {
+    "recruits_2": {
+        "name": "Recruits",
+        "type": "unit",
+        "cost": 2,
+        "strength": 1,
+        "movement": 1,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "recruits_3": {
+        "name": "Recruits",
+        "type": "unit",
+        "cost": 2,
+        "strength": 1,
+        "movement": 1,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "sailors_1": {
         "name": "Sailors",
         "type": "unit",
         "cost": 3,
         "strength": 3,
         "movement": 1,
-        "unit_type": "Pirate"
+        "unit_type": "Pirate",
+        "faction": "Neutral"
     },
-    "runners": {
+    "sailors_2": {
+        "name": "Sailors",
+        "type": "unit",
+        "cost": 3,
+        "strength": 3,
+        "movement": 1,
+        "unit_type": "Pirate",
+        "faction": "Neutral"
+    },
+    "sailors_3": {
+        "name": "Sailors",
+        "type": "unit",
+        "cost": 3,
+        "strength": 3,
+        "movement": 1,
+        "unit_type": "Pirate",
+        "faction": "Neutral"
+    },
+    "runners_1": {
         "name": "Runners",
         "type": "unit",
         "cost": 4,
         "strength": 3,
         "movement": 2,
-        "unit_type": "Knight"
+        "unit_type": "Knight",
+        "faction": "Neutral"
     },
-    "guards": {
+    "runners_2": {
+        "name": "Runners",
+        "type": "unit",
+        "cost": 4,
+        "strength": 3,
+        "movement": 2,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "runners_3": {
+        "name": "Runners",
+        "type": "unit",
+        "cost": 4,
+        "strength": 3,
+        "movement": 2,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "guards_1": {
         "name": "Guards",
         "type": "unit",
         "cost": 4,
         "strength": 6,
         "movement": 0,
-        "unit_type": "Knight"
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "guards_2": {
+        "name": "Guards",
+        "type": "unit",
+        "cost": 4,
+        "strength": 6,
+        "movement": 0,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "guards_3": {
+        "name": "Guards",
+        "type": "unit",
+        "cost": 4,
+        "strength": 6,
+        "movement": 0,
+        "unit_type": "Knight",
+        "faction": "Neutral"
     }
 }
