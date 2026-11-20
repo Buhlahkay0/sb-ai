@@ -11,8 +11,14 @@ async function post(path, body) {
   return data
 }
 
-export function createGame(mode) {
-  return post('/api/games', { mode: mode })
+export async function getAgents() {
+  const response = await fetch('/api/agents')
+  const data = await response.json()
+  return data.agents
+}
+
+export function createGame(settings) {
+  return post('/api/games', settings)
 }
 
 export function sendAction(gameId, action) {

@@ -1,5 +1,5 @@
 from engine.setup import new_game
-from server import app
+from server import app, games
 
 
 def start(mode):
@@ -114,3 +114,74 @@ def test_ai_cycles_are_hidden_from_the_human():
             assert event["card_id"] is None
             ai_cycles += 1
     assert ai_cycles > 0
+
+
+def test_agents_endpoint_lists_the_ai_types():
+    client = app.test_client()
+    names = client.get("/api/agents").get_json()["agents"]
+    assert "random" in names
+    assert "greedy" in names
+
+
+def test_human_can_pick_the_opponent():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "greedy"}).get_json()
+    assert data["agents"] == [None, "greedy"]
+
+
+def test_spectator_can_pick_both_players():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["greedy", "random"]}).get_json()
+    assert data["agents"] == ["greedy", "random"]
+    result = client.post(f"/api/games/{data['game_id']}/step").get_json()
+    assert len(result["events"]) >= 1
+
+
+def test_unknown_ai_is_rejected():
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "skynet"})
+    assert response.status_code == 400
+
+
+def test_thinking_time_is_passed_to_mcts():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "random"], "think_time": 0.1}).get_json()
+    assert games[data["game_id"]].agents[0].seconds == 0.1
+
+
+def test_bad_thinking_time_is_rejected():
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "mcts", "think_time": -1})
+    assert response.status_code == 400
+
+
+def test_worlds_is_passed_to_mcts():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "mcts"], "worlds": 7}).get_json()
+    assert games[data["game_id"]].agents[0].worlds == 7
+
+
+def test_bad_worlds_value_is_rejected():
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "mcts", "worlds": 0})
+    assert response.status_code == 400
+
+
+def test_ai_can_be_chosen_to_go_first():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "human_vs_ai", "first_player": 1}).get_json()
+    assert data["events"][0]["player"] == 1
+    assert data["state"]["turn"] == 2
+    assert data["state"]["players"][1]["max_mana"] == 4
+
+
+def test_spectator_can_choose_player_two_to_go_first():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "first_player": 1}).get_json()
+    assert data["state"]["current_player"] == 1
+
+
+def test_bad_first_player_is_rejected():
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "ai_vs_ai", "first_player": 2})
+    assert response.status_code == 400

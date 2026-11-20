@@ -9,7 +9,7 @@ function lungeDirection(event) {
   return [event.player === 0 ? -1 : 1, 0]
 }
 
-export default function Board({ board, cards, event, eventNumber, legalTiles, onTileClick }) {
+export default function Board({ board, frontlines, cards, event, eventNumber, legalTiles, onTileClick }) {
   const tiles = []
   const units = []
 
@@ -42,6 +42,9 @@ export default function Board({ board, cards, event, eventNumber, legalTiles, on
       <div className="board">
         {tiles}
         <div className="unit-layer">
+          {/* Blue line: top edge of your front row. Red line: bottom edge of the opponent's front row. */}
+          <div className="frontline friendly" style={{ '--row': frontlines[0] }} />
+          <div className="frontline enemy" style={{ '--row': frontlines[1] + 1 }} />
           {units.map(placed => {
             const unit = placed.unit
             let className = 'placed-unit'

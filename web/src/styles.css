@@ -101,11 +101,20 @@ select {
   color: var(--muted);
 }
 
-.menu-buttons {
+.menu-option {
   display: flex;
-  gap: 12px;
-  justify-content: center;
-  margin-top: 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.menu-option h2 {
+  font-size: 18px;
 }
 
 /* Layout */
@@ -591,4 +600,34 @@ main {
   .turn-controls .hint {
     display: none;
   }
+}
+
+.menu-option input {
+  width: 70px;
+  margin: 0 6px 0 8px;
+  padding: 6px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Front lines sit in the gap between rows: blue just above your front row, red just below theirs */
+.frontline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 2px;
+  transition: transform 0.3s ease;
+}
+
+.frontline.friendly {
+  background: var(--friendly-fill);
+  transform: translateY(calc(var(--row) * (var(--tile-size) + 6px) - 3px));
+}
+
+.frontline.enemy {
+  background: var(--enemy-fill);
+  transform: translateY(calc(var(--row) * (var(--tile-size) + 6px) - 6px));
 }

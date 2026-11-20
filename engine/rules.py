@@ -26,9 +26,15 @@ def movement_order(player):
     return order
 
 
+def record(state, event):
+    event["frontlines"] = [frontline(state, 0), frontline(state, 1)]
+    state.record(event)
+
+
 def end_turn(state):
     if state.record_events:
-        state.record({"kind": "end_turn", "player": state.current_player})
+        record(state, {"kind": "end_turn", "player": state.current_player})
+    state.frontline_mark = None
     fill_hand(state, state.current_player)
     player = state.players[state.current_player]
     player.max_mana = min(player.max_mana + 1, MANA_CAP)
@@ -42,7 +48,7 @@ def start_turn(state):
     player.mana = player.max_mana
     player.cycled_this_turn = False
     if state.record_events:
-        state.record({"kind": "turn_start", "player": state.current_player})
+        record(state, {"kind": "turn_start", "player": state.current_player})
     move_units(state, state.current_player)
 
 
@@ -78,7 +84,7 @@ def fight(state, row, col, target_row, target_col):
     attacker.strength -= damage
     defender.strength -= damage
     if state.record_events:
-        state.record({
+        record(state, {
             "kind": "attack",
             "player": attacker.owner,
             "unit": attacker.unit_id,
@@ -109,7 +115,7 @@ def attack_base(state, row, col):
     damage = unit.strength
     enemy.base_health = max(enemy.base_health - damage, 0)
     if state.record_events:
-        state.record({
+        record(state, {
             "kind": "base_hit",
             "player": unit.owner,
             "unit": unit.unit_id,
@@ -123,14 +129,14 @@ def attack_base(state, row, col):
     if enemy.base_health == 0:
         state.winner = unit.owner
         if state.record_events:
-            state.record({"kind": "game_over", "player": unit.owner})
+            record(state, {"kind": "game_over", "player": unit.owner})
 
 
 def move_unit(state, row, col, next_row, next_col):
     unit = state.board.remove(row, col)
     state.board.place(next_row, next_col, unit)
     if state.record_events:
-        state.record({
+        record(state, {
             "kind": "move",
             "player": unit.owner,
             "unit": unit.unit_id,
@@ -141,9 +147,12 @@ def move_unit(state, row, col, next_row, next_col):
 
 
 def remove_dead(state, row, col):
-    unit = state.board.remove(row, col)
+    unit = state.board.get(row, col)
+    if unit.owner == state.current_player:
+        state.frontline_mark = frontline(state, unit.owner)
+    state.board.remove(row, col)
     if state.record_events:
-        state.record({
+        record(state, {
             "kind": "die",
             "player": unit.owner,
             "unit": unit.unit_id,
@@ -160,18 +169,30 @@ def baseline(player):
 
 
 def frontline(state, player):
+    front = frontline_from_board(state, player)
+    # On your own turn, the front line doesn't fall back when your units die until the turn ends
+    if player == state.current_player and state.frontline_mark is not None:
+        front = further_row(player, front, state.frontline_mark)
+    return front
+
+
+def frontline_from_board(state, player):
     front = baseline(player)
     for row, col, unit in state.board.units():
         if unit.owner == player:
-            if player == 0 and row < front:
-                front = row
-            if player == 1 and row > front:
-                front = row
+            front = further_row(player, front, row)
 
     # Prevent placement at baseline
     if player == 0:
         return max(front, 1)
     return min(front, ROWS - 2)
+
+
+def further_row(player, first, second):
+    """Of two rows, the one further toward the enemy base."""
+    if player == 0:
+        return min(first, second)
+    return max(first, second)
 
 
 def placement_tiles(state, player):
@@ -255,7 +276,7 @@ def play_unit(state, card_id, row, col):
     state.next_unit_id += 1
     state.board.place(row, col, unit)
     if state.record_events:
-        state.record({
+        record(state, {
             "kind": "place",
             "player": player_index,
             "unit": unit.unit_id,
@@ -281,7 +302,7 @@ def cycle(state, card_id):
     state.history[player_index].append({"kind": "cycle", "card_id": card_id})
     player.cycled_this_turn = True
     if state.record_events:
-        state.record({"kind": "cycle", "player": player_index, "card_id": card_id})
+        record(state, {"kind": "cycle", "player": player_index, "card_id": card_id})
 
 
 def legal_actions(state):

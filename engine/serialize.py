@@ -1,4 +1,4 @@
-from engine.rules import legal_actions
+from engine.rules import frontline, legal_actions
 from engine.state import BASE_HEALTH
 
 
@@ -28,6 +28,7 @@ def state_to_dict(state, viewer):
 
     return {
         "board": state.board.snapshot(),
+        "frontlines": [frontline(state, 0), frontline(state, 1)],
         "players": players,
         "cards": cards,
         "current_player": state.current_player,

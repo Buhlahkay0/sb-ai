@@ -23,7 +23,8 @@ def load_deck(deck_path, cards):
     return card_ids
 
 
-def new_game(seed, deck_name):
+def new_game(seed, deck_name, first_player=None):
+    """first_player is 0 or 1, or None to pick at random."""
     all_cards = load_cards(DATA_FOLDER / "cards.json")
     card_ids = load_deck(DATA_FOLDER / "decks" / f"{deck_name}.json", all_cards)
 
@@ -31,7 +32,8 @@ def new_game(seed, deck_name):
     for card_id in card_ids:
         deck_cards[card_id] = all_cards[card_id]
 
-    first_player = random.Random(seed).randrange(2)
+    if first_player is None:
+        first_player = random.Random(seed).randrange(2)
     state = GameState(seed, deck_cards, first_player)
     setup_deck(state, 0, card_ids)
     setup_deck(state, 1, card_ids)

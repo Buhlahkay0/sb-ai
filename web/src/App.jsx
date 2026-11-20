@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { createGame, sendAction, stepGame } from './api.js'
+import { createGame, getAgents, sendAction, stepGame } from './api.js'
+import AgentPicker from './components/AgentPicker.jsx'
 import Board from './components/Board.jsx'
 import CardDetails from './components/CardDetails.jsx'
+import FirstPlayerPicker from './components/FirstPlayerPicker.jsx'
 import Hand from './components/Hand.jsx'
 import MoveLog from './components/MoveLog.jsx'
 import PlayerInfo from './components/PlayerInfo.jsx'
@@ -19,6 +21,20 @@ export default function App() {
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(450)
+
+  // Which AI plays each seat, chosen on the menu
+  const [agentNames, setAgentNames] = useState([])
+  const [opponent, setOpponent] = useState('greedy')
+  const [playerOne, setPlayerOne] = useState('random')
+  const [playerTwo, setPlayerTwo] = useState('greedy')
+  const [thinkTime, setThinkTime] = useState(1)
+  const [worlds, setWorlds] = useState('')
+  const [humanFirst, setHumanFirst] = useState('random')
+  const [spectateFirst, setSpectateFirst] = useState('random')
+
+  useEffect(() => {
+    getAgents().then(setAgentNames).catch(() => setAgentNames([]))
+  }, [])
 
   // Events from the server wait in the queue and are shown one at a time.
   // While they play, `game` still holds the old state and `nextGame` holds the server's new state.
@@ -84,8 +100,22 @@ export default function App() {
 
   async function startGame(mode) {
     setError('')
+    let settings = { mode: mode, opponent: opponent, think_time: thinkTime }
+    let firstPlayer = humanFirst
+    if (mode === 'ai_vs_ai') {
+      settings = { mode: mode, players: [playerOne, playerTwo], think_time: thinkTime }
+      firstPlayer = spectateFirst
+    }
+    // Leaving first_player out means random
+    if (firstPlayer !== 'random') {
+      settings.first_player = Number(firstPlayer)
+    }
+    // An empty worlds box means automatic
+    if (worlds !== '') {
+      settings.worlds = Number(worlds)
+    }
     try {
-      const data = await createGame(mode)
+      const data = await createGame(settings)
       setGame(data)
       setLog([])
       setQueue([])
@@ -143,7 +173,12 @@ export default function App() {
     if (game === null || humanMode || !playing || animating || game.state.winner !== null) {
       return
     }
-    const timer = setTimeout(async () => startPlayback(await stepGame(game.game_id)), speed)
+    const timer = setTimeout(async () => {
+      setBusy(true)
+      const data = await stepGame(game.game_id)
+      setBusy(false)
+      startPlayback(data)
+    }, speed)
     return () => clearTimeout(timer)
   }, [game, queue, shownEvent, playing, speed])
 
@@ -152,9 +187,45 @@ export default function App() {
       <div className="menu">
         <h1>SB-AI</h1>
         <p>A small board game engine with an AI opponent.</p>
-        <div className="menu-buttons">
-          <button className="primary" onClick={() => startGame('human_vs_ai')}>Play vs AI</button>
-          <button onClick={() => startGame('ai_vs_ai')}>Watch AI vs AI</button>
+        <div className="menu-option">
+          <h2>Play vs AI</h2>
+          <AgentPicker label="Opponent" value={opponent} names={agentNames} onChange={setOpponent} />
+          <FirstPlayerPicker value={humanFirst} seatNames={['You', 'AI']} onChange={setHumanFirst} />
+          <button className="primary" onClick={() => startGame('human_vs_ai')}>Play</button>
+        </div>
+        <div className="menu-option">
+          <h2>Watch AI vs AI</h2>
+          <AgentPicker label="Player 1" value={playerOne} names={agentNames} onChange={setPlayerOne} />
+          <AgentPicker label="Player 2" value={playerTwo} names={agentNames} onChange={setPlayerTwo} />
+          <FirstPlayerPicker value={spectateFirst} seatNames={['Player 1', 'Player 2']} onChange={setSpectateFirst} />
+          <button onClick={() => startGame('ai_vs_ai')}>Watch</button>
+        </div>
+        <div className="menu-option">
+          <label>
+            AI thinking time
+            <input
+              type="number"
+              min="0.1"
+              max="120"
+              step="0.1"
+              value={thinkTime}
+              onChange={event => setThinkTime(Number(event.target.value))}
+            />
+            seconds
+          </label>
+          <label>
+            Worlds
+            <input
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              placeholder="auto"
+              value={worlds}
+              onChange={event => setWorlds(event.target.value)}
+            />
+          </label>
+          <span className="hint">Per move, for AIs that think (like mcts). Leave worlds empty for automatic.</span>
         </div>
         {error && <p className="error">{error}</p>}
       </div>
@@ -169,9 +240,11 @@ export default function App() {
   // While events are playing, show the board as it was at that event instead of the final board
   let board = state.board
   let health = [state.players[0].base_health, state.players[1].base_health]
+  let frontlines = state.frontlines
   if (shownEvent !== null) {
     board = shownEvent.board
     health = shownEvent.base_health
+    frontlines = shownEvent.frontlines
   }
 
   let selectedCard = null
@@ -186,6 +259,14 @@ export default function App() {
         legalTiles.push(action)
       }
     }
+  }
+
+  function seatLabel(index) {
+    const agent = game.agents[index]
+    if (agent === null) {
+      return playerName(index)
+    }
+    return `${playerName(index)} (${agent})`
   }
 
   function playerName(index) {
@@ -231,6 +312,9 @@ export default function App() {
   if (humanMode) {
     status = currentPlayer === 0 ? 'Your turn' : "AI's turn"
   }
+  if (busy) {
+    status = 'AI is thinking…'
+  }
   if (finished) {
     status = 'Game over'
   }
@@ -252,7 +336,7 @@ export default function App() {
           )}
 
           <PlayerInfo
-            name={playerName(1)}
+            name={seatLabel(1)}
             player={state.players[1]}
             health={health[1]}
             maxHealth={state.max_base_health}
@@ -262,6 +346,7 @@ export default function App() {
           />
           <Board
             board={board}
+            frontlines={frontlines}
             cards={state.cards}
             event={shownEvent}
             eventNumber={eventNumber}
@@ -269,7 +354,7 @@ export default function App() {
             onTileClick={clickTile}
           />
           <PlayerInfo
-            name={playerName(0)}
+            name={seatLabel(0)}
             player={state.players[0]}
             health={health[0]}
             maxHealth={state.max_base_health}

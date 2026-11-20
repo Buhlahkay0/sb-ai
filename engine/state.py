@@ -103,6 +103,9 @@ class GameState:
         self.winner = None
         self.next_unit_id = 1
 
+        # On your own turn your front line can't fall back until the turn ends, so remember how far it reached
+        self.frontline_mark = None
+
         # Public information: each player's deck list and the cards they have played or cycled, in order
         self.deck_lists = [[], []]
         self.history = [[], []]
