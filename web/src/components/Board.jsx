@@ -63,10 +63,11 @@ export default function Board({ board, frontlines, cards, event, eventNumber, le
             if (event !== null && event.kind === 'attack' && event.target === unit.id) {
               className += ' hit'
             }
-            if (event !== null && event.kind === 'damage' && event.unit === unit.id) {
+            if (event !== null && (event.kind === 'damage' || event.kind === 'disable') && event.unit === unit.id) {
               className += ' hit'
             }
-            if (event !== null && (event.kind === 'strengthen' || event.kind === 'vitalize') && event.unit === unit.id) {
+            const buffs = ['strengthen', 'vitalize', 'speed']
+            if (event !== null && buffs.includes(event.kind) && event.unit === unit.id) {
               className += ' buffed'
             }
 

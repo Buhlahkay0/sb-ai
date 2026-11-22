@@ -1,4 +1,4 @@
-from engine.abilities import ON_DEATH
+from engine.abilities import ON_DEATH, ON_SURVIVE, TURN_START
 from engine.frontline import frontline
 from engine.rules import legal_actions
 from engine.state import BASE_HEALTH
@@ -65,6 +65,10 @@ def board_trigger(card):
     """When a unit on the board can still use its ability, like "death". None if it can't."""
     if card.ability_id in ON_DEATH:
         return "death"
+    if card.ability_id in TURN_START:
+        return "turn_start"
+    if card.ability_id in ON_SURVIVE:
+        return "survive"
     return None
 
 

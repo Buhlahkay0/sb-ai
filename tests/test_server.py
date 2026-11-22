@@ -36,7 +36,7 @@ def test_each_side_gets_the_chosen_deck():
     assert data["decks"] == ["test", "starter"]
     game = games[data["game_id"]]
     assert "recruits_1" in game.state.deck_lists[0]
-    assert "felflares" in game.state.deck_lists[1]
+    assert "felflares_lvl1" in game.state.deck_lists[1]
 
 
 def test_bad_decks_are_rejected():
@@ -99,16 +99,16 @@ def test_unknown_game_is_404():
 
 def test_cards_include_unit_type():
     client, data = start("human_vs_ai")
-    assert data["state"]["cards"]["felflares"]["unit_type"] == "Frostling"
-    assert data["state"]["cards"]["gifted_recruits"]["unit_type"] == "Knight"
+    assert data["state"]["cards"]["felflares_lvl1"]["unit_type"] == "Frostling"
+    assert data["state"]["cards"]["gifted_recruits_lvl1"]["unit_type"] == "Knight"
 
 
 def test_cards_say_which_abilities_can_still_trigger():
     client, data = start("human_vs_ai")
     cards = data["state"]["cards"]
-    assert cards["green_prototypes"]["trigger"] == "death"
+    assert cards["green_prototypes_lvl1"]["trigger"] == "death"
     # Felflares' ability only happens when it's played, so there's nothing left to show on the board
-    assert cards["felflares"]["trigger"] is None
+    assert cards["felflares_lvl1"]["trigger"] is None
 
 
 def test_first_player_is_random_and_gets_three_mana():

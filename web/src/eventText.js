@@ -60,6 +60,12 @@ export function eventText(event, cards, mode) {
       return `${whose} ${card} is vitalized`
     case 'spawn':
       return `${whose} ${card} spawns`
+    case 'speed':
+      return `${whose} ${card} gains ${event.amount} speed`
+    case 'disable':
+      return `${whose} ${card} loses its ability`
+    case 'base_damage':
+      return `${possessive(event.target_player, mode)} base takes ${event.amount} damage`
     case 'cycle':
       return `${who} ${verb('cycle', event.player, mode)} ${card || 'a card'}`
     case 'game_over':

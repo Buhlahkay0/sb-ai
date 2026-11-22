@@ -302,7 +302,10 @@ export default function App() {
   }
 
   function baseWasHit(index) {
-    return shownEvent !== null && shownEvent.kind === 'base_hit' && shownEvent.target_player === index
+    if (shownEvent === null || shownEvent.target_player !== index) {
+      return false
+    }
+    return shownEvent.kind === 'base_hit' || shownEvent.kind === 'base_damage'
   }
 
   function selectCard(index) {

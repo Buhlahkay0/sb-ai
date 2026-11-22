@@ -25,6 +25,12 @@ export default function CardDetails({ card, unit, ownerName, onClose }) {
               <dd>{card.movement}</dd>
             </>
           )}
+          {unit.disabled && (
+            <>
+              <dt>Disabled</dt>
+              <dd>Its ability won't trigger</dd>
+            </>
+          )}
           {unit.vitalized && (
             <>
               <dt>Vitalized</dt>

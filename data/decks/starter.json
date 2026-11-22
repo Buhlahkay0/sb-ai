@@ -1,17 +1,17 @@
 {
     "name": "Starter",
     "cards": [
-        "green_prototypes",
-        "gifted_recruits",
-        "conflicted_drakes",
-        "felflares",
-        "fort_of_ebonrock",
-        "personal_servers",
-        "execution",
-        "warfront_runners",
-        "bladestorm",
-        "heroic_soldiers",
-        "call_for_aid",
-        "veterans_of_war"
+        "green_prototypes_lvl1",
+        "gifted_recruits_lvl1",
+        "conflicted_drakes_lvl1",
+        "felflares_lvl1",
+        "fort_of_ebonrock_lvl1",
+        "personal_servers_lvl1",
+        "execution_lvl1",
+        "warfront_runners_lvl1",
+        "bladestorm_lvl1",
+        "heroic_soldiers_lvl1",
+        "call_for_aid_lvl1",
+        "veterans_of_war_lvl1"
     ]
 }

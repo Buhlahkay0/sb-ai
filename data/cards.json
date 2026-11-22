@@ -107,7 +107,7 @@
         "unit_type": "Knight",
         "faction": "Neutral"
     },
-    "green_prototypes": {
+    "green_prototypes_lvl1": {
         "name": "Green Prototypes",
         "type": "unit",
         "cost": 1,
@@ -119,7 +119,7 @@
         "ability_id": "green_prototypes",
         "amount": 1
     },
-    "gifted_recruits": {
+    "gifted_recruits_lvl1": {
         "name": "Gifted Recruits",
         "type": "unit",
         "cost": 2,
@@ -128,7 +128,7 @@
         "unit_type": "Knight",
         "faction": "Neutral"
     },
-    "conflicted_drakes": {
+    "conflicted_drakes_lvl1": {
         "name": "Conflicted Drakes",
         "type": "unit",
         "cost": 3,
@@ -140,7 +140,7 @@
         "ability_id": "conflicted_drakes",
         "amount": 2
     },
-    "felflares": {
+    "felflares_lvl1": {
         "name": "Felflares",
         "type": "unit",
         "cost": 3,
@@ -152,14 +152,14 @@
         "ability_id": "felflares",
         "amount": 4
     },
-    "fort_of_ebonrock": {
+    "fort_of_ebonrock_lvl1": {
         "name": "Fort of Ebonrock",
         "type": "structure",
         "cost": 3,
         "strength": 5,
         "faction": "Neutral"
     },
-    "personal_servers": {
+    "personal_servers_lvl1": {
         "name": "Personal Servers",
         "type": "unit",
         "cost": 3,
@@ -171,7 +171,7 @@
         "ability_id": "personal_servers",
         "amount": 3
     },
-    "execution": {
+    "execution_lvl1": {
         "name": "Execution",
         "type": "spell",
         "cost": 4,
@@ -181,7 +181,7 @@
         "amount": 5,
         "target": "enemy"
     },
-    "warfront_runners": {
+    "warfront_runners_lvl1": {
         "name": "Warfront Runners",
         "type": "unit",
         "cost": 4,
@@ -190,7 +190,7 @@
         "unit_type": "Knight",
         "faction": "Neutral"
     },
-    "bladestorm": {
+    "bladestorm_lvl1": {
         "name": "Bladestorm",
         "type": "spell",
         "cost": 5,
@@ -199,7 +199,7 @@
         "ability_id": "bladestorm",
         "amount": 1
     },
-    "heroic_soldiers": {
+    "heroic_soldiers_lvl1": {
         "name": "Heroic Soldiers",
         "type": "unit",
         "cost": 5,
@@ -208,7 +208,7 @@
         "unit_type": "Knight",
         "faction": "Neutral"
     },
-    "call_for_aid": {
+    "call_for_aid_lvl1": {
         "name": "Call for Aid",
         "type": "spell",
         "cost": 7,
@@ -219,7 +219,7 @@
         "target": "friendly_unit",
         "spawn": "knight"
     },
-    "veterans_of_war": {
+    "veterans_of_war_lvl1": {
         "name": "Veterans of War",
         "type": "unit",
         "cost": 7,
@@ -233,6 +233,149 @@
         "type": "unit",
         "unit_type": "Knight",
         "faction": "Neutral",
+        "token": true
+    },
+    "green_prototypes": {
+        "name": "Green Prototypes",
+        "type": "unit",
+        "cost": 1,
+        "strength": 5,
+        "movement": 1,
+        "unit_type": "Construct",
+        "faction": "Neutral",
+        "ability": "On death, give 5 strength to a random enemy unit and vitalize it",
+        "ability_id": "green_prototypes",
+        "amount": 5
+    },
+    "doppelbocks": {
+        "name": "Doppelbocks",
+        "type": "unit",
+        "cost": 2,
+        "strength": 3,
+        "movement": 0,
+        "unit_type": "Satyr",
+        "faction": "Swarm",
+        "ability": "On play, spawn a 2 strength Satyr on the tile in front",
+        "ability_id": "doppelbocks",
+        "amount": 2,
+        "spawn": "satyr"
+    },
+    "gifted_recruits": {
+        "name": "Gifted Recruits",
+        "type": "unit",
+        "cost": 2,
+        "strength": 5,
+        "movement": 1,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "wild_saberpaws": {
+        "name": "Wild Saberpaws",
+        "type": "unit",
+        "cost": 2,
+        "strength": 5,
+        "movement": 0,
+        "unit_type": "Feline",
+        "faction": "Neutral",
+        "ability": "If played with no surrounding units, gain 2 speed, else if played with no bordering units gain 1 speed",
+        "ability_id": "wild_saberpaws"
+    },
+    "demotivating_strike": {
+        "name": "Demotivating Strike",
+        "type": "spell",
+        "cost": 3,
+        "faction": "Neutral",
+        "ability": "Disable a target unit's ability, then deal 7 damage",
+        "ability_id": "demotivating_strike",
+        "amount": 7,
+        "target": "unit"
+    },
+    "shady_ghoul": {
+        "name": "Shady Ghoul",
+        "type": "unit",
+        "cost": 3,
+        "strength": 1,
+        "movement": 2,
+        "unit_type": "Undead",
+        "faction": "Swarm",
+        "ability": "On death, spawn a 5 strength Satyr on a random bordering tile",
+        "ability_id": "shady_ghoul",
+        "amount": 5,
+        "spawn": "satyr"
+    },
+    "broken_truce": {
+        "name": "Broken Truce",
+        "type": "spell",
+        "cost": 4,
+        "faction": "Swarm",
+        "ability": "Destroy a target unit or structure with 18 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base",
+        "ability_id": "broken_truce",
+        "amount": 18,
+        "target": "any",
+        "target_max_strength": 18
+    },
+    "mischiefs": {
+        "name": "Mischiefs",
+        "type": "unit",
+        "cost": 4,
+        "strength": 7,
+        "movement": 1,
+        "unit_type": "Undead",
+        "faction": "Swarm",
+        "ability": "On play, deal 2 damage to the enemy base",
+        "ability_id": "mischiefs",
+        "amount": 2
+    },
+    "razor_sharp_lynxes": {
+        "name": "Razor-Sharp Lynxes",
+        "type": "unit",
+        "cost": 4,
+        "strength": 7,
+        "movement": 1,
+        "unit_type": "Feline",
+        "faction": "Neutral",
+        "ability": "If played bordering an enemy, gain 2 strength else gain 1 speed",
+        "ability_id": "razor_sharp_lynxes",
+        "amount": 2
+    },
+    "bladestorm": {
+        "name": "Bladestorm",
+        "type": "spell",
+        "cost": 5,
+        "faction": "Neutral",
+        "ability": "Deal 5 damage to enemy units and structures",
+        "ability_id": "bladestorm",
+        "amount": 5
+    },
+    "pillars_of_doom": {
+        "name": "Pillars of Doom",
+        "type": "structure",
+        "cost": 5,
+        "strength": 8,
+        "faction": "Swarm",
+        "ability": "At the start of your turn, deal 4 damage to the enemy base",
+        "ability_id": "pillars_of_doom",
+        "amount": 4
+    },
+    "bucks_of_wasteland": {
+        "name": "Bucks of Wasteland",
+        "type": "unit",
+        "cost": 6,
+        "strength": 14,
+        "movement": 0,
+        "unit_type": [
+            "Satyr",
+            "Elder"
+        ],
+        "faction": "Swarm",
+        "ability": "After surviving damage, randomly give strength to 2 other friendly units equal to the damage received",
+        "ability_id": "bucks_of_wasteland"
+    },
+    "satyr": {
+        "name": "Satyr",
+        "type": "unit",
+        "unit_type": "Satyr",
+        "faction": "Swarm",
         "token": true
     }
 }

@@ -3,7 +3,7 @@ import json
 
 class Card:
     def __init__(self, card_id, name, card_type, cost, strength, movement, unit_type=None, ability="", faction="Neutral",
-                 ability_id=None, amount=None, target=None, spawn=None, token=False):
+                 ability_id=None, amount=None, target=None, spawn=None, token=False, target_max_strength=None):
         self.card_id = card_id
         self.name = name
         self.card_type = card_type
@@ -19,6 +19,8 @@ class Card:
         self.amount = amount
         # What a spell can target, like "enemy" or "friendly_unit". None means no target.
         self.target = target
+        # The strongest thing a spell can target, like 18 for Broken Truce. None means no limit.
+        self.target_max_strength = target_max_strength
         # The card ID of the unit this card spawns, if any
         self.spawn = spawn
         # Tokens are only ever spawned, never played. The card that spawns one decides its strength.
@@ -47,5 +49,6 @@ def load_cards(path):
             info.get("target"),
             info.get("spawn"),
             info.get("token", False),
+            info.get("target_max_strength"),
         )
     return cards

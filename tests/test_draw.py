@@ -168,14 +168,14 @@ def test_each_player_can_have_a_different_deck():
             cards.append(entry.card_id)
         hand_and_deck.append(cards)
 
-    assert "felflares" in state.deck_lists[0]
+    assert "felflares_lvl1" in state.deck_lists[0]
     assert "recruits_1" in state.deck_lists[1]
     for card_id in hand_and_deck[0]:
         assert card_id in state.deck_lists[0]
     for card_id in hand_and_deck[1]:
         assert card_id in state.deck_lists[1]
     # Both decks' cards are known to the game, plus the Knight that Call for Aid spawns
-    assert "felflares" in state.cards
+    assert "felflares_lvl1" in state.cards
     assert "recruits_1" in state.cards
     assert "knight" in state.cards
 

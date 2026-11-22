@@ -81,10 +81,12 @@ def tiles_in_front(player, row, col):
 
 def matches(state, unit, player, kind):
     """Whether a unit or structure counts as kind for this player.
-    kind is "enemy", "enemy_unit", "friendly", "friendly_unit" or "unit". Enemy and friendly include structures.
+    kind is "enemy", "enemy_unit", "friendly", "friendly_unit", "unit" or "any". Enemy, friendly and any include structures.
     """
     friendly = unit.owner == player
     structure = is_structure(state, unit)
+    if kind == "any":
+        return True
     if kind == "enemy":
         return not friendly
     if kind == "enemy_unit":
@@ -119,6 +121,14 @@ def pick_random(state, tiles):
     return state.rng.choice(tiles)
 
 
+def find_unit(state, unit):
+    """The tile a unit is on, or None if it has left the board."""
+    for row, col, other in state.board.units():
+        if other is unit:
+            return (row, col)
+    return None
+
+
 def new_unit(state, player, card_id, strength):
     unit = Unit(player, card_id, strength, state.next_unit_id)
     state.next_unit_id += 1
@@ -130,6 +140,8 @@ def deal_damage(state, row, col, amount):
     unit = state.board.get(row, col)
     damage = min(amount, unit.strength)
     unit.strength -= damage
+    if damage > 0:
+        state.damaged.append((unit, damage))
     if state.record_events:
         record(state, {
             "kind": "damage",
@@ -139,6 +151,18 @@ def deal_damage(state, row, col, amount):
             "at": [row, col],
             "amount": damage,
         })
+
+
+def damage_base(state, player, amount, cause):
+    """Damage a player's base. cause is the player whose card did it. A base at 0 loses the game."""
+    base = state.players[player]
+    base.base_health = max(base.base_health - amount, 0)
+    if state.record_events:
+        record(state, {"kind": "base_damage", "player": cause, "target_player": player, "amount": amount})
+    if base.base_health == 0 and state.winner is None:
+        state.winner = opponent(player)
+        if state.record_events:
+            record(state, {"kind": "game_over", "player": state.winner})
 
 
 def give_strength(state, row, col, amount):
@@ -161,6 +185,34 @@ def vitalize(state, row, col):
     if state.record_events:
         record(state, {
             "kind": "vitalize",
+            "player": unit.owner,
+            "unit": unit.unit_id,
+            "card_id": unit.card_id,
+            "at": [row, col],
+        })
+
+
+def give_speed(state, row, col, amount):
+    """Extra steps for the move a unit makes right after it's played."""
+    unit = state.board.get(row, col)
+    unit.extra_movement += amount
+    if state.record_events:
+        record(state, {
+            "kind": "speed",
+            "player": unit.owner,
+            "unit": unit.unit_id,
+            "card_id": unit.card_id,
+            "at": [row, col],
+            "amount": amount,
+        })
+
+
+def disable(state, row, col):
+    unit = state.board.get(row, col)
+    unit.disabled = True
+    if state.record_events:
+        record(state, {
+            "kind": "disable",
             "player": unit.owner,
             "unit": unit.unit_id,
             "card_id": unit.card_id,

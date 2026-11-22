@@ -10,6 +10,9 @@
   --legal-ring: #8cc285;
   --vital: #5fa65a;
   --death: #6e5a8a;
+  --turn-start: #b07a2a;
+  --survive: #3f7d8c;
+  --disabled: #8a8580;
   --accent: #4f7fb5;
   --accent-hover: #44709f;
 
@@ -310,6 +313,18 @@ main {
 
 .trigger-mark.death circle {
   fill: var(--death);
+}
+
+.trigger-mark.turn_start circle {
+  fill: var(--turn-start);
+}
+
+.trigger-mark.survive circle {
+  fill: var(--survive);
+}
+
+.trigger-mark.disabled circle {
+  fill: var(--disabled);
 }
 
 .unit g.trigger-mark text {

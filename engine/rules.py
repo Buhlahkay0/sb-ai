@@ -1,7 +1,17 @@
-from engine.abilities import ON_DEATH, ON_PLAY, SPELLS
+from engine.abilities import ON_DEATH, ON_PLAY, ON_SURVIVE, SPELLS, TURN_START
 from engine.actions import Action
 from engine.draw import draw_card, fill_hand, return_to_deck
-from engine.effects import card_of, find_targets, forward, give_strength, is_structure, new_unit, opponent, record
+from engine.effects import (
+    card_of,
+    find_targets,
+    find_unit,
+    forward,
+    give_strength,
+    is_structure,
+    new_unit,
+    opponent,
+    record,
+)
 from engine.frontline import frontline, placement_tiles
 from engine.state import COLS, MANA_CAP, ROWS
 
@@ -37,7 +47,18 @@ def start_turn(state):
     player.cycled_this_turn = False
     if state.record_events:
         record(state, {"kind": "turn_start", "player": state.current_player})
+    run_turn_start_abilities(state, state.current_player)
     move_units(state, state.current_player)
+
+
+def run_turn_start_abilities(state, player):
+    """Abilities like Pillars of Doom's happen at the start of their owner's turn, before anything moves."""
+    for row, col in movement_order(player):
+        if state.winner is not None:
+            return
+        unit = state.board.get(row, col)
+        if unit is not None and unit.owner == player and not unit.disabled:
+            run_ability(state, TURN_START, card_of(state, unit), player, row, col)
 
 
 def move_units(state, player):
@@ -89,15 +110,20 @@ def fight(state, row, col, target_row, target_col):
     # Defenders resolve first. Their on-death ability might already remove the attacker, so check it's still there.
     if defender.strength == 0:
         remove_dead(state, target_row, target_col)
-    if state.board.get(row, col) is not attacker:
-        return False
-    if attacker.strength == 0:
-        remove_dead(state, row, col)
-        return False
-    if state.board.get(target_row, target_col) is None:
-        move_unit(state, row, col, target_row, target_col)
-        return True
-    return False
+    moved = False
+    if state.board.get(row, col) is attacker:
+        if attacker.strength == 0:
+            remove_dead(state, row, col)
+        elif state.board.get(target_row, target_col) is None:
+            move_unit(state, row, col, target_row, target_col)
+            moved = True
+
+    # Survivors of the fight use their "after surviving damage" abilities once the fight is over
+    if damage > 0:
+        state.damaged.append((defender, damage))
+        state.damaged.append((attacker, damage))
+    run_survive_abilities(state)
+    return moved and state.board.get(target_row, target_col) is attacker
 
 
 def attack_base(state, row, col):
@@ -152,7 +178,8 @@ def remove_dead(state, row, col):
             "strength": unit.strength,
             "at": [row, col],
         })
-    run_ability(state, ON_DEATH, card_of(state, unit), unit.owner, row, col)
+    if not unit.disabled:
+        run_ability(state, ON_DEATH, card_of(state, unit), unit.owner, row, col)
 
 
 def resolve_deaths(state):
@@ -169,6 +196,22 @@ def run_ability(state, abilities, card, player, row, col):
         return
     abilities[card.ability_id](state, card, player, row, col)
     resolve_deaths(state)
+    run_survive_abilities(state)
+
+
+def run_survive_abilities(state):
+    """Units that took damage and lived use their "after surviving damage" ability, like Bucks of Wasteland.
+    These abilities also get the amount of damage taken.
+    """
+    while len(state.damaged) > 0 and state.winner is None:
+        unit, damage = state.damaged.pop(0)
+        tile = find_unit(state, unit)
+        if tile is None or unit.strength <= 0 or unit.disabled:
+            continue
+        card = card_of(state, unit)
+        if card.ability_id in ON_SURVIVE:
+            ON_SURVIVE[card.ability_id](state, card, unit.owner, tile[0], tile[1], damage)
+            resolve_deaths(state)
 
 
 def inward(col):
@@ -222,7 +265,14 @@ def spell_targets(state, card):
     """The tiles a spell can target. A spell without a target gets one entry of (None, None)."""
     if card.target is None:
         return [(None, None)]
-    return find_targets(state, state.current_player, card.target)
+    targets = find_targets(state, state.current_player, card.target)
+    if card.target_max_strength is None:
+        return targets
+    small_enough = []
+    for row, col in targets:
+        if state.board.get(row, col).strength <= card.target_max_strength:
+            small_enough.append((row, col))
+    return small_enough
 
 
 def card_tiles(state, card):
@@ -283,7 +333,7 @@ def place_card(state, card, row, col):
 
     run_ability(state, ON_PLAY, card, player_index, row, col)
     if card.card_type == "unit" and state.board.get(row, col) is unit and state.winner is None:
-        initial_movement(state, row, col, card.movement)
+        initial_movement(state, row, col, card.movement + unit.extra_movement)
 
 
 def cycle(state, card_id):

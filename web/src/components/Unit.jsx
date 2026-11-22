@@ -22,9 +22,12 @@ function VitalityMark({ x, y }) {
 // Abilities a unit can still use on the board. The ︎ keeps the symbol plain text instead of an emoji.
 const TRIGGERS = {
   death: { symbol: '☠︎', words: 'on death ability' },
+  turn_start: { symbol: '↻︎', words: 'start of turn ability' },
+  survive: { symbol: '⚔︎', words: 'after surviving damage ability' },
+  disabled: { symbol: '⊘︎', words: 'ability disabled' },
 }
 
-// Statuses go on the right side of a unit, triggers on the left
+// Statuses go on the right side of a unit, triggers on the left. A disabled unit shows the disabled mark instead.
 function TriggerMark({ trigger, x, y }) {
   return (
     <g className={`trigger-mark ${trigger}`}>
@@ -37,7 +40,10 @@ function TriggerMark({ trigger, x, y }) {
 export default function Unit({ unit, card }) {
   const label = typeLabel(card)
   const side = unit.owner === 0 ? 'friendly' : 'enemy'
-  const trigger = TRIGGERS[card.trigger] ? card.trigger : null
+  let trigger = TRIGGERS[card.trigger] ? card.trigger : null
+  if (unit.disabled) {
+    trigger = 'disabled'
+  }
   let description = `${label}, strength ${unit.strength}`
   if (unit.vitalized) {
     description += ', vitalized'

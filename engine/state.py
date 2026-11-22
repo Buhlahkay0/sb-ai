@@ -3,7 +3,7 @@ import random
 
 ROWS = 5
 COLS = 4
-BASE_HEALTH = 10
+BASE_HEALTH = 20
 FIRST_PLAYER_MANA = 3
 SECOND_PLAYER_MANA = 4
 MANA_CAP = 99
@@ -16,6 +16,8 @@ class Unit:
         self.strength = strength
         self.unit_id = unit_id
         self.vitalized = False
+        self.disabled = False
+        self.extra_movement = 0
 
 
 class Board:
@@ -69,6 +71,7 @@ class Board:
                         "card_id": unit.card_id,
                         "strength": unit.strength,
                         "vitalized": unit.vitalized,
+                        "disabled": unit.disabled,
                     })
             rows.append(line)
         return rows
@@ -111,6 +114,9 @@ class GameState:
         # Public information: each player's deck list and the cards they have played or cycled, in order
         self.deck_lists = [[], []]
         self.history = [[], []]
+
+        # Units that took damage and the amount, waiting for the rules to run "after surviving damage" abilities
+        self.damaged = []
 
         # Turn events off for search
         self.record_events = False
