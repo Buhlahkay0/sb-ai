@@ -44,6 +44,18 @@ def test_load_cards(tmp_path):
     assert cards["scout"].cost == 1
     assert cards["scout"].strength == 2
     assert cards["scout"].movement == 1
+    assert not cards["scout"].token
+
+
+def test_load_token_without_cost_or_strength(tmp_path):
+    path = tmp_path / "cards.json"
+    path.write_text(json.dumps({
+        "knight": {"name": "Knight", "type": "unit", "unit_type": "Knight", "token": True}
+    }))
+    cards = load_cards(path)
+    assert cards["knight"].token
+    assert cards["knight"].cost is None
+    assert cards["knight"].strength is None
 
 
 def test_frontline_with_no_units_is_baseline():

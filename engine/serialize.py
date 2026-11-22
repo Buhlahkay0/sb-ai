@@ -55,6 +55,7 @@ def card_to_dict(card):
         "unit_type": card.unit_type,
         "ability": card.ability,
         "faction": card.faction,
+        "token": card.token,
     }
 
 

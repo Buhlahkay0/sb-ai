@@ -167,7 +167,7 @@ def test_call_for_aid_spawns_knights_on_empty_bordering_tiles():
     play(state, "call_for_aid", 3, 1)
     spawned = [state.board.get(4, 1), state.board.get(3, 0), state.board.get(3, 2)]
     for unit in spawned:
-        assert unit.card_id == "aid_knight"
+        assert unit.card_id == "knight"
         assert unit.strength == 4
         assert unit.owner == 0
     assert state.board.get(2, 1).owner == 1
@@ -197,7 +197,7 @@ def test_units_attack_structures():
 def test_starter_deck_games_finish():
     for seed in range(3):
         state = new_game(seed, "starter")
-        assert "aid_knight" in state.cards
+        assert "knight" in state.cards
         agents = [RandomAgent(seed), RandomAgent(seed + 1)]
         turns = 0
         while state.winner is None and turns < 500:

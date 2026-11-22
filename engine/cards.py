@@ -3,7 +3,7 @@ import json
 
 class Card:
     def __init__(self, card_id, name, card_type, cost, strength, movement, unit_type=None, ability="", faction="Neutral",
-                 ability_id=None, amount=None, target=None, spawn=None):
+                 ability_id=None, amount=None, target=None, spawn=None, token=False):
         self.card_id = card_id
         self.name = name
         self.card_type = card_type
@@ -21,6 +21,8 @@ class Card:
         self.target = target
         # The card ID of the unit this card spawns, if any
         self.spawn = spawn
+        # Tokens are only ever spawned, never played. The card that spawns one decides its strength.
+        self.token = token
 
 
 def load_cards(path):
@@ -34,7 +36,7 @@ def load_cards(path):
             card_id,
             info["name"],
             info["type"],
-            info["cost"],
+            info.get("cost"),
             info.get("strength"),
             info.get("movement"),
             info.get("unit_type"),
@@ -44,5 +46,6 @@ def load_cards(path):
             info.get("amount"),
             info.get("target"),
             info.get("spawn"),
+            info.get("token", False),
         )
     return cards

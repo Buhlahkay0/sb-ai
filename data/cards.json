@@ -217,7 +217,7 @@
         "ability_id": "call_for_aid",
         "amount": 4,
         "target": "friendly_unit",
-        "spawn": "aid_knight"
+        "spawn": "knight"
     },
     "veterans_of_war": {
         "name": "Veterans of War",
@@ -228,15 +228,11 @@
         "unit_type": "Knight",
         "faction": "Neutral"
     },
-    "aid_knight": {
+    "knight": {
         "name": "Knight",
         "type": "unit",
-        "cost": 0,
-        "strength": 4,
-        "movement": 0,
         "unit_type": "Knight",
         "faction": "Neutral",
-        "ability": "Spawned by Call for Aid",
         "token": true
     }
 }

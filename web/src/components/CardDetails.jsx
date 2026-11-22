@@ -5,16 +5,21 @@ export default function CardDetails({ card, unit, ownerName, onClose }) {
     <div className="overlay" onClick={onClose}>
       <div className="details" onClick={event => event.stopPropagation()}>
         <div className="details-header">
-          <span className="card-cost">{card.cost}</span>
+          {!card.token && <span className="card-cost">{card.cost}</span>}
           <h2>{card.name}</h2>
         </div>
         <p className="details-type">{cardTypeText(card)}</p>
         <dl>
-          <dt>Card strength</dt>
-          <dd>{card.strength}</dd>
+          {/* Tokens have no strength of their own: the card that spawned them chose it */}
+          {!card.token && (
+            <>
+              <dt>Card strength</dt>
+              <dd>{card.strength}</dd>
+            </>
+          )}
           <dt>Strength now</dt>
           <dd>{unit.strength}</dd>
-          {card.card_type === 'unit' && (
+          {card.card_type === 'unit' && !card.token && (
             <>
               <dt>Movement</dt>
               <dd>{card.movement}</dd>
