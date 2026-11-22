@@ -29,6 +29,7 @@ export default function App() {
   const [playerTwo, setPlayerTwo] = useState('greedy')
   const [thinkTime, setThinkTime] = useState(1)
   const [worlds, setWorlds] = useState('')
+  const [cores, setCores] = useState(6)
   const [humanFirst, setHumanFirst] = useState('random')
   const [spectateFirst, setSpectateFirst] = useState('random')
 
@@ -122,6 +123,7 @@ export default function App() {
     if (worlds !== '') {
       settings.worlds = Number(worlds)
     }
+    settings.workers = Number(cores)
     try {
       const data = await createGame(settings)
       setGame(data)
@@ -237,7 +239,21 @@ export default function App() {
               onChange={event => setWorlds(event.target.value)}
             />
           </label>
-          <span className="hint">Per move, for AIs that think (like mcts). Leave worlds empty for automatic.</span>
+          <label>
+            Cores
+            <input
+              type="number"
+              min="1"
+              max="16"
+              step="1"
+              value={cores}
+              onChange={event => setCores(event.target.value)}
+            />
+          </label>
+          <span className="hint">
+            Per move, for AIs that think (like mcts). Leave worlds empty for automatic. Set cores to 1 to search in a
+            single process.
+          </span>
         </div>
         {error && <p className="error">{error}</p>}
       </div>

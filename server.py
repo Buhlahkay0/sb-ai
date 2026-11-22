@@ -10,6 +10,9 @@ from engine.setup import deck_names, new_game
 DEFAULT_DECK = "starter"
 DEFAULT_THINK_TIME = 1.0
 MAX_THINK_TIME = 120
+# Processes an AI may search with at once. 1 turns multiprocessing off.
+DEFAULT_WORKERS = 6
+MAX_WORKERS = 16
 HUMAN = 0
 PORT = 5050
 
@@ -18,7 +21,7 @@ games = {}
 
 
 class Game:
-    def __init__(self, mode, seed, agent_names, think_time, worlds, first_player, decks):
+    def __init__(self, mode, seed, agent_names, think_time, worlds, first_player, decks, workers):
         """agent_names and decks have one entry per seat. An agent name of None means the human."""
         self.mode = mode
         self.seed = seed
@@ -34,7 +37,7 @@ class Game:
         for seat in range(2):
             name = agent_names[seat]
             if name is not None:
-                self.agents[seat] = make_agent(name, seed + seat, think_time, worlds)
+                self.agents[seat] = make_agent(name, seed + seat, think_time, worlds, workers)
 
 
 def play_ai_moves(game):
@@ -95,6 +98,10 @@ def create_game():
     if worlds is not None and (not isinstance(worlds, int) or worlds < 1 or worlds > 1000):
         return error("Worlds must be a whole number from 1 to 1000", 400)
 
+    workers = body.get("workers", DEFAULT_WORKERS)
+    if not isinstance(workers, int) or workers < 1 or workers > MAX_WORKERS:
+        return error(f"Cores must be a whole number from 1 to {MAX_WORKERS}", 400)
+
     # No first_player value means random
     first_player = body.get("first_player")
     if first_player is not None and first_player not in [0, 1]:
@@ -109,7 +116,7 @@ def create_game():
             return error(f"Unknown deck: {deck}", 400)
 
     game_id = str(len(games) + 1)
-    game = Game(mode, random.randrange(1000000), agent_names, think_time, worlds, first_player, decks)
+    game = Game(mode, random.randrange(1000000), agent_names, think_time, worlds, first_player, decks, workers)
     games[game_id] = game
 
     events = []

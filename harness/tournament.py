@@ -90,7 +90,7 @@ def print_results(name_a, name_b, results):
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python -m harness.tournament AGENT_A AGENT_B [GAMES] [SECONDS_PER_MOVE] [DECK_A] [DECK_B]")
+        print("Usage: python -m harness.tournament AGENT_A AGENT_B [GAMES] [SECONDS_PER_MOVE] [DECK_A] [DECK_B] [CORES]")
         print(f"Agents: {', '.join(AGENTS)}")
         return
 
@@ -109,6 +109,11 @@ def main():
     if len(sys.argv) > 6:
         deck_b = sys.argv[6]
 
+    # CORES is how many processes each MCTS move may use. Leaving it out (or 1) keeps everything in one process.
+    workers = 1
+    if len(sys.argv) > 7:
+        workers = int(sys.argv[7])
+
     for deck in [deck_a, deck_b]:
         if deck not in deck_names():
             print(f"Unknown deck: {deck}. Choose from: {', '.join(deck_names())}")
@@ -120,10 +125,10 @@ def main():
             return
 
     def make_a(seed):
-        return make_agent(name_a, seed, seconds)
+        return make_agent(name_a, seed, seconds, None, workers)
 
     def make_b(seed):
-        return make_agent(name_b, seed, seconds)
+        return make_agent(name_b, seed, seconds, None, workers)
 
     results = run_match(make_a, make_b, games, 0, deck_a, deck_b)
     print_results(name_a, name_b, results)

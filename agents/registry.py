@@ -10,11 +10,13 @@ AGENTS = {
 }
 
 
-def make_agent(name, seed, seconds=None, worlds=None):
-    """Create an agent by name. `seconds` and `worlds` only apply to agents that use them (like MCTS)."""
+def make_agent(name, seed, seconds=None, worlds=None, workers=None):
+    """Create an agent by name. `seconds`, `worlds` and `workers` only apply to agents that use them (like MCTS)."""
     agent = AGENTS[name](seed)
     if seconds is not None and hasattr(agent, "seconds"):
         agent.seconds = seconds
     if worlds is not None and hasattr(agent, "worlds"):
         agent.worlds = worlds
+    if workers is not None and hasattr(agent, "workers"):
+        agent.workers = workers
     return agent

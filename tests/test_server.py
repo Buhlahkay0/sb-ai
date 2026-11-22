@@ -217,3 +217,17 @@ def test_bad_first_player_is_rejected():
     client = app.test_client()
     response = client.post("/api/games", json={"mode": "ai_vs_ai", "first_player": 2})
     assert response.status_code == 400
+
+
+def test_cores_setting_reaches_the_ai():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "mcts"], "workers": 1}).get_json()
+    assert games[data["game_id"]].agents[0].workers == 1
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "mcts"]}).get_json()
+    assert games[data["game_id"]].agents[0].workers == 6
+
+
+def test_bad_cores_setting_is_rejected():
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "ai_vs_ai", "workers": 0})
+    assert response.status_code == 400

@@ -1,6 +1,7 @@
 import math
 import random
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 from engine.belief import determinize
 from engine.rules import apply_action, legal_actions
@@ -8,6 +9,12 @@ from engine.rules import apply_action, legal_actions
 EXPLORATION = 1.4
 ITERATIONS_PER_WORLD = 200
 MAX_PLAYOUT_TURNS = 40
+# Time kept back when searching in other processes, for sending the work out and the votes back
+PARALLEL_MARGIN = 0.05
+
+# The helper processes are started once and reused for every move
+pool = None
+pool_size = 0
 
 
 class Node:
@@ -31,13 +38,17 @@ class MCTSAgent:
 
     If `worlds` is None, each guessed world gets ITERATIONS_PER_WORLD iterations, so more thinking time
     means more worlds. If `worlds` is set, the thinking budget is split evenly across that many worlds.
+
+    With `workers` above 1, the worlds are shared out between that many processes that search at the same time.
+    `workers` = 1 searches everything in this process, the original way.
     """
 
-    def __init__(self, seed=None, seconds=1.0, iterations=None, worlds=None):
+    def __init__(self, seed=None, seconds=1.0, iterations=None, worlds=None, workers=1):
         self.rng = random.Random(seed)
         self.seconds = seconds
         self.iterations = iterations
         self.worlds = worlds
+        self.workers = workers
 
     def choose_action(self, state):
         actions = legal_actions(state)
@@ -55,6 +66,22 @@ class MCTSAgent:
             if after.winner == player:
                 return action
 
+        if self.workers > 1:
+            votes = self.collect_votes_in_parallel(state, player, start)
+        else:
+            votes = self.collect_votes(state, player, start)
+
+        best_key = None
+        for key in votes:
+            if best_key is None or votes[key] > votes[best_key]:
+                best_key = key
+        for action in actions:
+            if action_key(action) == best_key:
+                return action
+        return actions[0]
+
+    def collect_votes(self, state, player, start):
+        """Search guessed worlds one after another and add up how often each move was visited."""
         world_number = 0
         iterations_done = 0
         votes = {}
@@ -74,15 +101,34 @@ class MCTSAgent:
             for child in root.children:
                 key = action_key(child.action)
                 votes[key] = votes.get(key, 0) + child.visits
+        return votes
 
-        best_key = None
-        for key in votes:
-            if best_key is None or votes[key] > votes[best_key]:
-                best_key = key
-        for action in actions:
-            if action_key(action) == best_key:
-                return action
-        return actions[0]
+    def collect_votes_in_parallel(self, state, player, start):
+        """Give each helper process its share of the worlds, search them all at once, and add up the votes."""
+        seconds_left = max(0.01, self.seconds - (time.perf_counter() - start) - PARALLEL_MARGIN)
+        search_state = state.clone()
+        search_state.record_events = False
+        search_state.events = []
+
+        jobs = []
+        for share in range(self.workers):
+            worlds = None
+            if self.worlds is not None:
+                worlds = split(self.worlds, self.workers, share)
+            iterations = None
+            if self.iterations is not None:
+                iterations = split(self.iterations, self.workers, share)
+            if worlds == 0 or iterations == 0:
+                continue
+            helper = MCTSAgent(self.rng.randrange(2 ** 32), seconds_left, iterations, worlds)
+            jobs.append(worker_pool(self.workers).submit(helper_votes, helper, search_state, player))
+
+        votes = {}
+        for job in jobs:
+            helper_result = job.result()
+            for key in helper_result:
+                votes[key] = votes.get(key, 0) + helper_result[key]
+        return votes
 
     def more_worlds(self, world_number, iterations_done, start):
         if self.worlds is not None:
@@ -136,6 +182,29 @@ class MCTSAgent:
         while state.winner is None and state.turn <= last_turn:
             apply_action(state, self.rng.choice(legal_actions(state)))
         return state.winner
+
+
+def split(total, parts, index):
+    """Share `total` out as evenly as possible between `parts`. Returns the share for part number `index`."""
+    share = total // parts
+    if index < total % parts:
+        share += 1
+    return share
+
+
+def helper_votes(helper, state, player):
+    """Runs inside a helper process."""
+    return helper.collect_votes(state, player, time.perf_counter())
+
+
+def worker_pool(size):
+    global pool, pool_size
+    if pool is None or pool_size != size:
+        if pool is not None:
+            pool.shutdown()
+        pool = ProcessPoolExecutor(max_workers=size)
+        pool_size = size
+    return pool
 
 
 def best_child(node):

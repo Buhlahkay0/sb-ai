@@ -1,6 +1,6 @@
 import time
 
-from agents.mcts_agent import MCTSAgent, action_key
+from agents.mcts_agent import MCTSAgent, action_key, split
 from agents.random_agent import RandomAgent
 from engine.cards import Card
 from engine.draw import DeckCard, setup_deck
@@ -109,3 +109,33 @@ def test_fixed_worlds_still_stays_within_its_thinking_time():
     start = time.perf_counter()
     MCTSAgent(seed=7, seconds=0.2, worlds=4).choose_action(state)
     assert time.perf_counter() - start < 0.6
+
+
+def test_split_shares_work_evenly():
+    shares = []
+    for index in range(4):
+        shares.append(split(10, 4, index))
+    assert shares == [3, 3, 2, 2]
+
+
+def test_parallel_search_uses_every_iteration_and_is_repeatable():
+    state = played_game(8, 4)
+    first = MCTSAgent(seed=8, iterations=120, worlds=4, workers=2)
+    second = MCTSAgent(seed=8, iterations=120, worlds=4, workers=2)
+    player = state.current_player
+    votes = first.collect_votes_in_parallel(state, player, time.perf_counter())
+    total = 0
+    for key in votes:
+        total += votes[key]
+    assert total == 120
+    assert votes == second.collect_votes_in_parallel(state, player, time.perf_counter())
+
+
+def test_parallel_search_stays_within_its_thinking_time():
+    state = played_game(9, 4)
+    agent = MCTSAgent(seed=9, seconds=0.3, worlds=4, workers=2)
+    # The first move also starts the helper processes, so time the second one
+    agent.choose_action(state)
+    start = time.perf_counter()
+    agent.choose_action(state)
+    assert time.perf_counter() - start < 0.8
