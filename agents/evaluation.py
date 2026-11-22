@@ -1,4 +1,5 @@
-from engine.rules import baseline, opponent
+from engine.effects import opponent
+from engine.frontline import baseline
 
 WIN_SCORE = 1000
 BASE_WEIGHT = 3

@@ -1,18 +1,11 @@
+from engine.abilities import ON_DEATH, ON_PLAY, SPELLS
 from engine.actions import Action
 from engine.draw import draw_card, fill_hand, return_to_deck
-from engine.state import COLS, MANA_CAP, ROWS, Unit
+from engine.effects import card_of, find_targets, forward, give_strength, is_structure, new_unit, opponent, record
+from engine.frontline import frontline, placement_tiles
+from engine.state import COLS, MANA_CAP, ROWS
 
-
-def opponent(player):
-    if player == 0:
-        return 1
-    return 0
-
-
-def forward(player):
-    if player == 0:
-        return -1
-    return 1
+CARD_TYPES = ["unit", "structure", "spell"]
 
 
 def movement_order(player):
@@ -24,11 +17,6 @@ def movement_order(player):
     if player == 1:
         order.reverse()
     return order
-
-
-def record(state, event):
-    event["frontlines"] = [frontline(state, 0), frontline(state, 1)]
-    state.record(event)
 
 
 def end_turn(state):
@@ -57,7 +45,9 @@ def move_units(state, player):
         if state.winner is not None:
             return
         unit = state.board.get(row, col)
-        if unit is not None and unit.owner == player:
+        if unit is not None and unit.owner == player and not is_structure(state, unit):
+            if unit.vitalized:
+                give_strength(state, row, col, 1)
             move_forward(state, row, col)
 
 
@@ -96,13 +86,15 @@ def fight(state, row, col, target_row, target_col):
             "damage": damage,
         })
 
-    # Defenders resolve first
+    # Defenders resolve first. Their on-death ability might already remove the attacker, so check it's still there.
     if defender.strength == 0:
         remove_dead(state, target_row, target_col)
+    if state.board.get(row, col) is not attacker:
+        return False
     if attacker.strength == 0:
         remove_dead(state, row, col)
         return False
-    if defender.strength == 0:
+    if state.board.get(target_row, target_col) is None:
         move_unit(state, row, col, target_row, target_col)
         return True
     return False
@@ -125,11 +117,11 @@ def attack_base(state, row, col):
             "damage": damage,
         })
 
-    remove_dead(state, row, col)
     if enemy.base_health == 0:
         state.winner = unit.owner
-        if state.record_events:
-            record(state, {"kind": "game_over", "player": unit.owner})
+    remove_dead(state, row, col)
+    if state.winner is not None and state.record_events:
+        record(state, {"kind": "game_over", "player": unit.owner})
 
 
 def move_unit(state, row, col, next_row, next_col):
@@ -160,50 +152,23 @@ def remove_dead(state, row, col):
             "strength": unit.strength,
             "at": [row, col],
         })
+    run_ability(state, ON_DEATH, card_of(state, unit), unit.owner, row, col)
 
 
-def baseline(player):
-    if player == 0:
-        return ROWS - 1
-    return 0
-
-
-def frontline(state, player):
-    front = frontline_from_board(state, player)
-    # On your own turn, the front line doesn't fall back when your units die until the turn ends
-    if player == state.current_player and state.frontline_mark is not None:
-        front = further_row(player, front, state.frontline_mark)
-    return front
-
-
-def frontline_from_board(state, player):
-    front = baseline(player)
+def resolve_deaths(state):
+    """Remove everything an ability brought down to 0 strength."""
     for row, col, unit in state.board.units():
-        if unit.owner == player:
-            front = further_row(player, front, row)
-
-    # Prevent placement at baseline
-    if player == 0:
-        return max(front, 1)
-    return min(front, ROWS - 2)
+        # An earlier death's ability may have already removed this one
+        if unit.strength <= 0 and state.board.get(row, col) is unit:
+            remove_dead(state, row, col)
 
 
-def further_row(player, first, second):
-    """Of two rows, the one further toward the enemy base."""
-    if player == 0:
-        return min(first, second)
-    return max(first, second)
-
-
-def placement_tiles(state, player):
-    front = frontline(state, player)
-    back = baseline(player)
-    tiles = []
-    for row in range(min(front, back), max(front, back) + 1):
-        for col in range(COLS):
-            if state.board.get(row, col) is None:
-                tiles.append((row, col))
-    return tiles
+def run_ability(state, abilities, card, player, row, col):
+    """Use the card's ability if it has one of this kind, then clear away anything it killed."""
+    if state.winner is not None or card.ability_id not in abilities:
+        return
+    abilities[card.ability_id](state, card, player, row, col)
+    resolve_deaths(state)
 
 
 def inward(col):
@@ -253,37 +218,72 @@ def initial_movement(state, row, col, steps):
             return
 
 
-def play_unit(state, card_id, row, col):
+def spell_targets(state, card):
+    """The tiles a spell can target. A spell without a target gets one entry of (None, None)."""
+    if card.target is None:
+        return [(None, None)]
+    return find_targets(state, state.current_player, card.target)
+
+
+def card_tiles(state, card):
+    """Where a card can be played: a target for spells, an empty tile behind the front line for everything else."""
+    if card.card_type == "spell":
+        return spell_targets(state, card)
+    return placement_tiles(state, state.current_player)
+
+
+def play_card(state, card_id, row, col):
     player_index = state.current_player
     player = state.players[player_index]
 
     if card_id not in player.hand:
         raise ValueError(f"{card_id} is not in hand")
     card = state.cards[card_id]
-    if card.card_type != "unit":
-        raise ValueError(f"{card_id} is not a unit")
+    if card.card_type not in CARD_TYPES:
+        raise ValueError(f"{card_id} has unknown card type {card.card_type}")
     if card.cost > player.mana:
         raise ValueError(f"not enough mana for {card_id}")
-    if (row, col) not in placement_tiles(state, player_index):
-        raise ValueError(f"cannot place on ({row}, {col})")
+    if (row, col) not in card_tiles(state, card):
+        raise ValueError(f"cannot play {card_id} on ({row}, {col})")
 
     player.mana -= card.cost
     player.hand.remove(card_id)
     return_to_deck(state, player_index, card_id)
     state.history[player_index].append({"kind": "play", "card_id": card_id})
 
-    unit = Unit(player_index, card_id, card.strength, state.next_unit_id)
-    state.next_unit_id += 1
+    if card.card_type == "spell":
+        cast_spell(state, card, row, col)
+    else:
+        place_card(state, card, row, col)
+
+
+def cast_spell(state, card, row, col):
+    player_index = state.current_player
+    if state.record_events:
+        target = None
+        if row is not None:
+            target = [row, col]
+        record(state, {"kind": "cast", "player": player_index, "card_id": card.card_id, "at": target})
+    run_ability(state, SPELLS, card, player_index, row, col)
+
+
+def place_card(state, card, row, col):
+    """Put a unit or structure on the board, use its on-play ability, then let a unit make its first move."""
+    player_index = state.current_player
+    unit = new_unit(state, player_index, card.card_id, card.strength)
     state.board.place(row, col, unit)
     if state.record_events:
         record(state, {
             "kind": "place",
             "player": player_index,
             "unit": unit.unit_id,
-            "card_id": card_id,
+            "card_id": card.card_id,
             "at": [row, col],
         })
-    initial_movement(state, row, col, card.movement)
+
+    run_ability(state, ON_PLAY, card, player_index, row, col)
+    if card.card_type == "unit" and state.board.get(row, col) is unit and state.winner is None:
+        initial_movement(state, row, col, card.movement)
 
 
 def cycle(state, card_id):
@@ -309,9 +309,7 @@ def legal_actions(state):
     if state.winner is not None:
         return []
 
-    player_index = state.current_player
-    player = state.players[player_index]
-    tiles = placement_tiles(state, player_index)
+    player = state.players[state.current_player]
 
     # A hand can hold copies of the same card, so only list each card once
     unique_hand = []
@@ -322,8 +320,8 @@ def legal_actions(state):
     actions = []
     for card_id in unique_hand:
         card = state.cards[card_id]
-        if card.card_type == "unit" and card.cost <= player.mana:
-            for row, col in tiles:
+        if card.cost <= player.mana:
+            for row, col in card_tiles(state, card):
                 actions.append(Action("play", card_id, row, col))
     if not player.cycled_this_turn:
         for card_id in unique_hand:
@@ -336,7 +334,7 @@ def apply_action(state, action):
     """Returns the events this action caused (empty unless state.record_events is on)."""
     state.events = []
     if action.kind == "play":
-        play_unit(state, action.card_id, action.row, action.col)
+        play_card(state, action.card_id, action.row, action.col)
     elif action.kind == "cycle":
         cycle(state, action.card_id)
     elif action.kind == "end_turn":

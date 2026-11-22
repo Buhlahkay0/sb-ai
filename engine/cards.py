@@ -2,7 +2,8 @@ import json
 
 
 class Card:
-    def __init__(self, card_id, name, card_type, cost, strength, movement, unit_type=None, ability="", faction="Neutral"):
+    def __init__(self, card_id, name, card_type, cost, strength, movement, unit_type=None, ability="", faction="Neutral",
+                 ability_id=None, amount=None, target=None, spawn=None):
         self.card_id = card_id
         self.name = name
         self.card_type = card_type
@@ -12,6 +13,14 @@ class Card:
         self.unit_type = unit_type
         self.ability = ability
         self.faction = faction
+
+        # How the ability works (see engine/abilities.py)
+        self.ability_id = ability_id
+        self.amount = amount
+        # What a spell can target, like "enemy" or "friendly_unit". None means no target.
+        self.target = target
+        # The card ID of the unit this card spawns, if any
+        self.spawn = spawn
 
 
 def load_cards(path):
@@ -26,10 +35,14 @@ def load_cards(path):
             info["name"],
             info["type"],
             info["cost"],
-            info.get("strength", 0),
-            info.get("movement", 0),
+            info.get("strength"),
+            info.get("movement"),
             info.get("unit_type"),
             info.get("ability", ""),
             info.get("faction", "Neutral"),
+            info.get("ability_id"),
+            info.get("amount"),
+            info.get("target"),
+            info.get("spawn"),
         )
     return cards

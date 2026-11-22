@@ -5,7 +5,7 @@ import pytest
 from agents.random_agent import RandomAgent
 from engine.cards import Card
 from engine.draw import DeckCard, draw_card, next_weight, return_to_deck, setup_deck
-from engine.rules import apply_action, cycle, end_turn, legal_actions, play_unit
+from engine.rules import apply_action, cycle, end_turn, legal_actions, play_card
 from engine.setup import load_deck, new_game
 from engine.state import GameState
 
@@ -77,7 +77,7 @@ def test_played_card_goes_back_into_deck():
     state = make_state()
     setup_deck(state, 0, CARD_IDS)
     card_id = state.players[0].hand[0]
-    play_unit(state, card_id, 4, 0)
+    play_card(state, card_id, 4, 0)
     deck = state.players[0].deck
     assert len(deck) == 9
     assert deck[-1].card_id == card_id
@@ -87,7 +87,7 @@ def test_played_card_goes_back_into_deck():
 def test_end_turn_refills_hand():
     state = make_state()
     setup_deck(state, 0, CARD_IDS)
-    play_unit(state, state.players[0].hand[0], 4, 0)
+    play_card(state, state.players[0].hand[0], 4, 0)
     assert len(state.players[0].hand) == 3
     end_turn(state)
     assert len(state.players[0].hand) == 4

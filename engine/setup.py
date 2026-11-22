@@ -31,6 +31,10 @@ def new_game(seed, deck_name, first_player=None):
     deck_cards = {}
     for card_id in card_ids:
         deck_cards[card_id] = all_cards[card_id]
+        # Cards that spawn units need the spawned unit's card too
+        spawn = all_cards[card_id].spawn
+        if spawn is not None:
+            deck_cards[spawn] = all_cards[spawn]
 
     if first_player is None:
         first_player = random.Random(seed).randrange(2)

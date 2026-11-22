@@ -6,7 +6,7 @@ from agents.registry import AGENTS, make_agent
 from engine.rules import apply_action
 from engine.setup import new_game
 
-DECK = "test"
+DECK = "starter"
 MAX_TURNS = 50
 
 

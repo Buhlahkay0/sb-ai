@@ -19,6 +19,7 @@ def make_state(hand):
 
 
 def add_unit(state, row, col, owner, strength, unit_id):
+    state.cards["test"] = Card("test", "Test", "unit", 1, 1, 1)
     unit = Unit(owner, "test", strength, unit_id)
     state.board.place(row, col, unit)
     return unit

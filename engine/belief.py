@@ -1,7 +1,7 @@
 import random
 
 from engine.draw import DeckCard, next_weight, opening_weights, pick_weighted
-from engine.rules import opponent
+from engine.effects import opponent
 
 
 def observation(state, player):

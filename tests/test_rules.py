@@ -1,8 +1,10 @@
+from engine.cards import Card
 from engine.rules import end_turn, move_forward, move_units, movement_order
 from engine.state import BASE_HEALTH, MANA_CAP, GameState, Unit
 
 
 def add_unit(state, row, col, owner, strength):
+    state.cards["test"] = Card("test", "Test", "unit", 1, 1, 1)
     unit = Unit(owner=owner, card_id="test", strength=strength)
     state.board.place(row, col, unit)
     return unit

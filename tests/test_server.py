@@ -75,8 +75,8 @@ def test_unknown_game_is_404():
 
 def test_cards_include_unit_type():
     client, data = start("human_vs_ai")
-    assert data["state"]["cards"]["sailors_2"]["unit_type"] == "Pirate"
-    assert data["state"]["cards"]["recruits_3"]["unit_type"] == "Knight"
+    assert data["state"]["cards"]["felflares"]["unit_type"] == "Frostling"
+    assert data["state"]["cards"]["gifted_recruits"]["unit_type"] == "Knight"
 
 
 def test_first_player_is_random_and_gets_three_mana():

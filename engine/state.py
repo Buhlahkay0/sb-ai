@@ -15,6 +15,7 @@ class Unit:
         self.card_id = card_id
         self.strength = strength
         self.unit_id = unit_id
+        self.vitalized = False
 
 
 class Board:
@@ -67,6 +68,7 @@ class Board:
                         "owner": unit.owner,
                         "card_id": unit.card_id,
                         "strength": unit.strength,
+                        "vitalized": unit.vitalized,
                     })
             rows.append(line)
         return rows

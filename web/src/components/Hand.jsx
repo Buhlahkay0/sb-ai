@@ -1,3 +1,11 @@
+// Units show their unit type. Spells and structures show what kind of card they are.
+export function cardTypeText(card) {
+  if (card.card_type === 'unit') {
+    return Array.isArray(card.unit_type) ? card.unit_type.join(' ') : card.unit_type
+  }
+  return card.card_type === 'spell' ? 'Spell' : 'Structure'
+}
+
 export default function Hand({ hand, cards, actions, selectedIndex, disabled, onSelect, onCycle }) {
   return (
     <div className="hand">
@@ -13,13 +21,19 @@ export default function Hand({ hand, cards, actions, selectedIndex, disabled, on
 
         return (
           <div key={index} className={className}>
-            <button className="card-body" disabled={disabled || !playable} onClick={() => onSelect(index)}>
+            <button
+              className="card-body"
+              title={card.ability || 'No ability'}
+              disabled={disabled || !playable}
+              onClick={() => onSelect(index)}
+            >
               <span className="card-cost">{card.cost}</span>
               <span className="card-name">{card.name}</span>
-              <span className="card-type">{card.unit_type}</span>
+              <span className="card-type">{cardTypeText(card)}</span>
               <span className="card-stats">
-                <span>Strength {card.strength}</span>
-                <span>Move {card.movement}</span>
+                {card.card_type !== 'spell' && <span>Strength {card.strength}</span>}
+                {card.card_type === 'unit' && <span>Move {card.movement}</span>}
+                {card.card_type === 'spell' && <span className="card-ability">{card.ability}</span>}
               </span>
             </button>
             <button className="cycle" disabled={disabled || !cyclable} onClick={() => onCycle(cardId)}>

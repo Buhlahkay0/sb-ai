@@ -1,4 +1,5 @@
-from engine.rules import frontline, legal_actions
+from engine.frontline import frontline
+from engine.rules import legal_actions
 from engine.state import BASE_HEALTH
 
 

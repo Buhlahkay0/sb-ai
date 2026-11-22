@@ -1,6 +1,7 @@
 from engine.actions import Action
 from engine.cards import Card
-from engine.rules import apply_action, frontline, placement_tiles
+from engine.frontline import frontline, placement_tiles
+from engine.rules import apply_action
 from engine.state import GameState, Unit
 
 

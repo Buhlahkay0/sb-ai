@@ -5,7 +5,7 @@ from engine.actions import Action
 from engine.belief import determinize, guess_weights, observation
 from engine.cards import Card
 from engine.draw import DeckCard, setup_deck
-from engine.rules import apply_action, play_unit
+from engine.rules import apply_action, play_card
 from engine.setup import new_game
 from engine.state import GameState
 
@@ -140,7 +140,7 @@ def test_a_card_just_played_is_almost_never_guessed_in_hand():
 
     state.current_player = 1
     played = state.players[1].hand[0]
-    play_unit(state, played, 0, 0)
+    play_card(state, played, 0, 0)
 
     times_guessed = 0
     for seed in range(300):

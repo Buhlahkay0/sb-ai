@@ -17,10 +17,15 @@ export default function Board({ board, frontlines, cards, event, eventNumber, le
     for (let col = 0; col < board[row].length; col++) {
       const unit = board[row][col]
       const isLegal = legalTiles.some(tile => tile.row === row && tile.col === col)
+      let tileClass = isLegal ? 'tile legal' : 'tile'
+      // Outline the tile a spell was just cast on
+      if (event !== null && event.kind === 'cast' && event.at !== null && event.at[0] === row && event.at[1] === col) {
+        tileClass += ' targeted'
+      }
       tiles.push(
         <button
           key={`${row}-${col}`}
-          className={isLegal ? 'tile legal' : 'tile'}
+          className={tileClass}
           onClick={() => onTileClick(row, col, unit)}
           aria-label={`Tile ${row}, ${col}`}
         />
@@ -57,6 +62,12 @@ export default function Board({ board, frontlines, cards, event, eventNumber, le
             }
             if (event !== null && event.kind === 'attack' && event.target === unit.id) {
               className += ' hit'
+            }
+            if (event !== null && event.kind === 'damage' && event.unit === unit.id) {
+              className += ' hit'
+            }
+            if (event !== null && (event.kind === 'strengthen' || event.kind === 'vitalize') && event.unit === unit.id) {
+              className += ' buffed'
             }
 
             return (

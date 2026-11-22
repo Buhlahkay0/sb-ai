@@ -106,5 +106,137 @@
         "movement": 0,
         "unit_type": "Knight",
         "faction": "Neutral"
+    },
+    "green_prototypes": {
+        "name": "Green Prototypes",
+        "type": "unit",
+        "cost": 1,
+        "strength": 1,
+        "movement": 1,
+        "unit_type": "Construct",
+        "faction": "Neutral",
+        "ability": "On death, give 1 strength to a random enemy unit and vitalize it",
+        "ability_id": "green_prototypes",
+        "amount": 1
+    },
+    "gifted_recruits": {
+        "name": "Gifted Recruits",
+        "type": "unit",
+        "cost": 2,
+        "strength": 1,
+        "movement": 1,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "conflicted_drakes": {
+        "name": "Conflicted Drakes",
+        "type": "unit",
+        "cost": 3,
+        "strength": 3,
+        "movement": 0,
+        "unit_type": "Dragon",
+        "faction": "Neutral",
+        "ability": "On play, deal 2 damage to non-Dragon units in front",
+        "ability_id": "conflicted_drakes",
+        "amount": 2
+    },
+    "felflares": {
+        "name": "Felflares",
+        "type": "unit",
+        "cost": 3,
+        "strength": 2,
+        "movement": 0,
+        "unit_type": "Frostling",
+        "faction": "Neutral",
+        "ability": "On play, deal 4 damage to a random surrounding enemy",
+        "ability_id": "felflares",
+        "amount": 4
+    },
+    "fort_of_ebonrock": {
+        "name": "Fort of Ebonrock",
+        "type": "structure",
+        "cost": 3,
+        "strength": 5,
+        "faction": "Neutral"
+    },
+    "personal_servers": {
+        "name": "Personal Servers",
+        "type": "unit",
+        "cost": 3,
+        "strength": 1,
+        "movement": 1,
+        "unit_type": "Construct",
+        "faction": "Neutral",
+        "ability": "On play, give 3 strength to another random friendly unit",
+        "ability_id": "personal_servers",
+        "amount": 3
+    },
+    "execution": {
+        "name": "Execution",
+        "type": "spell",
+        "cost": 4,
+        "faction": "Neutral",
+        "ability": "Deal 5 damage to a target enemy unit or structure",
+        "ability_id": "execution",
+        "amount": 5,
+        "target": "enemy"
+    },
+    "warfront_runners": {
+        "name": "Warfront Runners",
+        "type": "unit",
+        "cost": 4,
+        "strength": 3,
+        "movement": 2,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "bladestorm": {
+        "name": "Bladestorm",
+        "type": "spell",
+        "cost": 5,
+        "faction": "Neutral",
+        "ability": "Deal 1 damage to enemy units and structures",
+        "ability_id": "bladestorm",
+        "amount": 1
+    },
+    "heroic_soldiers": {
+        "name": "Heroic Soldiers",
+        "type": "unit",
+        "cost": 5,
+        "strength": 7,
+        "movement": 1,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "call_for_aid": {
+        "name": "Call for Aid",
+        "type": "spell",
+        "cost": 7,
+        "faction": "Neutral",
+        "ability": "Spawn 4 strength Knights on tiles bordering a target friendly unit",
+        "ability_id": "call_for_aid",
+        "amount": 4,
+        "target": "friendly_unit",
+        "spawn": "aid_knight"
+    },
+    "veterans_of_war": {
+        "name": "Veterans of War",
+        "type": "unit",
+        "cost": 7,
+        "strength": 9,
+        "movement": 1,
+        "unit_type": "Knight",
+        "faction": "Neutral"
+    },
+    "aid_knight": {
+        "name": "Knight",
+        "type": "unit",
+        "cost": 0,
+        "strength": 4,
+        "movement": 0,
+        "unit_type": "Knight",
+        "faction": "Neutral",
+        "ability": "Spawned by Call for Aid",
+        "token": true
     }
 }

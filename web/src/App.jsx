@@ -252,13 +252,26 @@ export default function App() {
     selectedCard = state.players[0].hand[selectedIndex]
   }
 
+  // Most cards are played on a tile. A spell without a target (like Bladestorm) gets a Cast button instead.
   const legalTiles = []
+  let castAction = null
   if (myTurn) {
     for (const action of actions) {
       if (action.kind === 'play' && action.card_id === selectedCard) {
-        legalTiles.push(action)
+        if (action.row === null) {
+          castAction = action
+        } else {
+          legalTiles.push(action)
+        }
       }
     }
+  }
+
+  let hint = 'Pick a card, or click a unit to inspect it'
+  if (castAction !== null) {
+    hint = 'Press Cast to use this spell'
+  } else if (selectedCard) {
+    hint = 'Pick a highlighted tile'
   }
 
   function seatLabel(index) {
@@ -375,9 +388,12 @@ export default function App() {
                 onCycle={cardId => act({ kind: 'cycle', card_id: cardId })}
               />
               <div className="turn-controls">
-                <span className="hint">
-                  {selectedCard ? 'Pick a highlighted tile' : 'Pick a card, or click a unit to inspect it'}
-                </span>
+                <span className="hint">{hint}</span>
+                {castAction !== null && !animating && (
+                  <button className="primary" disabled={busy} onClick={() => act(castAction)}>
+                    Cast
+                  </button>
+                )}
                 {animating ? (
                   <button onClick={skipAnimation}>Skip</button>
                 ) : (

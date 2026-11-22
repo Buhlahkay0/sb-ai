@@ -7,7 +7,7 @@ from engine.rules import apply_action, find_action
 from engine.serialize import events_for_viewer, state_to_dict
 from engine.setup import new_game
 
-DECK = "test"
+DECK = "starter"
 DEFAULT_THINK_TIME = 1.0
 MAX_THINK_TIME = 120
 HUMAN = 0
