@@ -111,6 +111,8 @@ def test_shady_ghoul_death_spawns_a_satyr_on_a_bordering_tile():
             satyrs.append((row, col, unit))
     assert len(satyrs) == 1
     row, col, satyr = satyrs[0]
+    # Spawned during movement, so it stays where it spawned
+    assert (row, col) in [(3, 1), (2, 0), (2, 2)]
     assert satyr.strength == 5
     assert satyr.owner == 0
 

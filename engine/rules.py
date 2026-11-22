@@ -62,14 +62,22 @@ def run_turn_start_abilities(state, player):
 
 
 def move_units(state, player):
+    # Only units already on the board when movement starts get to move. Units spawned along the way wait.
+    movers = []
     for row, col in movement_order(player):
-        if state.winner is not None:
-            return
         unit = state.board.get(row, col)
         if unit is not None and unit.owner == player and not is_structure(state, unit):
-            if unit.vitalized:
-                give_strength(state, row, col, 1)
-            move_forward(state, row, col)
+            movers.append((row, col, unit))
+
+    for row, col, unit in movers:
+        if state.winner is not None:
+            return
+        # Skip units that died before their turn to move
+        if state.board.get(row, col) is not unit:
+            continue
+        if unit.vitalized:
+            give_strength(state, row, col, 1)
+        move_forward(state, row, col)
 
 
 def move_forward(state, row, col):
