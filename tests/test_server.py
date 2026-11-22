@@ -79,6 +79,14 @@ def test_cards_include_unit_type():
     assert data["state"]["cards"]["gifted_recruits"]["unit_type"] == "Knight"
 
 
+def test_cards_say_which_abilities_can_still_trigger():
+    client, data = start("human_vs_ai")
+    cards = data["state"]["cards"]
+    assert cards["green_prototypes"]["trigger"] == "death"
+    # Felflares' ability only happens when it's played, so there's nothing left to show on the board
+    assert cards["felflares"]["trigger"] is None
+
+
 def test_first_player_is_random_and_gets_three_mana():
     firsts = []
     for seed in range(20):

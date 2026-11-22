@@ -9,6 +9,7 @@
   --legal: #dcefd9;
   --legal-ring: #8cc285;
   --vital: #5fa65a;
+  --death: #6e5a8a;
   --accent: #4f7fb5;
   --accent-hover: #44709f;
 
@@ -305,6 +306,15 @@ main {
   fill: white;
   font-size: 14px;
   font-weight: 700;
+}
+
+.trigger-mark.death circle {
+  fill: var(--death);
+}
+
+.unit g.trigger-mark text {
+  fill: white;
+  font-size: 13px;
 }
 
 .unit text {
