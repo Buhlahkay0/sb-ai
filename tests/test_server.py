@@ -23,6 +23,30 @@ def test_ai_hand_is_hidden_from_the_human():
     assert ai["hand_size"] == 4
 
 
+def test_decks_are_listed():
+    client = app.test_client()
+    data = client.get("/api/decks").get_json()
+    assert "starter" in data["decks"]
+    assert data["default"] == "starter"
+
+
+def test_each_side_gets_the_chosen_deck():
+    client = app.test_client()
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "decks": ["test", "starter"]}).get_json()
+    assert data["decks"] == ["test", "starter"]
+    game = games[data["game_id"]]
+    assert "recruits_1" in game.state.deck_lists[0]
+    assert "felflares" in game.state.deck_lists[1]
+
+
+def test_bad_decks_are_rejected():
+    client = app.test_client()
+    unknown = client.post("/api/games", json={"mode": "ai_vs_ai", "decks": ["starter", "nope"]})
+    assert unknown.status_code == 400
+    one_deck = client.post("/api/games", json={"mode": "ai_vs_ai", "decks": ["starter"]})
+    assert one_deck.status_code == 400
+
+
 def test_unknown_mode_is_rejected():
     client = app.test_client()
     response = client.post("/api/games", json={"mode": "chess"})

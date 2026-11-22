@@ -17,6 +17,11 @@ export async function getAgents() {
   return data.agents
 }
 
+export async function getDecks() {
+  const response = await fetch('/api/decks')
+  return response.json()
+}
+
 export function createGame(settings) {
   return post('/api/games', settings)
 }

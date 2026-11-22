@@ -1,4 +1,5 @@
-export default function AgentPicker({ label, value, names, onChange }) {
+// A labelled dropdown, used for choosing AIs and decks
+export default function OptionPicker({ label, value, names, onChange }) {
   let options = names
   if (options.length === 0) {
     options = [value]

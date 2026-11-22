@@ -4,18 +4,20 @@ import time
 
 from agents.registry import AGENTS, make_agent
 from engine.rules import apply_action
-from engine.setup import new_game
+from engine.setup import deck_names, new_game
 
 DECK = "starter"
 MAX_TURNS = 50
 
 
-def play_game(seat_agents, seed):
-    """seat_agents[0] plays seat 0 and seat_agents[1] plays seat 1.
+def play_game(seat_agents, seed, seat_decks=None):
+    """seat_agents[0] plays seat 0 and seat_agents[1] plays seat 1. seat_decks works the same way.
 
     A game that passes MAX_TURNS stops with no winner, so a stuck game can't hang the tournament.
     """
-    state = new_game(seed, DECK)
+    if seat_decks is None:
+        seat_decks = [DECK, DECK]
+    state = new_game(seed, seat_decks)
     first_player = state.current_player
     while state.winner is None and state.turn <= MAX_TURNS:
         agent = seat_agents[state.current_player]
@@ -23,8 +25,10 @@ def play_game(seat_agents, seed):
     return {"winner": state.winner, "turns": state.turn, "first_player": first_player}
 
 
-def run_match(make_a, make_b, games, first_seed=0):
-    """Play agent A against agent B, swapping seats every game. The same seeds always give the same results."""
+def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK):
+    """Play agent A against agent B, swapping seats every game. Each agent keeps its own deck when seats swap.
+    The same seeds always give the same results.
+    """
     results = {
         "games": games,
         "a_wins": 0,
@@ -42,12 +46,14 @@ def run_match(make_a, make_b, games, first_seed=0):
         if i % 2 == 0:
             a_seat = 0
             seat_agents = [agent_a, agent_b]
+            seat_decks = [deck_a, deck_b]
         else:
             a_seat = 1
             seat_agents = [agent_b, agent_a]
+            seat_decks = [deck_b, deck_a]
 
         start = time.perf_counter()
-        game = play_game(seat_agents, seed)
+        game = play_game(seat_agents, seed, seat_decks)
         results["total_seconds"] += time.perf_counter() - start
         results["total_turns"] += game["turns"]
 
@@ -84,7 +90,7 @@ def print_results(name_a, name_b, results):
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python -m harness.tournament AGENT_A AGENT_B [GAMES] [SECONDS_PER_MOVE]")
+        print("Usage: python -m harness.tournament AGENT_A AGENT_B [GAMES] [SECONDS_PER_MOVE] [DECK_A] [DECK_B]")
         print(f"Agents: {', '.join(AGENTS)}")
         return
 
@@ -96,6 +102,17 @@ def main():
     seconds = None
     if len(sys.argv) > 4:
         seconds = float(sys.argv[4])
+    deck_a = DECK
+    if len(sys.argv) > 5:
+        deck_a = sys.argv[5]
+    deck_b = deck_a
+    if len(sys.argv) > 6:
+        deck_b = sys.argv[6]
+
+    for deck in [deck_a, deck_b]:
+        if deck not in deck_names():
+            print(f"Unknown deck: {deck}. Choose from: {', '.join(deck_names())}")
+            return
 
     for name in [name_a, name_b]:
         if name not in AGENTS:
@@ -108,7 +125,7 @@ def main():
     def make_b(seed):
         return make_agent(name_b, seed, seconds)
 
-    results = run_match(make_a, make_b, games)
+    results = run_match(make_a, make_b, games, 0, deck_a, deck_b)
     print_results(name_a, name_b, results)
 
 

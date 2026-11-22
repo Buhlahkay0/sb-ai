@@ -5,9 +5,9 @@ from flask import Flask, jsonify, request
 from agents.registry import AGENTS, make_agent
 from engine.rules import apply_action, find_action
 from engine.serialize import events_for_viewer, state_to_dict
-from engine.setup import new_game
+from engine.setup import deck_names, new_game
 
-DECK = "starter"
+DEFAULT_DECK = "starter"
 DEFAULT_THINK_TIME = 1.0
 MAX_THINK_TIME = 120
 HUMAN = 0
@@ -18,12 +18,13 @@ games = {}
 
 
 class Game:
-    def __init__(self, mode, seed, agent_names, think_time, worlds, first_player):
-        """agent_names has one entry per seat: an agent name, or None for the human."""
+    def __init__(self, mode, seed, agent_names, think_time, worlds, first_player, decks):
+        """agent_names and decks have one entry per seat. An agent name of None means the human."""
         self.mode = mode
         self.seed = seed
         self.agent_names = agent_names
-        self.state = new_game(seed, DECK, first_player)
+        self.decks = decks
+        self.state = new_game(seed, decks, first_player)
         self.state.record_events = True
         self.viewer = None
         if mode == "human_vs_ai":
@@ -50,6 +51,7 @@ def game_data(game_id, game, events):
         "mode": game.mode,
         "seed": game.seed,
         "agents": game.agent_names,
+        "decks": game.decks,
         "state": state_to_dict(game.state, game.viewer),
         "events": events_for_viewer(events, game.viewer),
     }
@@ -62,6 +64,11 @@ def error(message, status):
 @app.get("/api/agents")
 def list_agents():
     return jsonify({"agents": list(AGENTS)})
+
+
+@app.get("/api/decks")
+def list_decks():
+    return jsonify({"decks": deck_names(), "default": DEFAULT_DECK})
 
 
 @app.post("/api/games")
@@ -93,8 +100,16 @@ def create_game():
     if first_player is not None and first_player not in [0, 1]:
         return error("First player must be 0 or 1", 400)
 
+    # One deck per seat. Seat 0 is the human in human vs AI games.
+    decks = body.get("decks", [DEFAULT_DECK, DEFAULT_DECK])
+    if not isinstance(decks, list) or len(decks) != 2:
+        return error("Choose a deck for each side", 400)
+    for deck in decks:
+        if deck not in deck_names():
+            return error(f"Unknown deck: {deck}", 400)
+
     game_id = str(len(games) + 1)
-    game = Game(mode, random.randrange(1000000), agent_names, think_time, worlds, first_player)
+    game = Game(mode, random.randrange(1000000), agent_names, think_time, worlds, first_player, decks)
     games[game_id] = game
 
     events = []

@@ -6,7 +6,7 @@ from agents.random_agent import RandomAgent
 from engine.cards import Card
 from engine.draw import DeckCard, draw_card, next_weight, return_to_deck, setup_deck
 from engine.rules import apply_action, cycle, end_turn, legal_actions, play_card
-from engine.setup import load_deck, new_game
+from engine.setup import deck_names, load_deck, new_game
 from engine.state import GameState
 
 CARD_IDS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
@@ -157,6 +157,33 @@ def test_new_game_with_test_deck():
         assert len(player.deck) == 8
     assert len(state.cards) == 12
     assert sorted(state.deck_lists[0]) == sorted(state.cards)
+
+
+def test_each_player_can_have_a_different_deck():
+    state = new_game(1, ["starter", "test"])
+    hand_and_deck = []
+    for player in state.players:
+        cards = list(player.hand)
+        for entry in player.deck:
+            cards.append(entry.card_id)
+        hand_and_deck.append(cards)
+
+    assert "felflares" in state.deck_lists[0]
+    assert "recruits_1" in state.deck_lists[1]
+    for card_id in hand_and_deck[0]:
+        assert card_id in state.deck_lists[0]
+    for card_id in hand_and_deck[1]:
+        assert card_id in state.deck_lists[1]
+    # Both decks' cards are known to the game, plus the Knight that Call for Aid spawns
+    assert "felflares" in state.cards
+    assert "recruits_1" in state.cards
+    assert "knight" in state.cards
+
+
+def test_deck_names_lists_the_deck_files():
+    names = deck_names()
+    assert "starter" in names
+    assert "test" in names
 
 
 def test_load_deck_rejects_wrong_size(tmp_path):

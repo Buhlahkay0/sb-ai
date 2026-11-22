@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { createGame, getAgents, sendAction, stepGame } from './api.js'
-import AgentPicker from './components/AgentPicker.jsx'
+import { createGame, getAgents, getDecks, sendAction, stepGame } from './api.js'
 import Board from './components/Board.jsx'
 import CardDetails from './components/CardDetails.jsx'
 import FirstPlayerPicker from './components/FirstPlayerPicker.jsx'
 import Hand from './components/Hand.jsx'
 import MoveLog from './components/MoveLog.jsx'
+import OptionPicker from './components/OptionPicker.jsx'
 import PlayerInfo from './components/PlayerInfo.jsx'
 import SpectateControls from './components/SpectateControls.jsx'
 import { eventText } from './eventText.js'
@@ -32,8 +32,16 @@ export default function App() {
   const [humanFirst, setHumanFirst] = useState('random')
   const [spectateFirst, setSpectateFirst] = useState('random')
 
+  // Which deck each side uses
+  const [deckNames, setDeckNames] = useState([])
+  const [humanDeck, setHumanDeck] = useState('starter')
+  const [opponentDeck, setOpponentDeck] = useState('starter')
+  const [playerOneDeck, setPlayerOneDeck] = useState('starter')
+  const [playerTwoDeck, setPlayerTwoDeck] = useState('starter')
+
   useEffect(() => {
     getAgents().then(setAgentNames).catch(() => setAgentNames([]))
+    getDecks().then(data => setDeckNames(data.decks)).catch(() => setDeckNames([]))
   }, [])
 
   // Events from the server wait in the queue and are shown one at a time.
@@ -100,10 +108,10 @@ export default function App() {
 
   async function startGame(mode) {
     setError('')
-    let settings = { mode: mode, opponent: opponent, think_time: thinkTime }
+    let settings = { mode: mode, opponent: opponent, think_time: thinkTime, decks: [humanDeck, opponentDeck] }
     let firstPlayer = humanFirst
     if (mode === 'ai_vs_ai') {
-      settings = { mode: mode, players: [playerOne, playerTwo], think_time: thinkTime }
+      settings = { mode: mode, players: [playerOne, playerTwo], think_time: thinkTime, decks: [playerOneDeck, playerTwoDeck] }
       firstPlayer = spectateFirst
     }
     // Leaving first_player out means random
@@ -189,14 +197,18 @@ export default function App() {
         <p>A small board game engine with an AI opponent.</p>
         <div className="menu-option">
           <h2>Play vs AI</h2>
-          <AgentPicker label="Opponent" value={opponent} names={agentNames} onChange={setOpponent} />
+          <OptionPicker label="Opponent" value={opponent} names={agentNames} onChange={setOpponent} />
+          <OptionPicker label="Your deck" value={humanDeck} names={deckNames} onChange={setHumanDeck} />
+          <OptionPicker label="AI deck" value={opponentDeck} names={deckNames} onChange={setOpponentDeck} />
           <FirstPlayerPicker value={humanFirst} seatNames={['You', 'AI']} onChange={setHumanFirst} />
           <button className="primary" onClick={() => startGame('human_vs_ai')}>Play</button>
         </div>
         <div className="menu-option">
           <h2>Watch AI vs AI</h2>
-          <AgentPicker label="Player 1" value={playerOne} names={agentNames} onChange={setPlayerOne} />
-          <AgentPicker label="Player 2" value={playerTwo} names={agentNames} onChange={setPlayerTwo} />
+          <OptionPicker label="Player 1" value={playerOne} names={agentNames} onChange={setPlayerOne} />
+          <OptionPicker label="Player 1 deck" value={playerOneDeck} names={deckNames} onChange={setPlayerOneDeck} />
+          <OptionPicker label="Player 2" value={playerTwo} names={agentNames} onChange={setPlayerTwo} />
+          <OptionPicker label="Player 2 deck" value={playerTwoDeck} names={deckNames} onChange={setPlayerTwoDeck} />
           <FirstPlayerPicker value={spectateFirst} seatNames={['Player 1', 'Player 2']} onChange={setSpectateFirst} />
           <button onClick={() => startGame('ai_vs_ai')}>Watch</button>
         </div>
