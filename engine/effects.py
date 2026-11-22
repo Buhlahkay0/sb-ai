@@ -99,13 +99,15 @@ def matches(state, unit, player, kind):
 
 
 def find_targets(state, player, kind, tiles=None):
-    """The tiles holding something that matches kind. Searches the whole board unless tiles is given."""
+    """The tiles holding something that matches kind. Searches the whole board unless tiles is given.
+    Units at 0 strength are already dying, so they can't be targeted (or saved).
+    """
     if tiles is None:
         tiles = all_tiles()
     found = []
     for row, col in tiles:
         unit = state.board.get(row, col)
-        if unit is not None and matches(state, unit, player, kind):
+        if unit is not None and unit.strength > 0 and matches(state, unit, player, kind):
             found.append((row, col))
     return found
 

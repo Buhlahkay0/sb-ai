@@ -5,7 +5,7 @@ from agents.random_agent import RandomAgent
 from engine.actions import Action
 from engine.cards import load_cards
 from engine.frontline import frontline
-from engine.rules import apply_action, end_turn, legal_actions
+from engine.rules import apply_action, end_turn, fight, legal_actions
 from engine.setup import new_game
 from engine.state import GameState, Unit
 
@@ -80,6 +80,30 @@ def test_green_prototypes_death_buffs_and_vitalizes_an_enemy_unit():
     assert state.board.get(1, 0) is None
     assert enemy.strength == 2
     assert enemy.vitalized
+
+
+def test_units_that_kill_each_other_both_die_and_the_defender_resolves_first():
+    state = make_state([])
+    state.record_events = True
+    attacker = add(state, 3, 0, 0, "green_prototypes", 1)
+    defender = add(state, 2, 0, 1, "green_prototypes", 1)
+    our_other = add(state, 4, 3, 0, "gifted_recruits", 1)
+    their_other = add(state, 0, 3, 1, "gifted_recruits", 1)
+
+    # The dying attacker can't receive the defender's gift, so it goes to our other unit
+    fight(state, 3, 0, 2, 0)
+    assert state.board.get(3, 0) is None
+    assert state.board.get(2, 0) is None
+    assert our_other.strength == 2
+    assert our_other.vitalized
+    assert their_other.strength == 2
+    assert their_other.vitalized
+
+    deaths = []
+    for event in state.events:
+        if event["kind"] == "die":
+            deaths.append(event["unit"])
+    assert deaths == [defender.unit_id, attacker.unit_id]
 
 
 def test_vitalized_unit_gains_strength_before_moving():
