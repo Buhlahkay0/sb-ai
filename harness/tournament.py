@@ -1,6 +1,12 @@
+import argparse
+import csv
+import datetime
 import math
-import sys
+import subprocess
 import time
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from pathlib import Path
 
 from agents.registry import AGENTS, make_agent
 from engine.rules import apply_action
@@ -8,6 +14,15 @@ from engine.setup import deck_names, new_game
 
 DECK = "starter"
 MAX_TURNS = 50
+
+RESULT_COLUMNS = [
+    "date", "commit",
+    "agent_a", "iterations_a", "seconds_a", "worlds_a", "deck_a",
+    "agent_b", "iterations_b", "seconds_b", "worlds_b", "deck_b",
+    "cores", "games", "first_seed",
+    "a_wins", "b_wins", "unfinished", "a_win_rate", "margin", "elo_difference",
+    "first_player_wins", "average_turns", "seconds_per_game",
+]
 
 
 def play_game(seat_agents, seed, seat_decks=None):
@@ -25,10 +40,44 @@ def play_game(seat_agents, seed, seat_decks=None):
     return {"winner": state.winner, "turns": state.turn, "first_player": first_player}
 
 
-def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK):
-    """Play agent A against agent B, swapping seats every game. Each agent keeps its own deck when seats swap.
-    The same seeds always give the same results.
+def play_match_game(make_a, make_b, seed, a_seat, deck_a, deck_b):
+    """Play one game of a match with agent A in seat `a_seat`. Each agent keeps its own deck."""
+    agent_a = make_a(seed)
+    agent_b = make_b(seed + 1)
+    if a_seat == 0:
+        seat_agents = [agent_a, agent_b]
+        seat_decks = [deck_a, deck_b]
+    else:
+        seat_agents = [agent_b, agent_a]
+        seat_decks = [deck_b, deck_a]
+
+    start = time.perf_counter()
+    game = play_game(seat_agents, seed, seat_decks)
+    game["seconds"] = time.perf_counter() - start
+    game["a_seat"] = a_seat
+    return game
+
+
+def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK, jobs=1):
+    """Play agent A against agent B, swapping seats every game. The same seeds always give the same results.
+
+    With `jobs` above 1, that many games are played at the same time in separate processes. The results are
+    exactly the same as with 1, just sooner. make_a and make_b must then be things another process can receive,
+    like an agent class or a functools.partial of make_agent (not a function defined inside another function).
     """
+    start = time.perf_counter()
+    played = []
+    if jobs > 1:
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            waiting = []
+            for i in range(games):
+                waiting.append(pool.submit(play_match_game, make_a, make_b, first_seed + i, i % 2, deck_a, deck_b))
+            for job in waiting:
+                played.append(job.result())
+    else:
+        for i in range(games):
+            played.append(play_match_game(make_a, make_b, first_seed + i, i % 2, deck_a, deck_b))
+
     results = {
         "games": games,
         "a_wins": 0,
@@ -38,34 +87,18 @@ def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK):
         "total_turns": 0,
         "total_seconds": 0,
     }
-
-    for i in range(games):
-        seed = first_seed + i
-        agent_a = make_a(seed)
-        agent_b = make_b(seed + 1)
-        if i % 2 == 0:
-            a_seat = 0
-            seat_agents = [agent_a, agent_b]
-            seat_decks = [deck_a, deck_b]
-        else:
-            a_seat = 1
-            seat_agents = [agent_b, agent_a]
-            seat_decks = [deck_b, deck_a]
-
-        start = time.perf_counter()
-        game = play_game(seat_agents, seed, seat_decks)
-        results["total_seconds"] += time.perf_counter() - start
+    for game in played:
+        results["total_seconds"] += game["seconds"]
         results["total_turns"] += game["turns"]
-
         if game["winner"] is None:
             results["unfinished"] += 1
-        elif game["winner"] == a_seat:
+        elif game["winner"] == game["a_seat"]:
             results["a_wins"] += 1
         else:
             results["b_wins"] += 1
         if game["winner"] == game["first_player"]:
             results["first_player_wins"] += 1
-
+    results["match_seconds"] = time.perf_counter() - start
     return results
 
 
@@ -75,63 +108,189 @@ def margin_of_error(wins, games):
     return 1.96 * math.sqrt(rate * (1 - rate) / games)
 
 
-def print_results(name_a, name_b, results):
+def elo_difference(results):
+    """How many Elo rating points stronger A played than B. Unfinished games count as half a win, like a draw in chess.
+    Returns None when one side won every game, because the formula has no finite answer then.
+    """
+    score = (results["a_wins"] + 0.5 * results["unfinished"]) / results["games"]
+    if score == 0 or score == 1:
+        return None
+    return -400 * math.log10(1 / score - 1)
+
+
+def agent_settings(agent):
+    """The search settings an agent actually uses. Settings it doesn't have are None.
+    When iterations are set they decide how long it thinks, so seconds no longer matter.
+    """
+    settings = {"iterations": None, "seconds": None, "worlds": None}
+    for name in settings:
+        if hasattr(agent, name):
+            settings[name] = getattr(agent, name)
+    if settings["iterations"] is not None:
+        settings["seconds"] = None
+    return settings
+
+
+def describe(name, agent, deck):
+    """A short label like "mcts (2000 it, 12 worlds, swarm deck)"."""
+    settings = agent_settings(agent)
+    parts = []
+    if settings["iterations"] is not None:
+        parts.append(f"{settings['iterations']} it")
+    if settings["seconds"] is not None:
+        parts.append(f"{settings['seconds']} s")
+    if hasattr(agent, "worlds"):
+        if settings["worlds"] is None:
+            parts.append("auto worlds")
+        else:
+            parts.append(f"{settings['worlds']} worlds")
+    parts.append(f"{deck} deck")
+    return f"{name} ({', '.join(parts)})"
+
+
+def print_results(label_a, label_b, results):
     games = results["games"]
     a_rate = results["a_wins"] / games
     margin = margin_of_error(results["a_wins"], games)
-    print(f"{name_a} vs {name_b}, {games} games")
-    print(f"{name_a}: {results['a_wins']} wins ({100 * a_rate:.1f}% ± {100 * margin:.1f}%)")
-    print(f"{name_b}: {results['b_wins']} wins")
+    print(f"A: {label_a}")
+    print(f"B: {label_b}")
+    print(f"{games} games")
+    print(f"A won {results['a_wins']} ({100 * a_rate:.1f}% ± {100 * margin:.1f}%)")
+    print(f"B won {results['b_wins']}")
     if results["unfinished"] > 0:
         print(f"unfinished (over {MAX_TURNS} turns): {results['unfinished']}")
+    elo = elo_difference(results)
+    if elo is None:
+        print("Elo difference: too lopsided to estimate")
+    else:
+        print(f"Elo difference: {elo:+.0f} (positive means A is stronger)")
     print(f"first player won {100 * results['first_player_wins'] / games:.0f}% of games")
     print(f"average game: {results['total_turns'] / games:.0f} turns, {results['total_seconds'] / games:.2f} seconds")
+    print(f"whole match took {results['match_seconds']:.0f} seconds")
 
 
-def main():
-    if len(sys.argv) < 3:
-        print("Usage: python -m harness.tournament AGENT_A AGENT_B [GAMES] [SECONDS_PER_MOVE] [DECK_A] [DECK_B] [CORES]")
-        print(f"Agents: {', '.join(AGENTS)}")
-        return
+def git_commit():
+    """The commit the code is on, marked "+uncommitted" if files have changed since. "unknown" outside git."""
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True)
+        status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    label = commit.stdout.strip()
+    if status.stdout.strip() != "":
+        label += "+uncommitted"
+    return label
 
-    name_a = sys.argv[1]
-    name_b = sys.argv[2]
-    games = 100
-    if len(sys.argv) > 3:
-        games = int(sys.argv[3])
-    seconds = None
-    if len(sys.argv) > 4:
-        seconds = float(sys.argv[4])
-    deck_a = DECK
-    if len(sys.argv) > 5:
-        deck_a = sys.argv[5]
-    deck_b = deck_a
-    if len(sys.argv) > 6:
-        deck_b = sys.argv[6]
 
-    # CORES is how many processes each MCTS move may use. Leaving it out (or 1) keeps everything in one process.
-    workers = 1
-    if len(sys.argv) > 7:
-        workers = int(sys.argv[7])
+def save_results(path, names, settings, decks, cores, first_seed, results):
+    """Add one row for this match to a CSV file, writing the column names first if the file is new.
+    names, settings and decks are pairs: [A's, B's].
+    """
+    games = results["games"]
+    elo = elo_difference(results)
+    if elo is not None:
+        elo = round(elo)
+    row = {
+        "date": datetime.datetime.now().isoformat(timespec="seconds"),
+        "commit": git_commit(),
+        "cores": cores,
+        "games": games,
+        "first_seed": first_seed,
+        "a_wins": results["a_wins"],
+        "b_wins": results["b_wins"],
+        "unfinished": results["unfinished"],
+        "a_win_rate": round(results["a_wins"] / games, 4),
+        "margin": round(margin_of_error(results["a_wins"], games), 4),
+        "elo_difference": elo,
+        "first_player_wins": results["first_player_wins"],
+        "average_turns": round(results["total_turns"] / games, 1),
+        "seconds_per_game": round(results["total_seconds"] / games, 2),
+    }
+    for index, side in [(0, "a"), (1, "b")]:
+        row[f"agent_{side}"] = names[index]
+        row[f"iterations_{side}"] = settings[index]["iterations"]
+        row[f"seconds_{side}"] = settings[index]["seconds"]
+        row[f"worlds_{side}"] = settings[index]["worlds"]
+        row[f"deck_{side}"] = decks[index]
 
-    for deck in [deck_a, deck_b]:
-        if deck not in deck_names():
-            print(f"Unknown deck: {deck}. Choose from: {', '.join(deck_names())}")
-            return
+    path = Path(path)
+    is_new = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=RESULT_COLUMNS)
+        if is_new:
+            writer.writeheader()
+        writer.writerow(row)
 
-    for name in [name_a, name_b]:
-        if name not in AGENTS:
-            print(f"Unknown agent: {name}. Choose from: {', '.join(AGENTS)}")
-            return
 
-    def make_a(seed):
-        return make_agent(name_a, seed, seconds, None, workers)
+def add_side_option(parser, name, kind, help_text, default=None, choices=None):
+    """Add --NAME (sets both agents) plus --NAME-a and --NAME-b (set just one, and win over --NAME)."""
+    parser.add_argument(f"--{name}", type=kind, default=default, choices=choices, help=f"{help_text} for both agents")
+    parser.add_argument(f"--{name}-a", type=kind, choices=choices, help=f"{help_text} for agent A only")
+    parser.add_argument(f"--{name}-b", type=kind, choices=choices, help=f"{help_text} for agent B only")
 
-    def make_b(seed):
-        return make_agent(name_b, seed, seconds, None, workers)
 
-    results = run_match(make_a, make_b, games, 0, deck_a, deck_b)
-    print_results(name_a, name_b, results)
+def side_value(args, name, side):
+    one_side = getattr(args, f"{name}_{side}")
+    if one_side is not None:
+        return one_side
+    return getattr(args, name)
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="python -m harness.tournament",
+        description="Play agent A against agent B, swapping seats every game, and report who is stronger.",
+    )
+    parser.add_argument("agent_a", choices=list(AGENTS), help="agent A")
+    parser.add_argument("agent_b", choices=list(AGENTS), help="agent B")
+    parser.add_argument("--games", type=int, default=100, help="how many games to play (default 100)")
+    add_side_option(parser, "iterations", int, "MCTS iterations per move (repeatable, overrides seconds)")
+    add_side_option(parser, "seconds", float, "MCTS thinking time per move")
+    add_side_option(parser, "worlds", int, "MCTS guessed worlds per move (leave out for auto)")
+    add_side_option(parser, "deck", str, "deck", default=DECK, choices=deck_names())
+    parser.add_argument("--cores", type=int, default=1, help="processes each MCTS move may use (default 1)")
+    parser.add_argument("--jobs", type=int, default=1, help="games played at the same time (default 1)")
+    parser.add_argument("--first-seed", type=int, default=0, help="seed of the first game (default 0)")
+    parser.add_argument("--out", help="CSV file to add this match's results to")
+
+    args = parser.parse_args(argv)
+    if args.games < 1:
+        parser.error("--games must be at least 1")
+    if args.cores < 1 or args.jobs < 1:
+        parser.error("--cores and --jobs must be at least 1")
+    # Each game in its own process already uses a core, so a move can't start more processes too
+    if args.jobs > 1 and args.cores > 1:
+        parser.error("use --cores 1 with --jobs above 1")
+    return args
+
+
+def main(argv=None):
+    args = parse_args(argv)
+
+    names = [args.agent_a, args.agent_b]
+    makers = []
+    samples = []
+    settings = []
+    decks = []
+    for index, side in [(0, "a"), (1, "b")]:
+        maker = partial(
+            make_agent,
+            names[index],
+            seconds=side_value(args, "seconds", side),
+            worlds=side_value(args, "worlds", side),
+            workers=args.cores,
+            iterations=side_value(args, "iterations", side),
+        )
+        makers.append(maker)
+        samples.append(maker(0))
+        settings.append(agent_settings(samples[index]))
+        decks.append(side_value(args, "deck", side))
+
+    results = run_match(makers[0], makers[1], args.games, args.first_seed, decks[0], decks[1], args.jobs)
+    print_results(describe(names[0], samples[0], decks[0]), describe(names[1], samples[1], decks[1]), results)
+    if args.out is not None:
+        save_results(args.out, names, settings, decks, args.cores, args.first_seed, results)
+        print(f"results added to {args.out}")
 
 
 if __name__ == "__main__":

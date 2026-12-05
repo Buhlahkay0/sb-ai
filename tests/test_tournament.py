@@ -1,8 +1,22 @@
+import csv
+from functools import partial
+
 import pytest
 
 from agents.random_agent import RandomAgent
 from agents.registry import make_agent
-from harness.tournament import margin_of_error, play_game, run_match
+from harness.tournament import (
+    RESULT_COLUMNS,
+    agent_settings,
+    describe,
+    elo_difference,
+    margin_of_error,
+    parse_args,
+    play_game,
+    run_match,
+    save_results,
+    side_value,
+)
 
 
 class SeatRecorder:
@@ -83,3 +97,69 @@ def test_margin_of_error():
 def test_make_agent_sets_thinking_time_only_for_agents_that_think():
     assert make_agent("mcts", 1, seconds=0.3).seconds == 0.3
     assert not hasattr(make_agent("random", 1, seconds=0.3), "seconds")
+
+
+def test_make_agent_sets_iterations():
+    assert make_agent("mcts", 1, iterations=500).iterations == 500
+
+
+def test_playing_games_at_once_gives_the_same_results():
+    one_at_a_time = run_match(RandomAgent, RandomAgent, games=6, first_seed=3)
+    at_once = run_match(RandomAgent, RandomAgent, games=6, first_seed=3, jobs=3)
+    for key in ["a_wins", "b_wins", "unfinished", "first_player_wins", "total_turns"]:
+        assert one_at_a_time[key] == at_once[key]
+
+
+def test_mcts_games_can_be_played_at_once():
+    make_mcts = partial(make_agent, "mcts", iterations=10, worlds=2)
+    results = run_match(make_mcts, RandomAgent, games=2, jobs=2)
+    assert results["a_wins"] + results["b_wins"] + results["unfinished"] == 2
+
+
+def test_shared_options_apply_to_both_agents_and_one_side_options_win():
+    args = parse_args(["mcts", "mcts", "--worlds", "12", "--iterations-a", "2000", "--iterations-b", "4000"])
+    assert side_value(args, "worlds", "a") == 12
+    assert side_value(args, "worlds", "b") == 12
+    assert side_value(args, "iterations", "a") == 2000
+    assert side_value(args, "iterations", "b") == 4000
+    assert side_value(args, "deck", "a") == "starter"
+
+
+def test_bad_options_are_rejected():
+    with pytest.raises(SystemExit):
+        parse_args(["mcts", "mcts", "--jobs", "6", "--cores", "6"])
+    with pytest.raises(SystemExit):
+        parse_args(["mcts", "mcts", "--deck", "nonsense"])
+    with pytest.raises(SystemExit):
+        parse_args(["mcts", "nobody"])
+
+
+def test_labels_show_the_settings_that_matter():
+    mcts = make_agent("mcts", 1, seconds=5, worlds=12, iterations=2000)
+    assert describe("mcts", mcts, "swarm") == "mcts (2000 it, 12 worlds, swarm deck)"
+    timed = make_agent("mcts", 1, seconds=2.0)
+    assert describe("mcts", timed, "starter") == "mcts (2.0 s, auto worlds, starter deck)"
+    assert describe("random", RandomAgent(1), "starter") == "random (starter deck)"
+
+
+def test_elo_difference():
+    assert elo_difference({"games": 10, "a_wins": 5, "b_wins": 5, "unfinished": 0}) == pytest.approx(0)
+    assert elo_difference({"games": 4, "a_wins": 3, "b_wins": 1, "unfinished": 0}) == pytest.approx(191, abs=1)
+    assert elo_difference({"games": 4, "a_wins": 4, "b_wins": 0, "unfinished": 0}) is None
+
+
+def test_results_are_added_to_a_csv_file(tmp_path):
+    path = tmp_path / "results.csv"
+    results = run_match(RandomAgent, RandomAgent, games=4)
+    settings = [agent_settings(RandomAgent(1)), agent_settings(make_agent("mcts", 1, iterations=100))]
+    for repeat in range(2):
+        save_results(path, ["random", "mcts"], settings, ["starter", "swarm"], 1, 0, results)
+
+    with path.open() as file:
+        rows = list(csv.DictReader(file))
+    assert len(rows) == 2
+    assert list(rows[0].keys()) == RESULT_COLUMNS
+    assert rows[0]["agent_b"] == "mcts"
+    assert rows[0]["iterations_b"] == "100"
+    assert rows[0]["deck_b"] == "swarm"
+    assert rows[0]["games"] == "4"

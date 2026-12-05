@@ -27,8 +27,16 @@ uv pip install --python .venv-pypy/bin/python -r requirements.txt
 ```
 
 **Multiprocessing** (about 5.5x faster with 6 cores). Set **Cores** in the menu. 1 searches in a single
-process, the original way. In the tournament it's the last option, and leaving it out means 1:
+process, the original way. In the tournament it's `--cores` (leaving it out means 1).
+
+## Tournament
+
+Plays agent A against agent B (`random`, `greedy` or `mcts`), swapping seats each game. `--help` lists every option.
 
 ```bash
-.venv/bin/python -m harness.tournament mcts greedy 4 1 swarm swarm 6
+.venv/bin/python -m harness.tournament mcts mcts --games 100 --worlds 12 --iterations-a 2000 --iterations-b 4000 --deck swarm --jobs 6 --out results.csv
 ```
+
+- `--iterations`, `--seconds`, `--worlds` and `--deck` set both agents. Add `-a` or `-b` to set just one.
+- `--jobs 6` plays 6 games at once, with the same results as one at a time. It needs `--cores 1`.
+- `--out` adds the match's results as a row in a CSV file.
