@@ -112,16 +112,9 @@ class MCTSAgent:
 
         jobs = []
         for share in range(self.workers):
-            worlds = None
-            if self.worlds is not None:
-                worlds = split(self.worlds, self.workers, share)
-            iterations = None
-            if self.iterations is not None:
-                iterations = split(self.iterations, self.workers, share)
-            if worlds == 0 or iterations == 0:
-                continue
-            helper = MCTSAgent(self.rng.randrange(2 ** 32), seconds_left, iterations, worlds)
-            jobs.append(worker_pool(self.workers).submit(helper_votes, helper, search_state, player))
+            helper = self.make_worker(seconds_left, share)
+            if helper is not None:
+                jobs.append(worker_pool(self.workers).submit(helper_votes, helper, search_state, player))
 
         votes = {}
         for job in jobs:
@@ -129,6 +122,18 @@ class MCTSAgent:
             for key in helper_result:
                 votes[key] = votes.get(key, 0) + helper_result[key]
         return votes
+
+    def make_worker(self, seconds, share):
+        """An agent that searches share number `share` of this agent's work in another process. None if that share is empty."""
+        worlds = None
+        if self.worlds is not None:
+            worlds = split(self.worlds, self.workers, share)
+        iterations = None
+        if self.iterations is not None:
+            iterations = split(self.iterations, self.workers, share)
+        if worlds == 0 or iterations == 0:
+            return None
+        return MCTSAgent(self.rng.randrange(2 ** 32), seconds, iterations, worlds)
 
     def more_worlds(self, world_number, iterations_done, start):
         if self.worlds is not None:

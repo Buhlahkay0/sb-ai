@@ -1,17 +1,18 @@
 from agents.greedy_agent import GreedyAgent
+from agents.ismcts_agent import ISMCTSAgent
 from agents.mcts_agent import MCTSAgent
 from agents.random_agent import RandomAgent
 
-# Add new agents here to make them available in the tournament and the web interface
 AGENTS = {
     "random": RandomAgent,
     "greedy": GreedyAgent,
     "mcts": MCTSAgent,
+    "ismcts": ISMCTSAgent,
 }
 
 
-def make_agent(name, seed, seconds=None, worlds=None, workers=None, iterations=None):
-    """Create an agent by name. The other settings only apply to agents that use them (like MCTS)."""
+def make_agent(name, seed, seconds=None, worlds=None, workers=None, iterations=None, playout=None, cutoff=None,
+               greedy_chance=None, exploration=None):
     agent = AGENTS[name](seed)
     if seconds is not None and hasattr(agent, "seconds"):
         agent.seconds = seconds
@@ -21,4 +22,12 @@ def make_agent(name, seed, seconds=None, worlds=None, workers=None, iterations=N
         agent.workers = workers
     if iterations is not None and hasattr(agent, "iterations"):
         agent.iterations = iterations
+    if playout is not None and hasattr(agent, "playout_policy"):
+        agent.playout_policy = playout
+    if cutoff is not None and hasattr(agent, "cutoff"):
+        agent.cutoff = cutoff
+    if greedy_chance is not None and hasattr(agent, "greedy_chance"):
+        agent.greedy_chance = greedy_chance
+    if exploration is not None and hasattr(agent, "exploration"):
+        agent.exploration = exploration
     return agent
