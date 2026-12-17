@@ -8,6 +8,8 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
+from agents.mcts_agent import EXPLORATION
+from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
@@ -18,7 +20,9 @@ MAX_TURNS = 50
 RESULT_COLUMNS = [
     "date", "commit",
     "agent_a", "iterations_a", "seconds_a", "worlds_a", "deck_a",
+    "playout_a", "greedy_chance_a", "cutoff_a", "exploration_a",
     "agent_b", "iterations_b", "seconds_b", "worlds_b", "deck_b",
+    "playout_b", "greedy_chance_b", "cutoff_b", "exploration_b",
     "cores", "games", "first_seed",
     "a_wins", "b_wins", "unfinished", "a_win_rate", "margin", "elo_difference",
     "first_player_wins", "average_turns", "seconds_per_game",
@@ -121,18 +125,23 @@ def elo_difference(results):
 def agent_settings(agent):
     """The search settings an agent actually uses. Settings it doesn't have are None.
     When iterations are set they decide how long it thinks, so seconds no longer matter.
+    The greedy chance only matters for greedy playouts.
     """
-    settings = {"iterations": None, "seconds": None, "worlds": None}
+    settings = {"iterations": None, "seconds": None, "worlds": None, "cutoff": None, "greedy_chance": None,
+                "exploration": None}
     for name in settings:
         if hasattr(agent, name):
             settings[name] = getattr(agent, name)
+    settings["playout"] = getattr(agent, "playout_policy", None)
     if settings["iterations"] is not None:
         settings["seconds"] = None
+    if settings["playout"] != "greedy":
+        settings["greedy_chance"] = None
     return settings
 
 
 def describe(name, agent, deck):
-    """A short label like "mcts (2000 it, 12 worlds, swarm deck)"."""
+    """A short label like "mcts (2000 it, 12 worlds, swarm deck)". Playout settings only show when they aren't the defaults."""
     settings = agent_settings(agent)
     parts = []
     if settings["iterations"] is not None:
@@ -144,6 +153,14 @@ def describe(name, agent, deck):
             parts.append("auto worlds")
         else:
             parts.append(f"{settings['worlds']} worlds")
+    if settings["playout"] == "greedy" and settings["greedy_chance"] != 1:
+        parts.append(f"greedy {settings['greedy_chance']}")
+    elif settings["playout"] is not None and settings["playout"] != "random":
+        parts.append(settings["playout"])
+    if settings["cutoff"] is not None:
+        parts.append(f"cutoff {settings['cutoff']}")
+    if settings["exploration"] is not None and settings["exploration"] != EXPLORATION:
+        parts.append(f"exploration {settings['exploration']}")
     parts.append(f"{deck} deck")
     return f"{name} ({', '.join(parts)})"
 
@@ -163,7 +180,7 @@ def print_results(label_a, label_b, results):
     if elo is None:
         print("Elo difference: too lopsided to estimate")
     else:
-        print(f"Elo difference: {elo:+.0f} (positive means A is stronger)")
+        print(f"Elo difference: {round(elo):+d} (positive means A is stronger)")
     print(f"first player won {100 * results['first_player_wins'] / games:.0f}% of games")
     print(f"average game: {results['total_turns'] / games:.0f} turns, {results['total_seconds'] / games:.2f} seconds")
     print(f"whole match took {results['match_seconds']:.0f} seconds")
@@ -185,6 +202,7 @@ def git_commit():
 def save_results(path, names, settings, decks, cores, first_seed, results):
     """Add one row for this match to a CSV file, writing the column names first if the file is new.
     names, settings and decks are pairs: [A's, B's].
+    A file saved before new columns were added is rewritten with them, leaving the old rows blank there.
     """
     games = results["games"]
     elo = elo_difference(results)
@@ -212,14 +230,32 @@ def save_results(path, names, settings, decks, cores, first_seed, results):
         row[f"seconds_{side}"] = settings[index]["seconds"]
         row[f"worlds_{side}"] = settings[index]["worlds"]
         row[f"deck_{side}"] = decks[index]
+        for setting in ["playout", "greedy_chance", "cutoff", "exploration"]:
+            row[f"{setting}_{side}"] = settings[index][setting]
 
     path = Path(path)
     is_new = not path.exists() or path.stat().st_size == 0
+    if not is_new:
+        add_missing_columns(path)
     with path.open("a", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=RESULT_COLUMNS)
         if is_new:
             writer.writeheader()
         writer.writerow(row)
+
+
+def add_missing_columns(path):
+    with path.open(newline="") as file:
+        reader = csv.DictReader(file)
+        old_rows = list(reader)
+        old_columns = reader.fieldnames
+    if old_columns == RESULT_COLUMNS:
+        return
+    with path.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=RESULT_COLUMNS, restval="")
+        writer.writeheader()
+        for row in old_rows:
+            writer.writerow(row)
 
 
 def add_side_option(parser, name, kind, help_text, default=None, choices=None):
@@ -248,6 +284,10 @@ def parse_args(argv=None):
     add_side_option(parser, "seconds", float, "MCTS thinking time per move")
     add_side_option(parser, "worlds", int, "MCTS guessed worlds per move (leave out for auto)")
     add_side_option(parser, "deck", str, "deck", default=DECK, choices=deck_names())
+    add_side_option(parser, "playout", str, "ISMCTS playout policy (default random)", choices=PLAYOUT_POLICIES)
+    add_side_option(parser, "greedy-chance", float, "ISMCTS chance each greedy-playout move is greedy (default 1)")
+    add_side_option(parser, "cutoff", int, "ISMCTS turns to play out before judging the position (default: to the end)")
+    add_side_option(parser, "exploration", float, f"ISMCTS exploration constant (default {EXPLORATION})")
     parser.add_argument("--cores", type=int, default=1, help="processes each MCTS move may use (default 1)")
     parser.add_argument("--jobs", type=int, default=1, help="games played at the same time (default 1)")
     parser.add_argument("--first-seed", type=int, default=0, help="seed of the first game (default 0)")
@@ -261,6 +301,13 @@ def parse_args(argv=None):
     # Each game in its own process already uses a core, so a move can't start more processes too
     if args.jobs > 1 and args.cores > 1:
         parser.error("use --cores 1 with --jobs above 1")
+    for side in ["a", "b"]:
+        chance = side_value(args, "greedy_chance", side)
+        if chance is not None and (chance < 0 or chance > 1):
+            parser.error("--greedy-chance must be between 0 and 1")
+        cutoff = side_value(args, "cutoff", side)
+        if cutoff is not None and cutoff < 0:
+            parser.error("--cutoff must be 0 or more")
     return args
 
 
@@ -280,6 +327,10 @@ def main(argv=None):
             worlds=side_value(args, "worlds", side),
             workers=args.cores,
             iterations=side_value(args, "iterations", side),
+            playout=side_value(args, "playout", side),
+            cutoff=side_value(args, "cutoff", side),
+            greedy_chance=side_value(args, "greedy_chance", side),
+            exploration=side_value(args, "exploration", side),
         )
         makers.append(maker)
         samples.append(maker(0))
