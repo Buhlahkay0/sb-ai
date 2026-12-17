@@ -156,12 +156,10 @@ class MCTSAgent:
         state = world.clone()
         node = root
 
-        # 1. Select: walk down through moves that are already in the tree
         while len(node.untried) == 0 and len(node.children) > 0 and state.winner is None:
             node = best_child(node)
             apply_action(state, node.action)
 
-        # 2. Expand: add one new move to the tree
         if len(node.untried) > 0 and state.winner is None:
             action = node.untried.pop(self.rng.randrange(len(node.untried)))
             mover = state.current_player
@@ -170,10 +168,8 @@ class MCTSAgent:
             node.children.append(child)
             node = child
 
-        # 3. Playout: finish the game with random moves
         winner = self.playout(state)
 
-        # 4. Update: every node on the way back up records the result for the player who moved into it
         while node is not None:
             node.visits += 1
             if winner is None:
@@ -190,7 +186,6 @@ class MCTSAgent:
 
 
 def split(total, parts, index):
-    """Share `total` out as evenly as possible between `parts`. Returns the share for part number `index`."""
     share = total // parts
     if index < total % parts:
         share += 1

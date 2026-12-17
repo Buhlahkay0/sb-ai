@@ -1,3 +1,4 @@
+from agents.cheating_agent import CheatingISMCTSAgent
 from agents.greedy_agent import GreedyAgent
 from agents.ismcts_agent import ISMCTSAgent
 from agents.mcts_agent import MCTSAgent
@@ -8,6 +9,7 @@ AGENTS = {
     "greedy": GreedyAgent,
     "mcts": MCTSAgent,
     "ismcts": ISMCTSAgent,
+    "cheater": CheatingISMCTSAgent,
 }
 
 

@@ -37,7 +37,7 @@ class ISMCTSAgent(MCTSAgent):
         root = ISNode(None, None, None)
         count = 0
         while self.keep_searching(count, start):
-            world = determinize(state, player, self.rng)
+            world = self.make_world(state, player)
             self.run_iteration(root, world)
             count += 1
 
@@ -45,6 +45,9 @@ class ISMCTSAgent(MCTSAgent):
         for key in root.children:
             votes[key] = root.children[key].visits
         return votes
+
+    def make_world(self, state, player):
+        return determinize(state, player, self.rng)
 
     def keep_searching(self, count, start):
         if self.iterations is not None:
@@ -57,8 +60,8 @@ class ISMCTSAgent(MCTSAgent):
             iterations = split(self.iterations, self.workers, share)
             if iterations == 0:
                 return None
-        return ISMCTSAgent(self.rng.randrange(2 ** 32), seconds, iterations, 1, self.playout_policy, self.cutoff,
-                           self.greedy_chance, self.exploration)
+        return type(self)(self.rng.randrange(2 ** 32), seconds, iterations, 1, self.playout_policy, self.cutoff,
+                          self.greedy_chance, self.exploration)
 
     def run_iteration(self, root, world):
         state = world
