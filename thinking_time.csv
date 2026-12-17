@@ -1,0 +1,12 @@
+date,commit,agent_a,iterations_a,seconds_a,worlds_a,deck_a,playout_a,greedy_chance_a,cutoff_a,exploration_a,agent_b,iterations_b,seconds_b,worlds_b,deck_b,playout_b,greedy_chance_b,cutoff_b,exploration_b,cores,games,first_seed,a_wins,b_wins,unfinished,a_win_rate,margin,elo_difference,first_player_wins,average_turns,seconds_per_game
+2026-12-12T23:45:59,6d4c16e+uncommitted,ismcts,700,,,swarm,random,,,1.4,ismcts,1400,,,swarm,random,,,1.4,1,100,0,30,70,0,0.3,0.0898,-147,39,13.1,22.13
+2026-12-12T23:58:27,6d4c16e+uncommitted,ismcts,1400,,,swarm,random,,,1.4,ismcts,2700,,,swarm,random,,,1.4,1,100,0,47,53,0,0.47,0.0978,-21,42,13.5,43.38
+2026-12-13T00:21:45,6d4c16e+uncommitted,ismcts,2700,,,swarm,random,,,1.4,ismcts,5400,,,swarm,random,,,1.4,1,100,0,50,50,0,0.5,0.098,0,41,13.0,80.88
+2026-12-13T01:09:56,6d4c16e+uncommitted,ismcts,5400,,,swarm,random,,,1.4,ismcts,10800,,,swarm,random,,,1.4,1,100,0,48,52,0,0.48,0.0979,-14,37,13.3,168.84
+2026-12-14T03:04:08,6d4c16e+uncommitted,ismcts,10800,,,swarm,random,,,1.4,ismcts,21600,,,swarm,random,,,1.4,1,100,0,58,42,0,0.58,0.0967,56,35,14.1,371.88
+2026-12-14T06:27:19,6d4c16e+uncommitted,ismcts,21600,,,swarm,random,,,1.4,ismcts,43200,,,swarm,random,,,1.4,1,100,0,42,58,0,0.42,0.0967,-56,33,13.8,712.16
+2026-12-15T00:25:19,6d4c16e+uncommitted,ismcts,1400,,,swarm,random,,,1.4,ismcts,43200,,,swarm,random,,,1.4,1,100,0,26,74,0,0.26,0.086,-182,49,12.9,446.15
+2026-12-16T01:39:47,6d4c16e+uncommitted,ismcts,2700,,,swarm,random,,,1.4,ismcts,43200,,,swarm,random,,,1.4,1,100,0,31,69,0,0.31,0.0906,-139,34,13.9,523.72
+2026-12-16T04:09:45,6d4c16e+uncommitted,ismcts,5400,,,swarm,random,,,1.4,ismcts,43200,,,swarm,random,,,1.4,1,100,0,46,54,0,0.46,0.0977,-28,37,13.7,529.49
+2026-12-16T06:50:33,6d4c16e+uncommitted,ismcts,10800,,,swarm,random,,,1.4,ismcts,43200,,,swarm,random,,,1.4,1,100,0,40,60,0,0.4,0.096,-70,37,13.6,572.47
+2026-12-16T08:56:04,6d4c16e+uncommitted,ismcts,700,,,swarm,random,,,1.4,ismcts,43200,,,swarm,random,,,1.4,1,100,0,19,81,0,0.19,0.0769,-252,38,13.3,436.44
