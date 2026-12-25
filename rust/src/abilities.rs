@@ -5,8 +5,6 @@ use crate::effects::{
 };
 use crate::state::GameState;
 
-const BROKEN_TRUCE_SELF_DAMAGE: i32 = 3;
-
 #[derive(Clone, Copy, PartialEq)]
 pub enum Ability {
     Bladestorm,
@@ -63,40 +61,41 @@ impl Ability {
 
 /// Use a card's ability. damage is how much the unit survived, and only matters for Trigger::Survive.
 pub fn use_ability(state: &mut GameState, cards: &[Card], card: &Card, player: usize, row: i32, col: i32, damage: i32) {
+    let amount = card.amount.roll(&mut state.rng);
     match card.ability.unwrap() {
-        Ability::Bladestorm => bladestorm(state, cards, card, player),
-        Ability::BrokenTruce => broken_truce(state, cards, card, player, row, col),
+        Ability::Bladestorm => bladestorm(state, cards, player, amount),
+        Ability::BrokenTruce => broken_truce(state, cards, card, player, row, col, amount),
         Ability::BucksOfWasteland => bucks_of_wasteland(state, cards, player, row, col, damage),
-        Ability::DemotivatingStrike => demotivating_strike(state, card, row, col),
-        Ability::Doppelbocks => doppelbocks(state, card, player, row, col),
-        Ability::GreenPrototypes => green_prototypes(state, cards, card, player),
-        Ability::Mischiefs => damage_base(state, opponent(player), card.amount),
-        Ability::PillarsOfDoom => damage_base(state, opponent(player), card.amount),
-        Ability::RazorSharpLynxes => razor_sharp_lynxes(state, cards, card, player, row, col),
-        Ability::ShadyGhoul => shady_ghoul(state, card, player, row, col),
+        Ability::DemotivatingStrike => demotivating_strike(state, row, col, amount),
+        Ability::Doppelbocks => doppelbocks(state, card, player, row, col, amount),
+        Ability::GreenPrototypes => green_prototypes(state, cards, player, amount),
+        Ability::Mischiefs => damage_base(state, opponent(player), amount),
+        Ability::PillarsOfDoom => damage_base(state, opponent(player), amount),
+        Ability::RazorSharpLynxes => razor_sharp_lynxes(state, cards, player, row, col, amount),
+        Ability::ShadyGhoul => shady_ghoul(state, card, player, row, col, amount),
         Ability::WildSaberpaws => wild_saberpaws(state, cards, player, row, col),
     }
 }
 
-fn green_prototypes(state: &mut GameState, cards: &[Card], card: &Card, player: usize) {
+fn green_prototypes(state: &mut GameState, cards: &[Card], player: usize, amount: i32) {
     let enemies = find_targets(state, cards, player, Kind::EnemyUnit, &all_tiles());
     if let Some((row, col)) = pick_random(&mut state.rng, &enemies) {
         let unit = state.board.unit_mut(row, col);
-        unit.strength += card.amount;
+        unit.strength += amount;
         unit.vitalized = true;
     }
 }
 
-fn bladestorm(state: &mut GameState, cards: &[Card], card: &Card, player: usize) {
+fn bladestorm(state: &mut GameState, cards: &[Card], player: usize, amount: i32) {
     for (row, col) in find_targets(state, cards, player, Kind::Enemy, &all_tiles()) {
-        deal_damage(state, row, col, card.amount);
+        deal_damage(state, row, col, amount);
     }
 }
 
-fn doppelbocks(state: &mut GameState, card: &Card, player: usize, row: i32, col: i32) {
+fn doppelbocks(state: &mut GameState, card: &Card, player: usize, row: i32, col: i32, amount: i32) {
     let front_row = row + forward(player);
     if on_board(front_row, col) && state.board.get(front_row, col).is_none() {
-        spawn_unit(state, player, card.spawn.unwrap(), front_row, col, card.amount);
+        spawn_unit(state, player, card.spawn.unwrap(), front_row, col, amount);
     }
 }
 
@@ -108,17 +107,17 @@ fn wild_saberpaws(state: &mut GameState, cards: &[Card], player: usize, row: i32
     }
 }
 
-fn razor_sharp_lynxes(state: &mut GameState, cards: &[Card], card: &Card, player: usize, row: i32, col: i32) {
+fn razor_sharp_lynxes(state: &mut GameState, cards: &[Card], player: usize, row: i32, col: i32, amount: i32) {
     let enemies = find_targets(state, cards, player, Kind::Enemy, &bordering_tiles(row, col));
     let unit = state.board.unit_mut(row, col);
     if enemies.is_empty() {
         unit.extra_movement += 1;
     } else {
-        unit.strength += card.amount;
+        unit.strength += amount;
     }
 }
 
-fn shady_ghoul(state: &mut GameState, card: &Card, player: usize, row: i32, col: i32) {
+fn shady_ghoul(state: &mut GameState, card: &Card, player: usize, row: i32, col: i32, amount: i32) {
     let mut empty = Vec::new();
     for (next_row, next_col) in bordering_tiles(row, col) {
         if state.board.get(next_row, next_col).is_none() {
@@ -126,18 +125,26 @@ fn shady_ghoul(state: &mut GameState, card: &Card, player: usize, row: i32, col:
         }
     }
     if let Some((spawn_row, spawn_col)) = pick_random(&mut state.rng, &empty) {
-        spawn_unit(state, player, card.spawn.unwrap(), spawn_row, spawn_col, card.amount);
+        spawn_unit(state, player, card.spawn.unwrap(), spawn_row, spawn_col, amount);
     }
 }
 
-fn demotivating_strike(state: &mut GameState, card: &Card, row: i32, col: i32) {
+fn demotivating_strike(state: &mut GameState, row: i32, col: i32, amount: i32) {
     state.board.unit_mut(row, col).disabled = true;
-    deal_damage(state, row, col, card.amount);
+    deal_damage(state, row, col, amount);
 }
 
-fn broken_truce(state: &mut GameState, cards: &[Card], card: &Card, player: usize, row: i32, col: i32) {
+fn broken_truce(
+    state: &mut GameState,
+    cards: &[Card],
+    card: &Card,
+    player: usize,
+    row: i32,
+    col: i32,
+    amount: i32,
+) {
     let target_strength = state.board.get(row, col).unwrap().strength;
-    let spare = card.amount - target_strength;
+    let spare = amount - target_strength;
     deal_damage(state, row, col, target_strength);
 
     // Hand out the spare damage one point at a time, never more than a unit has left
@@ -161,7 +168,8 @@ fn broken_truce(state: &mut GameState, cards: &[Card], card: &Card, player: usiz
         }
     }
 
-    damage_base(state, player, BROKEN_TRUCE_SELF_DAMAGE);
+    let self_damage = card.second_amount.roll(&mut state.rng);
+    damage_base(state, player, self_damage);
 }
 
 fn bucks_of_wasteland(state: &mut GameState, cards: &[Card], player: usize, row: i32, col: i32, damage: i32) {

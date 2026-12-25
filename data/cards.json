@@ -311,6 +311,7 @@
         "ability": "Destroy a target unit or structure with 18 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base",
         "ability_id": "broken_truce",
         "amount": 18,
+        "second_amount": 3,
         "target": "any",
         "target_max_strength": 18
     },

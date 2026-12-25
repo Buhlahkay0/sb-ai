@@ -27,7 +27,9 @@
             "On death, give 3 strength to a random enemy unit and vitalize it",
             "On death, give 4 strength to a random enemy unit and vitalize it",
             "On death, give 5 strength to a random enemy unit and vitalize it"
-        ]
+        ],
+        "ability_id": "green_prototypes",
+        "amount": [1, 2, 3, 4, 5]
     },
     "pricey_freedom": {
         "name": "Pricey Freedom",
@@ -228,7 +230,8 @@
         "cost": 2,
         "strength": [1, 2, 3, 4, 5],
         "movement": 0,
-        "ability": "If played with no surrounding units, gain 2 speed, else if played with no bordering units gain 1 speed"
+        "ability": "If played with no surrounding units, gain 2 speed, else if played with no bordering units gain 1 speed",
+        "ability_id": "wild_saberpaws"
     },
     "awakening_of_the_will": {
         "name": "Awakening of the Will",
@@ -373,7 +376,10 @@
             "Disable a target unit's ability, then deal 6 damage",
             "Disable a target unit's ability, then deal 7 damage",
             "Disable a target unit's ability, then deal 8 damage"
-        ]
+        ],
+        "ability_id": "demotivating_strike",
+        "amount": [4, 5, 6, 7, 8],
+        "target": "unit"
     },
     "excited_mousers": {
         "name": "Excited Mousers",
@@ -1092,7 +1098,9 @@
         "cost": 4,
         "strength": [2, 3, 4, 5, 6],
         "movement": 1,
-        "ability": "If played bordering an enemy, gain 3 strength else gain 1 speed"
+        "ability": "If played bordering an enemy, gain 3 strength else gain 1 speed",
+        "ability_id": "razor_sharp_lynxes",
+        "amount": 3
     },
     "rogue_sheep": {
         "name": "Rogue Sheep",
@@ -1250,7 +1258,9 @@
             "Deal 3 damage to enemy units and structures",
             "Deal 4 damage to enemy units and structures",
             "Deal 5 damage to enemy units and structures"
-        ]
+        ],
+        "ability_id": "bladestorm",
+        "amount": [1, 2, 3, 4, 5]
     },
     "bluesail_raiders": {
         "name": "Bluesail Raiders",
@@ -3538,7 +3548,10 @@
             "On play, spawn a 1-2 strength Satyr on the tile in front",
             "On play, spawn a 2 strength Satyr on the tile in front",
             "On play, spawn a 2 strength Satyr on the tile in front"
-        ]
+        ],
+        "ability_id": "doppelbocks",
+        "amount": [1, 1, "1-2", 2, 2],
+        "spawn": "token_satyrs"
     },
     "restless_goats": {
         "name": "Restless Goats",
@@ -3698,7 +3711,10 @@
             "On death, spawn a 3 strength Satyr on a random bordering tile",
             "On death, spawn a 4 strength Satyr on a random bordering tile",
             "On death, spawn a 5 strength Satyr on a random bordering tile"
-        ]
+        ],
+        "ability_id": "shady_ghoul",
+        "amount": [1, 2, 3, 4, 5],
+        "spawn": "token_satyrs"
     },
     "swarmcallers": {
         "name": "Swarmcallers",
@@ -3741,7 +3757,12 @@
             "Destroy a target unit or structure with 12 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base",
             "Destroy a target unit or structure with 15 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base",
             "Destroy a target unit or structure with 18 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base"
-        ]
+        ],
+        "ability_id": "broken_truce",
+        "amount": [7, 9, 12, 15, 18],
+        "second_amount": [2, 2, 3, 3, 3],
+        "target": "any",
+        "target_max_strength": [7, 9, 12, 15, 18]
     },
     "devastators": {
         "name": "Devastators",
@@ -3807,7 +3828,9 @@
             "On play, deal 1 damage to the enemy base",
             "On play, deal 2 damage to the enemy base",
             "On play, deal 2 damage to the enemy base"
-        ]
+        ],
+        "ability_id": "mischiefs",
+        "amount": [1, 1, 1, 2, 2]
     },
     "pan_heralds": {
         "name": "Pan Heralds",
@@ -3927,7 +3950,9 @@
             "At the start of your turn, deal 3 damage to the enemy base",
             "At the start of your turn, deal 3 damage to the enemy base",
             "At the start of your turn, deal 4 damage to the enemy base"
-        ]
+        ],
+        "ability_id": "pillars_of_doom",
+        "amount": [2, 2, 3, 3, 4]
     },
     "xuri_lord_of_life": {
         "name": "Xuri, Lord of Life",
@@ -3957,7 +3982,8 @@
         "cost": 6,
         "strength": [6, 7, 9, 11, 14],
         "movement": 0,
-        "ability": "After surviving damage, randomly give strength to 2 other friendly units equal to the damage received"
+        "ability": "After surviving damage, randomly give strength to 2 other friendly units equal to the damage received",
+        "ability_id": "bucks_of_wasteland"
     },
     "martyr_spongers": {
         "name": "Martyr Spongers",
