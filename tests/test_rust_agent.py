@@ -9,7 +9,7 @@ import agents.mcts_agent
 import agents.rust_agent
 from agents.ismcts_agent import ISMCTSAgent
 from agents.registry import make_agent
-from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, rust_can_play, visible_position
+from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, SharedTreeRustAgent, rust_can_play, visible_position
 from engine.frontline import frontline, frontline_from_board
 from engine.rules import apply_action, legal_actions
 from engine.setup import new_game
@@ -145,6 +145,45 @@ def test_trees_share_the_time_when_there_are_not_enough_cores():
     start = time.perf_counter()
     RustAgent(seconds=0.4, trees=4, workers=2).search(new_game(4, "swarm"), 1)
     assert 0.35 < time.perf_counter() - start < 0.7
+
+
+@needs_rust
+@pytest.mark.parametrize("playout", PLAYOUTS_IN_RUST)
+def test_one_core_on_a_shared_tree_does_the_normal_search(playout):
+    for seed, state in enumerate(positions_to_search()):
+        settings = {"iterations": 3000, "exploration": 0.7, "playout_policy": playout}
+        shared = SharedTreeRustAgent(**settings).search(state, seed, measure_depth=True)
+        assert shared == RustAgent(**settings).search(state, seed, measure_depth=True)
+
+
+@needs_rust
+def test_cores_on_a_shared_tree_never_lose_or_repeat_an_iteration():
+    state = new_game(4, "swarm")
+    for seed in range(20):
+        answer = SharedTreeRustAgent(iterations=5000, workers=6).search(state, seed)
+        assert sum(visits for action, visits in answer["votes"]) == 5000
+
+
+@needs_rust
+def test_a_shared_tree_agrees_with_one_core_on_how_good_moves_are():
+    """The cores change the order things happen in, so the votes only have to be close."""
+    state = new_game(4, "swarm")
+    alone = dict_of_votes(SharedTreeRustAgent(iterations=60000, workers=1).search(state, 1))
+    together = dict_of_votes(SharedTreeRustAgent(iterations=60000, workers=6).search(state, 1))
+    assert together.keys() == alone.keys()
+    difference = sum(abs(together[move] - alone[move]) for move in alone)
+    assert difference / 60000 < 0.4
+
+
+def dict_of_votes(answer):
+    return {tuple(action): visits for action, visits in answer["votes"]}
+
+
+@needs_rust
+def test_a_shared_tree_stops_on_time():
+    start = time.perf_counter()
+    SharedTreeRustAgent(seconds=0.3, workers=6).search(new_game(4, "swarm"), 1)
+    assert 0.25 < time.perf_counter() - start < 0.6
 
 
 class TreeKeeper(ISMCTSAgent):
@@ -307,3 +346,15 @@ def test_tournaments_set_the_number_of_trees(capsys):
     assert agent_settings(make_agent("ismcts", 0))["trees"] is None
     with pytest.raises(SystemExit):
         parse_args(["rust", "rust", "--deck", "swarm", "--trees", "0"])
+
+
+def test_the_shared_tree_follows_the_same_rules_as_the_other_rust_agent():
+    with pytest.raises(SystemExit):
+        parse_args(["rust_shared", "greedy"])
+    with pytest.raises(SystemExit):
+        parse_args(["rust_shared", "rust", "--deck", "swarm", "--trees", "6"])
+    parse_args(["rust_shared", "rust", "--deck", "swarm", "--trees-b", "6"])
+    assert agent_settings(make_agent("rust_shared", 0, workers=6))["trees"] == 1
+
+    settings = {"mode": "human_vs_ai", "opponent": "rust_shared", "decks": ["starter", "swarm"]}
+    assert app.test_client().post("/api/games", json=settings).status_code == 400

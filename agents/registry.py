@@ -3,7 +3,7 @@ from agents.greedy_agent import GreedyAgent
 from agents.ismcts_agent import ISMCTSAgent
 from agents.mcts_agent import MCTSAgent
 from agents.random_agent import RandomAgent
-from agents.rust_agent import RustAgent
+from agents.rust_agent import RustAgent, SharedTreeRustAgent
 
 AGENTS = {
     "random": RandomAgent,
@@ -12,6 +12,7 @@ AGENTS = {
     "ismcts": ISMCTSAgent,
     "cheater": CheatingISMCTSAgent,
     "rust": RustAgent,
+    "rust_shared": SharedTreeRustAgent,
 }
 
 

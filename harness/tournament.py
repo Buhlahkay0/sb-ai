@@ -11,7 +11,7 @@ from pathlib import Path
 from agents.mcts_agent import EXPLORATION
 from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
-from agents.rust_agent import PLAYOUTS_IN_RUST, rust_can_play
+from agents.rust_agent import PLAYOUTS_IN_RUST, RUST_AGENTS, rust_can_play
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
 
@@ -308,7 +308,9 @@ def parse_args(argv=None):
     # Each game in its own process already uses a core, so a move can't start more processes too
     if args.jobs > 1 and args.cores > 1:
         parser.error("use --cores 1 with --jobs above 1")
+    uses_rust = args.agent_a in RUST_AGENTS or args.agent_b in RUST_AGENTS
     for side in ["a", "b"]:
+        agent = getattr(args, f"agent_{side}")
         chance = side_value(args, "greedy_chance", side)
         if chance is not None and (chance < 0 or chance > 1):
             parser.error("--greedy-chance must be between 0 and 1")
@@ -316,13 +318,15 @@ def parse_args(argv=None):
         if cutoff is not None and cutoff < 0:
             parser.error("--cutoff must be 0 or more")
         deck = side_value(args, "deck", side)
-        if "rust" in [args.agent_a, args.agent_b] and not rust_can_play(deck):
+        if uses_rust and not rust_can_play(deck):
             parser.error(f"the Rust agent can't play the {deck} deck yet, so add --deck swarm")
         trees = side_value(args, "trees", side)
         if trees is not None and trees < 1:
             parser.error("--trees must be at least 1")
+        if trees is not None and agent == "rust_shared":
+            parser.error("rust_shared always grows one tree, so leave out --trees")
         playout = side_value(args, "playout", side)
-        if getattr(args, f"agent_{side}") == "rust" and playout is not None and playout not in PLAYOUTS_IN_RUST:
+        if agent in RUST_AGENTS and playout is not None and playout not in PLAYOUTS_IN_RUST:
             parser.error(f"the Rust agent doesn't have {playout} playouts, so use random or smart")
     return args
 

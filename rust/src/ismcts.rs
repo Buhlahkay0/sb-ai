@@ -7,6 +7,7 @@ use crate::cards::Card;
 use crate::playouts::{Playout, playout_move};
 use crate::rng::Rng;
 use crate::rules::{apply_action, legal_actions};
+use crate::shared_tree::search_together;
 use crate::state::GameState;
 
 pub const EXPLORATION: f64 = 1.4;
@@ -30,7 +31,7 @@ pub struct Node {
 }
 
 impl Node {
-    fn new(parent: Option<usize>, mover: usize) -> Node {
+    pub fn new(parent: Option<usize>, mover: usize) -> Node {
         Node { parent, mover, children: Vec::new(), visits: 0, wins: 0.0, available: 1 }
     }
 }
@@ -42,8 +43,12 @@ pub struct IsmctsAgent {
     pub playout: Playout,
     /// How many separate trees vote on each move. The budget is for each tree.
     pub trees: usize,
-    /// How many trees are built at the same time. This changes the speed, not the move.
+    /// How many cores to use. With voting, this changes the speed but not the move.
     pub cores: usize,
+    /// Every core grows the same tree, instead of one tree each. The budget is for the whole tree.
+    pub shared: bool,
+    /// Keep a shared tree after the search so its depth can be measured, which takes extra time and memory
+    pub keep_shared_tree: bool,
     /// How often the last search tried each move
     pub votes: Vec<(Action, u32)>,
     /// The tree from the last search. Empty if the move didn't need one, or if several trees voted.
@@ -59,6 +64,8 @@ impl IsmctsAgent {
             playout: Playout::Random,
             trees: 1,
             cores: 1,
+            shared: false,
+            keep_shared_tree: false,
             votes: Vec::new(),
             tree: Vec::new(),
         }
@@ -83,7 +90,9 @@ impl IsmctsAgent {
             }
         }
 
-        if self.trees > 1 {
+        if self.shared {
+            self.search_with_shared_tree(state, cards);
+        } else if self.trees > 1 {
             self.search_with_voting(state, cards);
         } else {
             self.search(state, cards);
@@ -126,10 +135,8 @@ impl IsmctsAgent {
 
         let mut voters = Vec::new();
         for _ in 0..self.trees {
-            let mut voter = IsmctsAgent::new(self.rng.below(1 << 32) as u64, budget);
-            voter.exploration = self.exploration;
-            voter.playout = self.playout;
-            voters.push(voter);
+            let seed = self.rng.below(1 << 32) as u64;
+            voters.push(self.helper(Rng::new(seed), budget));
         }
 
         // The scope waits here until every core is done
@@ -153,6 +160,30 @@ impl IsmctsAgent {
                 }
             }
         }
+    }
+
+    /// The first core carries on with this agent's own luck, so one core does exactly what search does.
+    /// With more cores the result changes a little every time, because it depends on which core gets somewhere first.
+    fn search_with_shared_tree(&mut self, state: &GameState, cards: &[Card]) {
+        let mut workers = Vec::new();
+        for core in 0..self.cores {
+            let rng = if core == 0 { self.rng.clone() } else { Rng::new(self.rng.below(1 << 32) as u64) };
+            workers.push(self.helper(rng, self.budget));
+        }
+        let tree = search_together(workers, state, cards);
+        self.votes = tree.votes();
+        if self.keep_shared_tree {
+            self.tree = tree.to_nodes();
+        }
+    }
+
+    /// An agent with the same settings that searches by itself on another core
+    fn helper(&self, rng: Rng, budget: Budget) -> IsmctsAgent {
+        let mut helper = IsmctsAgent::new(0, budget);
+        helper.rng = rng;
+        helper.exploration = self.exploration;
+        helper.playout = self.playout;
+        helper
     }
 
     fn keep_searching(&self, count: u32, start: Instant) -> bool {
@@ -198,7 +229,7 @@ impl IsmctsAgent {
     }
 
     /// Play to the end with random or smart moves. Returns 1 if player 0 won, 0 if player 1 won, and 0.5 if it took too long.
-    fn playout_score(&mut self, state: &mut GameState, cards: &[Card]) -> f64 {
+    pub fn playout_score(&mut self, state: &mut GameState, cards: &[Card]) -> f64 {
         let last_turn = state.turn + MAX_PLAYOUT_TURNS;
         while state.winner.is_none() && state.turn <= last_turn {
             let action = playout_move(state, cards, self.playout, &mut self.rng);
@@ -225,18 +256,22 @@ fn split_moves(node: &Node, actions: Vec<Action>) -> (Vec<(Action, usize)>, Vec<
     (available, untried)
 }
 
-/// UCT, but measured against how often each move was available instead of how often the parent was visited
 fn best_child(tree: &[Node], children: &[(Action, usize)], exploration: f64) -> (Action, usize) {
     let mut best = children[0];
     let mut best_value = f64::NEG_INFINITY;
     for &(action, position) in children {
         let child = &tree[position];
-        let visits = child.visits as f64;
-        let value = child.wins / visits + exploration * ((child.available as f64).ln() / visits).sqrt();
+        let value = uct(child.wins, child.visits, child.available, exploration);
         if value > best_value {
             best = (action, position);
             best_value = value;
         }
     }
     best
+}
+
+/// UCT, but measured against how often each move was available instead of how often the parent was visited
+pub fn uct(wins: f64, visits: u32, available: u32, exploration: f64) -> f64 {
+    let visits = visits as f64;
+    wins / visits + exploration * ((available as f64).ln() / visits).sqrt()
 }

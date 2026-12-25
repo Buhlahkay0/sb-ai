@@ -20,6 +20,9 @@ NOT_IN_RUST = ["conflicted_drakes", "felflares", "personal_servers", "execution"
 # Greedy playouts are only in the Python ISMCTS
 PLAYOUTS_IN_RUST = ["random", "smart"]
 
+# Their names in agents/registry.py
+RUST_AGENTS = ["rust", "rust_shared"]
+
 # The Rust program is started once and reused for every move. The lock keeps two games from talking to it at once.
 program = None
 program_lock = Lock()
@@ -31,6 +34,7 @@ class RustAgent:
     With `trees` above 1, that many separate trees each get the whole budget and vote on the move. `workers` is how
     many are built at the same time, which changes the speed but not the move. Leave out `trees` for one per worker.
     """
+    shared_tree = False
 
     def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=EXPLORATION, playout_policy="random",
                  trees=None, workers=1):
@@ -57,6 +61,7 @@ class RustAgent:
         position["playout"] = self.playout_policy
         position["trees"] = self.tree_count()
         position["cores"] = self.workers
+        position["shared_tree"] = self.shared_tree
         position["measure_depth"] = measure_depth
         return ask_rust(position)
 
@@ -64,6 +69,17 @@ class RustAgent:
         if self.trees is None:
             return self.workers
         return self.trees
+
+
+class SharedTreeRustAgent(RustAgent):
+    """All the workers grow one tree together, instead of a tree each. The budget is for the whole tree.
+
+    With more than one worker the same seed can give different moves, depending on which worker gets somewhere first.
+    """
+    shared_tree = True
+
+    def tree_count(self):
+        return 1
 
 
 def ask_rust(position):

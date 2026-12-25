@@ -31,7 +31,7 @@ process, the original way. In the tournament it's `--cores` (leaving it out mean
 
 **Rust** (about 28x faster than PyPy on one core). Choose the `rust` AI, which is `ismcts` written in Rust. It only
 knows the Swarm deck so far. With more than one core, each core builds its own tree and the trees vote on the move.
-Build it first, and again whenever the Rust code changes:
+`rust_shared` is the same AI, but all the cores grow one tree together. Build it first, and again whenever the Rust code changes:
 
 ```bash
 cargo build --release --manifest-path rust/Cargo.toml
@@ -39,7 +39,7 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ## Tournament
 
-Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` or `rust`), swapping seats each game. `--help` lists every option.
+Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater`, `rust` or `rust_shared`), swapping seats each game. `--help` lists every option.
 
 ```bash
 .venv/bin/python -m harness.tournament mcts mcts --games 100 --worlds 12 --iterations-a 2000 --iterations-b 4000 --deck swarm --jobs 6 --out results.csv
@@ -52,3 +52,5 @@ Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` o
   `rust` only has `--exploration` and the `random` and `smart` playouts.
 - `--trees 6` makes 6 separate `rust` trees vote on each move, and `--iterations` is then for each tree. The move is the
   same however many cores build them, so `--trees 6 --cores 1 --jobs 6` tests six-core strength.
+- `rust_shared` needs the real cores, so test it with `--cores 6 --jobs 1`, and use `--seconds` for a fair comparison.
+  The same seed can give different moves, because it depends on which core gets somewhere first.

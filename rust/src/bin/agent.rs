@@ -36,6 +36,8 @@ fn answer(position: &Value, card_file: &str) -> Value {
     agent.playout = Playout::from_name(position["playout"].as_str().unwrap());
     agent.trees = position["trees"].as_u64().unwrap() as usize;
     agent.cores = position["cores"].as_u64().unwrap() as usize;
+    agent.shared = position["shared_tree"].as_bool().unwrap();
+    agent.keep_shared_tree = position["measure_depth"] == true;
 
     let chosen = agent.choose_action(&state, &cards);
     let mut answer = json!({ "action": describe_action(chosen, &cards), "votes": describe_votes(&agent.votes, &cards) });
