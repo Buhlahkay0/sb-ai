@@ -53,7 +53,7 @@ fn replay(game: &Value, cards: &[Card]) -> Vec<Value> {
         apply_action(&mut state, cards, action);
         states.push(describe(&state, cards));
     }
-    assert_eq!(state.rng.numbers_left(), 0, "Python used more random numbers than Rust");
+    assert_eq!(state.rng.recorded_numbers_left(), 0, "Python used more random numbers than Rust");
     states
 }
 

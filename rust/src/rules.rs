@@ -4,9 +4,9 @@ use crate::cards::{Card, CardType};
 use crate::draw::{draw_card, fill_hand, return_to_deck};
 use crate::effects::{Tile, all_tiles, damage_base, find_targets, find_unit, forward, on_board, opponent, spawn_unit};
 use crate::frontline::{frontline, placement_tiles};
-use crate::state::{COLS, GameState, MANA_CAP};
+use crate::state::{COLS, GameState, MANA_CAP, TILE_COUNT};
 
-fn movement_order(player: usize) -> Vec<Tile> {
+fn movement_order(player: usize) -> [Tile; TILE_COUNT] {
     // Front row first, then left to right
     let mut order = all_tiles();
     if player == 1 {
@@ -330,25 +330,34 @@ fn cycle(state: &mut GameState, card: usize) {
 }
 
 pub fn legal_actions(state: &GameState, cards: &[Card]) -> Vec<Action> {
-    let mut actions = Vec::new();
     if state.winner.is_some() {
-        return actions;
+        return Vec::new();
     }
 
     let player = &state.players[state.current_player];
 
     // A hand can hold copies of the same card, so only list each card once
-    let mut unique_hand = Vec::new();
+    let mut unique_hand = Vec::with_capacity(player.hand.len());
     for &card in &player.hand {
         if !unique_hand.contains(&card) {
             unique_hand.push(card);
         }
     }
 
+    // Making room up front is faster than letting the list grow. It can still grow past this if it has to.
+    let mut actions = Vec::with_capacity(64);
+    let placements = placement_tiles(state, state.current_player);
     for &card in &unique_hand {
-        if cards[card].cost <= player.mana {
-            for tile in card_tiles(state, cards, &cards[card]) {
+        if cards[card].cost > player.mana {
+            continue;
+        }
+        if cards[card].card_type == CardType::Spell {
+            for tile in spell_targets(state, cards, &cards[card]) {
                 actions.push(Action::Play { card, tile });
+            }
+        } else {
+            for &tile in &placements {
+                actions.push(Action::Play { card, tile: Some(tile) });
             }
         }
     }

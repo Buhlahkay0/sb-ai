@@ -1,4 +1,4 @@
-use crate::state::{COLS, GameState, ROWS};
+use crate::state::{COLS, GameState, ROWS, TILE_COUNT};
 
 pub fn baseline(player: usize) -> i32 {
     if player == 0 { ROWS - 1 } else { 0 }
@@ -39,7 +39,7 @@ fn further_row(player: usize, first: i32, second: i32) -> i32 {
 pub fn placement_tiles(state: &GameState, player: usize) -> Vec<(i32, i32)> {
     let front = frontline(state, player);
     let back = baseline(player);
-    let mut tiles = Vec::new();
+    let mut tiles = Vec::with_capacity(TILE_COUNT);
     for row in front.min(back)..=front.max(back) {
         for col in 0..COLS {
             if state.board.get(row, col).is_none() {

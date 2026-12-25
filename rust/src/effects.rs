@@ -1,7 +1,7 @@
 //! The toolbox that card abilities are built from: finding tiles and targets, and changing units.
 use crate::cards::{Card, CardType};
 use crate::rng::Rng;
-use crate::state::{COLS, GameState, ROWS, Unit};
+use crate::state::{COLS, GameState, ROWS, TILE_COUNT, Unit};
 
 pub type Tile = (i32, i32);
 
@@ -40,11 +40,12 @@ pub fn on_board(row: i32, col: i32) -> bool {
     row >= 0 && row < ROWS && col >= 0 && col < COLS
 }
 
-pub fn all_tiles() -> Vec<Tile> {
-    let mut tiles = Vec::new();
+/// A fixed-size list, because this runs constantly and making a new Vec each time is slow
+pub fn all_tiles() -> [Tile; TILE_COUNT] {
+    let mut tiles = [(0, 0); TILE_COUNT];
     for row in 0..ROWS {
         for col in 0..COLS {
-            tiles.push((row, col));
+            tiles[(row * COLS + col) as usize] = (row, col);
         }
     }
     tiles

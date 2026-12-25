@@ -3,6 +3,7 @@ use crate::rng::Rng;
 
 pub const ROWS: i32 = 5;
 pub const COLS: i32 = 4;
+pub const TILE_COUNT: usize = (ROWS * COLS) as usize;
 pub const BASE_HEALTH: i32 = 20;
 pub const FIRST_PLAYER_MANA: i32 = 3;
 pub const SECOND_PLAYER_MANA: i32 = 4;
