@@ -163,3 +163,18 @@ def test_results_are_added_to_a_csv_file(tmp_path):
     assert rows[0]["iterations_b"] == "100"
     assert rows[0]["deck_b"] == "swarm"
     assert rows[0]["games"] == "4"
+
+
+def test_older_csv_files_get_the_new_columns(tmp_path):
+    path = tmp_path / "results.csv"
+    path.write_text("date,commit,agent_a\n2026-12-05,abc1234,ismcts\n")
+    results = run_match(RandomAgent, RandomAgent, games=2)
+    settings = [agent_settings(RandomAgent(1)), agent_settings(make_agent("ismcts", 1, playout="smart"))]
+    save_results(path, ["random", "ismcts"], settings, ["starter", "starter"], 1, 0, results)
+
+    with path.open() as file:
+        rows = list(csv.DictReader(file))
+    assert list(rows[0].keys()) == RESULT_COLUMNS
+    assert rows[0]["commit"] == "abc1234"
+    assert rows[0]["playout_b"] == ""
+    assert rows[1]["playout_b"] == "smart"
