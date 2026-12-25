@@ -1,0 +1,4277 @@
+{
+    "erratic_neglects": {
+        "name": "Erratic Neglects",
+        "kitty_id": "N89",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Ancient",
+        "cost": 1,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": "Before moving, get a random status effect"
+    },
+    "green_prototypes": {
+        "name": "Green Prototypes",
+        "kitty_id": "N1",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Construct",
+        "cost": 1,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On death, give 1 strength to a random enemy unit and vitalize it",
+            "On death, give 2 strength to a random enemy unit and vitalize it",
+            "On death, give 3 strength to a random enemy unit and vitalize it",
+            "On death, give 4 strength to a random enemy unit and vitalize it",
+            "On death, give 5 strength to a random enemy unit and vitalize it"
+        ]
+    },
+    "pricey_freedom": {
+        "name": "Pricey Freedom",
+        "kitty_id": "N126",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "cost": 1,
+        "ability": [
+            "Fly a target friendly unit with 5 or less strength up to 3 tiles forward, and destroy another random friendly unit",
+            "Fly a target friendly unit with 7 or less strength up to 3 tiles forward, and destroy another random friendly unit",
+            "Fly a target friendly unit with 9 or less strength up to 3 tiles forward, and destroy another random friendly unit",
+            "Fly a target friendly unit with 11 or less strength up to 3 tiles forward, and destroy another random friendly unit",
+            "Fly a target friendly unit with 13 or less strength up to 3 tiles forward, and destroy another random friendly unit"
+        ]
+    },
+    "summon_militia": {
+        "name": "Summon Militia",
+        "kitty_id": "N2",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 1,
+        "ability": [
+            "Randomly spawn a Knight with 1 strength",
+            "Randomly spawn a Knight with 2 strength",
+            "Randomly spawn a Knight with 3 strength",
+            "Randomly spawn a Knight with 4 strength",
+            "Randomly spawn a Knight with 5 strength"
+        ]
+    },
+    "catnips_charm": {
+        "name": "Catnip's Charm",
+        "kitty_id": "N105",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 2,
+        "ability": [
+            "Confuse a target unit and give 1 strength to the weakest friendly feline",
+            "Confuse a target unit and give 2 strength to the weakest friendly feline",
+            "Confuse a target unit and give 3 strength to the weakest friendly feline",
+            "Confuse a target unit and give 4 strength to the weakest friendly feline",
+            "Confuse a target unit and give 5 strength to the weakest friendly feline"
+        ]
+    },
+    "fragmented_essences": {
+        "name": "Fragmented Essences",
+        "kitty_id": "N90",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Ancient",
+        "cost": 2,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 0,
+        "ability": "Before moving, split itself into a unit on both sides and cannot split again this turn"
+    },
+    "gifted_recruits": {
+        "name": "Gifted Recruits",
+        "kitty_id": "N3",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Knight",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1
+    },
+    "insightful_whisperers": {
+        "name": "Insightful Whisperers",
+        "kitty_id": "N127",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 2,
+        "strength": [1, 1, 2, 3, 4],
+        "movement": 1,
+        "ability": [
+            "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 1 additional damage to it",
+            "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 3 additional damage to it",
+            "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 4 additional damage to it",
+            "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 6 additional damage to it",
+            "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 7 additional damage to it"
+        ]
+    },
+    "lawless_herd": {
+        "name": "Lawless Herd",
+        "kitty_id": "N4",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Satyr",
+        "cost": 2,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 0
+    },
+    "northsea_dogs": {
+        "name": "Northsea Dogs",
+        "kitty_id": "N5",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Pirate",
+        "cost": 2,
+        "strength": [1, 1, 2, 2, 3],
+        "movement": 0,
+        "ability": [
+            "When played as the last card from your hand, gain 6 strength",
+            "When played as the last card from your hand, gain 7 strength",
+            "When played as the last card from your hand, gain 8 strength",
+            "When played as the last card from your hand, gain 10 strength",
+            "When played as the last card from your hand, gain 12 strength"
+        ]
+    },
+    "quakefall_of_the_skies": {
+        "name": "Quakefall of the Skies",
+        "kitty_id": "N99",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 2,
+        "ability": [
+            "Deal 2 damage to non-temple structures, then deal 2 damage to surrounding enemy units and structures",
+            "Deal 3 damage to non-temple structures, then deal 3 damage to surrounding enemy units and structures",
+            "Deal 4 damage to non-temple structures, then deal 4 damage to surrounding enemy units and structures",
+            "Deal 5 damage to non-temple structures, then deal 5 damage to surrounding enemy units and structures",
+            "Deal 6 damage to non-temple structures, then deal 6 damage to surrounding enemy units and structures"
+        ]
+    },
+    "spare_dragonling": {
+        "name": "Spare Dragonling",
+        "kitty_id": "N6",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 2,
+        "strength": 1,
+        "movement": 1,
+        "ability": [
+            "On death, give 3 strength to a random friendly Dragon",
+            "On death, give 4 strength to a random friendly Dragon",
+            "On death, give 5 strength to a random friendly Dragon",
+            "On death, give 6 strength to a random friendly Dragon",
+            "On death, give 7 strength to a random friendly Dragon"
+        ]
+    },
+    "sparkly_kitties": {
+        "name": "Sparkly Kitties",
+        "kitty_id": "N86",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Feline",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": "On play, confuse itself and one other friendly unit, then gain 2 speed"
+    },
+    "sweetcap_kittens": {
+        "name": "Sweetcap Kittens",
+        "kitty_id": "N62",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Feline",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": "On play, confuse enemy units in front"
+    },
+    "timber_alchemists": {
+        "name": "Timber Alchemists",
+        "kitty_id": "N97",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Ancient",
+        "cost": 2,
+        "strength": [1, 1, 2, 2, 3],
+        "movement": 1,
+        "ability": [
+            "Before moving, steal all status effects from all friendly units and gain 1 strength for each unique status effect received",
+            "Before moving, steal all status effects from all friendly units and gain 2 strength for each unique status effect received",
+            "Before moving, steal all status effects from all friendly units and gain 2 strength for each unique status effect received",
+            "Before moving, steal all status effects from all friendly units and gain 3 strength for each unique status effect received",
+            "Before moving, steal all status effects from all friendly units and gain 3 strength for each unique status effect received"
+        ]
+    },
+    "wild_saberpaws": {
+        "name": "Wild Saberpaws",
+        "kitty_id": "N67",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Feline",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": "If played with no surrounding units, gain 2 speed, else if played with no bordering units gain 1 speed"
+    },
+    "awakening_of_the_will": {
+        "name": "Awakening of the Will",
+        "kitty_id": "N101",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "ability": [
+            "Give strength to 1 random friendly unit with no ability equal to its mana cost, then repeat this effect for up to 1 of its mana cost",
+            "Give strength to 1 random friendly unit with no ability equal to its mana cost, then repeat this effect for up to 2 of its mana cost",
+            "Give strength to 2 random friendly units with no ability equal to its mana cost, then repeat this effect for up to 2 of its mana cost",
+            "Give strength to 2 random friendly units with no ability equal to its mana cost, then repeat this effect for up to 4 of its mana cost",
+            "Give strength to 3 random friendly units with no ability equal to its mana cost, then repeat this effect for up to 5 of its mana cost"
+        ]
+    },
+    "bigthrust_tigers": {
+        "name": "Bigthrust Tigers",
+        "kitty_id": "N66",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Feline",
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 0,
+        "ability": "On play, gain speed equal to the amount of enemy units in front"
+    },
+    "boomstick_officers": {
+        "name": "Boomstick Officers",
+        "kitty_id": "N37",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Rodent",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On play, deal 2 damage to the closest enemy behind",
+            "On play, deal 3 damage to the closest enemy behind",
+            "On play, deal 4 damage to the closest enemy behind",
+            "On play, deal 5 damage to the closest enemy behind",
+            "On play, deal 6 damage to the closest enemy behind"
+        ]
+    },
+    "brothers_in_arms": {
+        "name": "Brothers in Arms",
+        "kitty_id": "N7",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Knight",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, spawn a 1 strength Knight on the tile behind",
+            "On play, spawn a 2 strength Knight on the tile behind",
+            "On play, spawn a 2 strength Knight on the tile behind",
+            "On play, spawn a 3 strength Knight on the tile behind",
+            "On play, spawn a 3 strength Knight on the tile behind"
+        ]
+    },
+    "chateau_de_cardboard": {
+        "name": "Chateau de Cardboard",
+        "kitty_id": "N104",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "ability": [
+            "At the start of your turn, confuse the 1 most forward enemy unit",
+            "At the start of your turn, confuse the 1 most forward enemy unit",
+            "At the start of your turn, confuse the 1 most forward enemy units",
+            "At the start of your turn, confuse the 1 most forward enemy units",
+            "At the start of your turn, confuse the 1 most forward enemy units"
+        ]
+    },
+    "collector_mirz": {
+        "name": "Collector Mirz",
+        "kitty_id": "N8",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": "Hero",
+        "cost": 3,
+        "strength": [1, 1, 2, 2, 3],
+        "movement": 0,
+        "ability": [
+            "On play, create a 0 cost unit with 5 strength and add it to your deck",
+            "On play, create a 0 cost unit with 6 strength and add it to your deck",
+            "On play, create a 0 cost unit with 6 strength and add it to your deck",
+            "On play, create a 0 cost unit with 8 strength and add it to your deck",
+            "On play, create a 0 cost unit with 10 strength and add it to your deck"
+        ]
+    },
+    "confinement": {
+        "name": "Confinement",
+        "kitty_id": "N9",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "ability": [
+            "Reduce the strength of a target enemy unit to 5",
+            "Reduce the strength of a target enemy unit to 4",
+            "Reduce the strength of a target enemy unit to 3",
+            "Reduce the strength of a target enemy unit to 2",
+            "Reduce the strength of a target enemy unit to 1"
+        ]
+    },
+    "conflicted_drakes": {
+        "name": "Conflicted Drakes",
+        "kitty_id": "N10",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 3,
+        "strength": [3, 4, 4, 5, 5],
+        "movement": 0,
+        "ability": [
+            "On play, deal 2 damage to non-Dragon units in front",
+            "On play, deal 2 damage to non-Dragon units in front",
+            "On play, deal 3 damage to non-Dragon units in front",
+            "On play, deal 3 damage to non-Dragon units in front",
+            "On play, deal 4 damage to non-Dragon units in front"
+        ]
+    },
+    "demotivating_strike": {
+        "name": "Demotivating Strike",
+        "kitty_id": "N94",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "ability": [
+            "Disable a target unit's ability, then deal 4 damage",
+            "Disable a target unit's ability, then deal 5 damage",
+            "Disable a target unit's ability, then deal 6 damage",
+            "Disable a target unit's ability, then deal 7 damage",
+            "Disable a target unit's ability, then deal 8 damage"
+        ]
+    },
+    "excited_mousers": {
+        "name": "Excited Mousers",
+        "kitty_id": "N79",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Feline",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": "On play, confuse as many enemies as there are friendly units"
+    },
+    "felflares": {
+        "name": "Felflares",
+        "kitty_id": "N11",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 3,
+        "strength": 2,
+        "movement": 0,
+        "ability": [
+            "On play, deal 4 damage to a random surrounding enemy",
+            "On play, deal 5 damage to a random surrounding enemy",
+            "On play, deal 6 damage to a random surrounding enemy",
+            "On play, deal 7 damage to a random surrounding enemy",
+            "On play, deal 8 damage to a random surrounding enemy"
+        ]
+    },
+    "final_sacrifice": {
+        "name": "Final Sacrifice",
+        "kitty_id": "N98",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 3,
+        "ability": [
+            "Trigger the ability of a friendly non-legendary unit with up to 3 strength, then destroy that unit",
+            "Trigger the ability of a friendly non-legendary unit with up to 4 strength, then destroy that unit",
+            "Trigger the ability of a friendly non-legendary unit with up to 5 strength, then destroy that unit",
+            "Trigger the ability of a friendly non-legendary unit with up to 6 strength, then destroy that unit",
+            "Trigger the ability of a friendly non-legendary unit with up to 7 strength, then destroy that unit"
+        ]
+    },
+    "first_mutineer": {
+        "name": "First Mutineer",
+        "kitty_id": "N12",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Pirate",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 2,
+        "ability": "On play, discard a random non-Pirate card from your hand"
+    },
+    "fort_of_ebonrock": {
+        "name": "Fort of Ebonrock",
+        "kitty_id": "N13",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [5, 6, 7, 8, 9]
+    },
+    "freebooters": {
+        "name": "Freebooters",
+        "kitty_id": "N14",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Pirate",
+        "cost": 3,
+        "strength": [2, 3, 4, 4, 5],
+        "movement": 0,
+        "ability": [
+            "On play, draw 1 card",
+            "On play, draw 1 card",
+            "On play, draw 1 card",
+            "On play, draw 2 cards",
+            "On play, draw 2 cards"
+        ]
+    },
+    "hair_raising_cats": {
+        "name": "Hair-Raising Cats",
+        "kitty_id": "N61",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Feline",
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 0,
+        "ability": "On play, randomly force a surrounding confused enemy unit to attack a bordering enemy"
+    },
+    "hunters_vengeance": {
+        "name": "Hunter's Vengeance",
+        "kitty_id": "N23",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "cost": 3,
+        "ability": [
+            "Randomly deal 2 damage to one unit of each primary unit type",
+            "Randomly deal 3 damage to one unit of each primary unit type",
+            "Randomly deal 4 damage to one unit of each primary unit type",
+            "Randomly deal 5 damage to one unit of each primary unit type",
+            "Randomly deal 6 damage to one unit of each primary unit type"
+        ]
+    },
+    "lost_psyches": {
+        "name": "Lost Psyches",
+        "kitty_id": "N88",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Ancient",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": "Before moving, teleport itself to another random tile in its row"
+    },
+    "personal_servers": {
+        "name": "Personal Servers",
+        "kitty_id": "N24",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Construct",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 4],
+        "movement": 1,
+        "ability": [
+            "On play, give 3 strength to another random friendly unit",
+            "On play, give 3 strength to another random friendly unit",
+            "On play, give 3 strength to another random friendly unit",
+            "On play, give 4 strength to another random friendly unit",
+            "On play, give 5 strength to another random friendly unit"
+        ]
+    },
+    "potion_of_growth": {
+        "name": "Potion of Growth",
+        "kitty_id": "N15",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "ability": [
+            "Give 4 strength to a target friendly unit and vitalize it",
+            "Give 5 strength to a target friendly unit and vitalize it",
+            "Give 6 strength to a target friendly unit and vitalize it",
+            "Give 7 strength to a target friendly unit and vitalize it",
+            "Give 8 strength to a target friendly unit and vitalize it"
+        ]
+    },
+    "snowmasons": {
+        "name": "Snowmasons",
+        "kitty_id": "N26",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Dwarf",
+        "cost": 3,
+        "strength": 2,
+        "movement": 1,
+        "ability": [
+            "On death, give 3 strength spread randomly among surrounding friendly units",
+            "On death, give 4 strength spread randomly among surrounding friendly units",
+            "On death, give 5 strength spread randomly among surrounding friendly units",
+            "On death, give 6 strength spread randomly among surrounding friendly units",
+            "On death, give 8 strength spread randomly among surrounding friendly units"
+        ]
+    },
+    "stream_of_consciousness": {
+        "name": "Stream of Consciousness",
+        "kitty_id": "N100",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "ability": [
+            "Destroy a target friendly Ancient unit and play an equal or higher cost random level 1 non-Ancient unit on the same tile",
+            "Destroy a target friendly Ancient unit and play an equal or higher cost random level 2 non-Ancient unit on the same tile",
+            "Destroy a target friendly Ancient unit and play an equal or higher cost random level 3 non-Ancient unit on the same tile",
+            "Destroy a target friendly Ancient unit and play an equal or higher cost random level 4 non-Ancient unit on the same tile",
+            "Destroy a target friendly Ancient unit and play an equal or higher cost random level 5 non-Ancient unit on the same tile"
+        ]
+    },
+    "strict_quartermasters": {
+        "name": "Strict Quartermasters",
+        "kitty_id": "N107",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Pirate",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "On play, draw 1 random Pirate card from your deck"
+    },
+    "temple_of_the_heart": {
+        "name": "Temple of the Heart",
+        "kitty_id": "N81",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "ability": [
+            "At the start of your turn, remove 1 strength from the stronger base and give it to the weaker one",
+            "At the start of your turn, remove 1 strength from the stronger base and give it to the weaker one",
+            "At the start of your turn, remove 1 strength from the stronger base and give it to the weaker one",
+            "At the start of your turn, remove 2 strength from the stronger base and give it to the weaker one",
+            "At the start of your turn, remove 2 strength from the stronger base and give it to the weaker one"
+        ]
+    },
+    "temple_of_the_mind": {
+        "name": "Temple of the Mind",
+        "kitty_id": "N85",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [5, 6, 7, 8, 9],
+        "ability": "At the start of your turn, give (or remove) fixedly forward movement to the leftmost unit card in your hand, then destroy the weakest confused unit"
+    },
+    "trekking_aldermen": {
+        "name": "Trekking Aldermen",
+        "kitty_id": "N73",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Elder",
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 0,
+        "ability": "After surviving damage, deal as much damage as taken spread randomly among enemy units"
+    },
+    "unhealthy_hysteria": {
+        "name": "Unhealthy Hysteria",
+        "kitty_id": "N63",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 3,
+        "ability": [
+            "Force the target enemy unit with 4 or less strength to attack a random bordering enemy",
+            "Force the target enemy unit with 5 or less strength to attack a random bordering enemy",
+            "Force the target enemy unit with 6 or less strength to attack a random bordering enemy",
+            "Force the target enemy unit with 7 or less strength to attack a random bordering enemy",
+            "Force the target enemy unit with 8 or less strength to attack a random bordering enemy"
+        ]
+    },
+    "vavel_the_looper": {
+        "name": "Va'vel the Looper",
+        "kitty_id": "N103",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Dragon", "Ancient", "Hero"],
+        "cost": 3,
+        "strength": [1, 2, 3, 3, 4],
+        "movement": 2,
+        "ability": [
+            "Before moving, teleport to the first empty tile behind and gain 1 strength",
+            "Before moving, teleport to the first empty tile behind and gain 1 strength",
+            "Before moving, teleport to the first empty tile behind and gain 1 strength",
+            "Before moving, teleport to the first empty tile behind and gain 2 strength",
+            "Before moving, teleport to the first empty tile behind and gain 2 strength"
+        ]
+    },
+    "vindictive_wretches": {
+        "name": "Vindictive Wretches",
+        "kitty_id": "N109",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Raven",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On death, destroy the weakest enemy unit with 1 or less strength",
+            "On death, destroy the weakest enemy unit with 2 or less strength",
+            "On death, destroy the weakest enemy unit with 3 or less strength",
+            "On death, destroy the weakest enemy unit with 4 or less strength",
+            "On death, destroy the weakest enemy unit with 5 or less strength"
+        ]
+    },
+    "westwind_sailors": {
+        "name": "Westwind Sailors",
+        "kitty_id": "N16",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Pirate",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1
+    },
+    "wetland_deceivers": {
+        "name": "Wetland Deceivers",
+        "kitty_id": "N17",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Raven",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, destroy surrounding units with 1 strength",
+            "On play, destroy surrounding units with 1 or less strength",
+            "On play, destroy surrounding units with 2 or less strength",
+            "On play, destroy surrounding units with 3 or less strength",
+            "On play, destroy surrounding units with 4 or less strength"
+        ]
+    },
+    "wrinkled_foretopmen": {
+        "name": "Wrinkled Foretopmen",
+        "kitty_id": "N119",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": ["Pirate", "Elder"],
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 0,
+        "ability": "After surviving damage, create a single-use card copy from the top of enemy's deck, costing 2 less mana, and add it to your deck"
+    },
+    "agile_warriors": {
+        "name": "Agile Warriors",
+        "kitty_id": "N96",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Ancient",
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": [
+            "Before moving, deal 1 damage for each friendly unit to a single random bordering enemy unit. If that unit dies, move towards its tile instead",
+            "Before moving, deal 1 damage for each friendly unit to a single random bordering enemy unit. If that unit dies, move towards its tile instead",
+            "Before moving, deal 1 damage for each friendly unit to a single random bordering enemy unit. If that unit dies, move towards its tile instead",
+            "Before moving, deal 2 damage for each friendly unit to a single random bordering enemy unit. If that unit dies, move towards its tile instead",
+            "Before moving, deal 2 damage for each friendly unit to a single random bordering enemy unit. If that unit dies, move towards its tile instead"
+        ]
+    },
+    "angelic_tikas": {
+        "name": "Angelic Tikas",
+        "kitty_id": "N115",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": ["Feline", "Ancient"],
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "Before moving, confuse a random bordering enemy unit. If successful, teleport to the tile in front"
+    },
+    "beasts_of_terror": {
+        "name": "Beasts of Terror",
+        "kitty_id": "N18",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Dragon",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "Before attacking a non-Dragon unit, deal 2 damage to other enemies with the same unit type",
+            "Before attacking a non-Dragon unit, deal 2 damage to other enemies with the same unit type",
+            "Before attacking a non-Dragon unit, deal 3 damage to other enemies with the same unit type",
+            "Before attacking a non-Dragon unit, deal 3 damage to other enemies with the same unit type",
+            "Before attacking a non-Dragon unit, deal 4 damage to other enemies with the same unit type"
+        ]
+    },
+    "big_sisters_of_growth": {
+        "name": "Big Sisters of Growth",
+        "kitty_id": "N95",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Ancient",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 0,
+        "ability": [
+            "Before moving, vitalize itself then give 1 strength to weaker friendly units",
+            "Before moving, vitalize itself then give 2 strength to weaker friendly units",
+            "Before moving, vitalize itself then give 3 strength to weaker friendly units",
+            "Before moving, vitalize itself then give 4 strength to weaker friendly units",
+            "Before moving, vitalize itself then give 4 strength to weaker friendly units"
+        ]
+    },
+    "bounded_daemons": {
+        "name": "Bounded Daemons",
+        "kitty_id": "N87",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Ancient",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 0,
+        "ability": [
+            "Before moving, spawn a unit with 2 strength on both sides",
+            "Before moving, spawn a unit with 2 strength on both sides",
+            "Before moving, spawn a unit with 3 strength on both sides",
+            "Before moving, spawn a unit with 3 strength on both sides",
+            "Before moving, spawn a unit with 4 strength on both sides"
+        ]
+    },
+    "cabin_girls": {
+        "name": "Cabin Girls",
+        "kitty_id": "N19",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Pirate",
+        "cost": 4,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 0
+    },
+    "clap_of_thunder": {
+        "name": "Clap of Thunder",
+        "kitty_id": "N108",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "cost": 4,
+        "ability": [
+            "Give 2 strength for each empty card space in your hand and spread it randomly among friendly units",
+            "Give 2-3 strength for each empty card space in your hand and spread it randomly among friendly units",
+            "Give 3 strength for each empty card space in your hand and spread it randomly among friendly units",
+            "Give 4 strength for each empty card space in your hand and spread it randomly among friendly units",
+            "Give 5 strength for each empty card space in your hand and spread it randomly among friendly units"
+        ]
+    },
+    "eager_pursuers": {
+        "name": "Eager Pursuers",
+        "kitty_id": "N124",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Primal",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 1
+    },
+    "edrik_the_fierce": {
+        "name": "Edrik the Fierce",
+        "kitty_id": "N59",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Knight", "Hero"],
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, spawn 2 strength Knights in front of surrounding enemy units",
+            "On play, spawn 3 strength Knights in front of surrounding enemy units",
+            "On play, spawn 4 strength Knights in front of surrounding enemy units",
+            "On play, spawn 5 strength Knights in front of surrounding enemy units",
+            "On play, spawn 6 strength Knights in front of surrounding enemy units"
+        ]
+    },
+    "emerald_towers": {
+        "name": "Emerald Towers",
+        "kitty_id": "N20",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "ability": [
+            "At the start of your turn, give 2 strength to friendly units in front",
+            "At the start of your turn, give 3 strength to friendly units in front",
+            "At the start of your turn, give 4 strength to friendly units in front",
+            "At the start of your turn, give 5 strength to friendly units in front",
+            "At the start of your turn, give 6 strength to friendly units in front"
+        ]
+    },
+    "execution": {
+        "name": "Execution",
+        "kitty_id": "N21",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 4,
+        "ability": [
+            "Deal 5 damage to a target enemy unit or structure",
+            "Deal 6 damage to a target enemy unit or structure",
+            "Deal 7 damage to a target enemy unit or structure",
+            "Deal 8 damage to a target enemy unit or structure",
+            "Deal 9 damage to a target enemy unit or structure"
+        ]
+    },
+    "flooding_the_gates": {
+        "name": "Flooding the Gates",
+        "kitty_id": "N31",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 4,
+        "ability": [
+            "Deal 5 damage to enemy units bordering your base",
+            "Deal 6 damage to enemy units bordering your base",
+            "Deal 7 damage to enemy units bordering your base",
+            "Deal 8 damage to enemy units bordering your base",
+            "Deal 10 damage to enemy units bordering your base"
+        ]
+    },
+    "froglet_strays": {
+        "name": "Froglet Strays",
+        "kitty_id": "N116",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Toad",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": "On play, gain 2 strength for every surrounding enemy unit"
+    },
+    "goldgrubbers": {
+        "name": "Goldgrubbers",
+        "kitty_id": "N22",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Pirate",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "On play, replace 1 random non-Pirate card from your hand",
+            "On play, replace 1 random non-Pirate card from your hand",
+            "On play, replace 1 random non-Pirate card from your hand",
+            "On play, replace 2 random non-Pirate cards from your hand",
+            "On play, replace 2 random non-Pirate cards from your hand"
+        ]
+    },
+    "gray_the_balancer": {
+        "name": "Gray the Balancer",
+        "kitty_id": "N93",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Hero", "Ancient"],
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": "Before moving, destroy the weakest unit from the player who has most units on the board"
+    },
+    "greenwood_ancients": {
+        "name": "Greenwood Ancients",
+        "kitty_id": "N75",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Elder",
+        "cost": 4,
+        "strength": [3, 4, 4, 5, 6],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, gain 2 strength for each stronger enemy unit",
+            "After surviving damage, gain 2 strength for each stronger enemy unit",
+            "After surviving damage, gain 3 strength for each stronger enemy unit",
+            "After surviving damage, gain 3 strength for each stronger enemy unit",
+            "After surviving damage, gain 4 strength for each stronger enemy unit"
+        ]
+    },
+    "guardi_the_lightbringer": {
+        "name": "Guardi the Lightbringer",
+        "kitty_id": "N102",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Knight", "Ancient", "Hero"],
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "Before moving, if there are no enemy units in front, create a 0 cost level 1 single-use Temple card and add it to your deck",
+            "Before moving, if there are no enemy units in front, create a 0 cost level 2 single-use Temple card and add it to your deck",
+            "Before moving, if there are no enemy units in front, create a 0 cost level 3 single-use Temple card and add it to your deck",
+            "Before moving, if there are no enemy units in front, create a 0 cost level 4 single-use Temple card and add it to your deck",
+            "Before moving, if there are no enemy units in front, create a 0 cost level 5 single-use Temple card and add it to your deck"
+        ]
+    },
+    "lich_summoners": {
+        "name": "Lich Summoners",
+        "kitty_id": "N41",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Undead",
+        "cost": 4,
+        "strength": [5, 6, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "After attacking, spawn a 3 strength Undead on the tile behind",
+            "After attacking, spawn a 4 strength Undead on the tile behind",
+            "After attacking, spawn a 5 strength Undead on the tile behind",
+            "After attacking, spawn a 6 strength Undead on the tile behind",
+            "After attacking, spawn a 7 strength Undead on the tile behind"
+        ]
+    },
+    "lunatic_lunas": {
+        "name": "Lunatic Lunas",
+        "kitty_id": "N121",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": ["Feline", "Elder"],
+        "cost": 4,
+        "strength": [5, 6, 7, 9, 11],
+        "movement": 0,
+        "ability": "After surviving damage, force itself to attack the first enemy unit or structure in front"
+    },
+    "malicious_finch": {
+        "name": "Malicious Finch",
+        "kitty_id": "N106",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Pirate", "Hero"],
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 0,
+        "ability": "On play, create a random single-use Malicious Card and put it in the enemy's deck"
+    },
+    "melodious_sisters": {
+        "name": "Melodious Sisters",
+        "kitty_id": "N64",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Feline",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "Before attacking a confused unit, deal 4 damage to all enemies surrounding it",
+            "Before attacking a confused unit, deal 5 damage to all enemies surrounding it",
+            "Before attacking a confused unit, deal 6 damage to all enemies surrounding it",
+            "Before attacking a confused unit, deal 7 damage to all enemies surrounding it",
+            "Before attacking a confused unit, deal 8 damage to all enemies surrounding it"
+        ]
+    },
+    "minion_launchers": {
+        "name": "Minion Launchers",
+        "kitty_id": "N91",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Rodent",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 0,
+        "ability": [
+            "On play, deal 1 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front",
+            "On play, deal 2 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front",
+            "On play, deal 2 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front",
+            "On play, deal 3 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front",
+            "On play, deal 3 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front"
+        ]
+    },
+    "noble_vigilantes": {
+        "name": "Noble Vigilantes",
+        "kitty_id": "N112",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Knight",
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "Before attacking a unit or structure, deal damage to it equal to the strength of the weakest friendly unit"
+    },
+    "origin_preservers": {
+        "name": "Origin Preservers",
+        "kitty_id": "N129",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Ancient",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": "Before moving, restore the original strength of surrounding units"
+    },
+    "rapid_mousers": {
+        "name": "Rapid Mousers",
+        "kitty_id": "N71",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Feline",
+        "cost": 4,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 3
+    },
+    "razor_sharp_lynxes": {
+        "name": "Razor-Sharp Lynxes",
+        "kitty_id": "N65",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Feline",
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "If played bordering an enemy, gain 3 strength else gain 1 speed"
+    },
+    "rogue_sheep": {
+        "name": "Rogue Sheep",
+        "kitty_id": "N77",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Pirate", "Hero"],
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 9],
+        "movement": 0,
+        "ability": [
+            "On play, draw 1 single-use non-pirate card copy from the enemy's hand. Decrease its mana cost by 1 if you have a pirate card in your hand",
+            "On play, draw 1 single-use non-pirate card copy from the enemy's hand. Decrease its mana cost by 1 if you have a pirate card in your hand",
+            "On play, draw 2 single-use non-pirate card copies from the enemy's hand. Decrease their mana cost by 1 if you have a pirate card in your hand",
+            "On play, draw 2 single-use non-pirate card copies from the enemy's hand. Decrease their mana cost by 1 if you have a pirate card in your hand",
+            "On play, draw 3 single-use non-pirate card copies from the enemy's hand. Decrease their mana cost by 1 if you have a pirate card in your hand"
+        ]
+    },
+    "siegebreakers": {
+        "name": "Siegebreakers",
+        "kitty_id": "N25",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Satyr",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "On play, deal 4 damage to surrounding enemy structures",
+            "On play, deal 5 damage to surrounding enemy structures",
+            "On play, deal 6 damage to surrounding enemy structures",
+            "On play, deal 7 damage to surrounding enemy structures",
+            "On play, deal 8 damage to surrounding enemy structures"
+        ]
+    },
+    "slyboots": {
+        "name": "Slyboots",
+        "kitty_id": "N78",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Feline",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "On play, confuse up to 2 random surrounding enemy units and force them to move",
+            "On play, confuse up to 2 random surrounding enemy units and force them to move",
+            "On play, confuse up to 2 random surrounding enemy units and force them to move",
+            "On play, confuse up to 3 random surrounding enemy units and force them to move",
+            "On play, confuse up to 3 random surrounding enemy units and force them to move"
+        ]
+    },
+    "snake_eyes": {
+        "name": "Snake Eyes",
+        "kitty_id": "N33",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Pirate",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 0,
+        "ability": "When played with a full hand, discard all cards and draw 4 new cards"
+    },
+    "stoic_protectors": {
+        "name": "Stoic Protectors",
+        "kitty_id": "N80",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Ancient",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "Before moving, disable the ability of 1 surrounding enemy unit",
+            "Before moving, disable the ability of 2 surrounding enemy units",
+            "Before moving, disable the ability of 2 surrounding enemy units",
+            "Before moving, disable the ability of 3 surrounding enemy units",
+            "Before moving, disable the ability of 4 surrounding enemy units"
+        ]
+    },
+    "terrific_slayers": {
+        "name": "Terrific Slayers",
+        "kitty_id": "N27",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Knight",
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 2,
+        "ability": [
+            "Before attacking a Dragon, deal 5 additional damage",
+            "Before attacking a Dragon, deal 6 additional damage",
+            "Before attacking a Dragon, deal 7 additional damage",
+            "Before attacking a Dragon, deal 8 additional damage",
+            "Before attacking a Dragon, deal 10 additional damage"
+        ]
+    },
+    "trusty_shepherds": {
+        "name": "Trusty Shepherds",
+        "kitty_id": "N110",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Satyr",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": "On play, gain 2 strength for up to 4 other friendly units on board"
+    },
+    "warfront_runners": {
+        "name": "Warfront Runners",
+        "kitty_id": "N28",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Knight",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 2
+    },
+    "avian_stalkers": {
+        "name": "Avian Stalkers",
+        "kitty_id": "N49",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Raven",
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 0,
+        "ability": [
+            "On death, destroy all enemy units and structures in front with 3 strength or less strength. Spawn 3 strength Ravens on tiles behind",
+            "On death, destroy all enemy units and structures in front with 4 strength or less strength. Spawn 4 strength Ravens on tiles behind",
+            "On death, destroy all enemy units and structures in front with 5 strength or less strength. Spawn 5 strength Ravens on tiles behind",
+            "On death, destroy all enemy units and structures in front with 6 strength or less strength. Spawn 6 strength Ravens on tiles behind",
+            "On death, destroy all enemy units and structures in front with 7 strength or less strength. Spawn 7 strength Ravens on tiles behind"
+        ]
+    },
+    "bladestorm": {
+        "name": "Bladestorm",
+        "kitty_id": "N29",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "cost": 5,
+        "ability": [
+            "Deal 1 damage to enemy units and structures",
+            "Deal 2 damage to enemy units and structures",
+            "Deal 3 damage to enemy units and structures",
+            "Deal 4 damage to enemy units and structures",
+            "Deal 5 damage to enemy units and structures"
+        ]
+    },
+    "bluesail_raiders": {
+        "name": "Bluesail Raiders",
+        "kitty_id": "N30",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Pirate",
+        "cost": 5,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 2
+    },
+    "divine_reptiles": {
+        "name": "Divine Reptiles",
+        "kitty_id": "N120",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": ["Dragon", "Elder"],
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, deal 2 damage to a random surrounding non-dragon unit. If that unit dies, spawn 2 strength dragon on its tile",
+            "After surviving damage, deal 3 damage to a random surrounding non-dragon unit. If that unit dies, spawn 3 strength dragon on its tile",
+            "After surviving damage, deal 4 damage to a random surrounding non-dragon unit. If that unit dies, spawn 4 strength dragon on its tile",
+            "After surviving damage, deal 5 damage to a random surrounding non-dragon unit. If that unit dies, spawn 5 strength dragon on its tile",
+            "After surviving damage, deal 6 damage to a random surrounding non-dragon unit. If that unit dies, spawn 6 strength dragon on its tile"
+        ]
+    },
+    "enraged_cowards": {
+        "name": "Enraged Cowards",
+        "kitty_id": "N123",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Primal",
+        "cost": 5,
+        "strength": [2, 3, 4, 6, 8],
+        "movement": 1,
+        "ability": [
+            "On play, gain 1 strength for each friendly unique unit type on board.",
+            "On play, gain 1 strength for each friendly unique unit type on board.",
+            "On play, gain 2 strength for each friendly unique unit type on board.",
+            "On play, gain 2 strength for each friendly unique unit type on board.",
+            "On play, gain 2 strength for each friendly unique unit type on board."
+        ]
+    },
+    "exotic_smugglers": {
+        "name": "Exotic Smugglers",
+        "kitty_id": "N128",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Primal",
+        "cost": 5,
+        "strength": [6, 7, 8, 9, 10],
+        "movement": 0,
+        "ability": "On play, add a single-use card to your deck with the same type as the first unit in front. It costs 1 less for each unique unit type on board"
+    },
+    "flameless_lizards": {
+        "name": "Flameless Lizards",
+        "kitty_id": "N82",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Dragon",
+        "cost": 5,
+        "strength": [8, 9, 11, 13, 15],
+        "movement": 0
+    },
+    "fluffy_badboxers": {
+        "name": "Fluffy Badboxers",
+        "kitty_id": "N60",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Feline",
+        "cost": 5,
+        "strength": [6, 7, 8, 9, 11],
+        "movement": 1,
+        "ability": [
+            "After attacking, confuse all enemy units with up to 4 strength",
+            "After attacking, confuse all enemy units with up to 5 strength",
+            "After attacking, confuse all enemy units with up to 6 strength",
+            "After attacking, confuse all enemy units with up to 7 strength",
+            "After attacking, confuse all enemy units with up to 9 strength"
+        ]
+    },
+    "harvesters_of_souls": {
+        "name": "Harvesters of Souls",
+        "kitty_id": "N38",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Undead",
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 1,
+        "ability": [
+            "Before attacking a weaker unit, add a 5 strength copy of that card to your deck",
+            "Before attacking a weaker unit, add a 6 strength copy of that card to your deck",
+            "Before attacking a weaker unit, add a 7 strength copy of that card to your deck",
+            "Before attacking a weaker unit, add a 8 strength copy of that card to your deck",
+            "Before attacking a weaker unit, add a 10 strength copy of that card to your deck"
+        ]
+    },
+    "headless_hotheads": {
+        "name": "Headless Hotheads",
+        "kitty_id": "N83",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Construct",
+        "cost": 5,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 2,
+        "fixed_movement": true,
+        "ability": "On play, move fixedly forward"
+    },
+    "heroic_soldiers": {
+        "name": "Heroic Soldiers",
+        "kitty_id": "N32",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Knight",
+        "cost": 5,
+        "strength": [7, 8, 9, 10, 12],
+        "movement": 1
+    },
+    "laurus_king_in_exile": {
+        "name": "Laurus, King in Exile",
+        "kitty_id": "N69",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Feline", "Hero"],
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 1,
+        "ability": [
+            "Before attacking an enemy unit, force bordering enemy units with 4 or lower strength to attack it",
+            "Before attacking an enemy unit, force bordering enemy units with 5 or lower strength to attack it",
+            "Before attacking an enemy unit, force bordering enemy units with 6 or lower strength to attack it",
+            "Before attacking an enemy unit, force bordering enemy units with 7 or lower strength to attack it",
+            "Before attacking an enemy unit, force bordering enemy units with 8 or lower strength to attack it"
+        ]
+    },
+    "leafpatters": {
+        "name": "Leafpatters",
+        "kitty_id": "N111",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Dwarf",
+        "cost": 5,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 2,
+        "ability": "When played with no surrounding friendly units, gain 3 strength"
+    },
+    "powder_tower": {
+        "name": "Powder Tower",
+        "kitty_id": "N45",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 5,
+        "strength": [4, 5, 6, 7, 8],
+        "ability": [
+            "At the start of your turn, explode and deal 2 damage to enemies",
+            "At the start of your turn, explode and deal 2 damage to enemies",
+            "At the start of your turn, explode and deal 3 damage to enemies",
+            "At the start of your turn, explode and deal 3 damage to enemies",
+            "At the start of your turn, explode and deal 4 damage to enemies"
+        ]
+    },
+    "retired_commanders": {
+        "name": "Retired Commanders",
+        "kitty_id": "N118",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": ["Knight", "Elder"],
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, spawn a 1 strength Knight bordering up to 3 other friendly Knights",
+            "After surviving damage, spawn a 2 strength Knight bordering up to 3 other friendly Knights",
+            "After surviving damage, spawn a 3 strength Knight bordering up to 3 other friendly Knights",
+            "After surviving damage, spawn a 4 strength Knight bordering up to 4 other friendly Knights",
+            "After surviving damage, spawn a 5 strength Knight bordering up to 4 other friendly Knights"
+        ]
+    },
+    "treasurous_bosuns": {
+        "name": "Treasurous Bosuns",
+        "kitty_id": "N117",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": ["Pirate", "Ancient"],
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 1,
+        "ability": "Before moving, replace the most expensive card in your hand with a cheaper card from your deck"
+    },
+    "trueshot_post": {
+        "name": "Trueshot Post",
+        "kitty_id": "N34",
+        "type": "structure",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "cost": 5,
+        "strength": [4, 5, 6, 7, 8],
+        "ability": [
+            "At the start of your turn, deal 4 damage to the most forward enemy unit or structure",
+            "At the start of your turn, deal 5 damage to the most forward enemy unit or structure",
+            "At the start of your turn, deal 7 damage to the most forward enemy unit or structure",
+            "At the start of your turn, deal 8 damage to the most forward enemy unit or structure",
+            "At the start of your turn, deal 9 damage to the most forward enemy unit or structure"
+        ]
+    },
+    "ubass_the_hunter": {
+        "name": "Ubass the Hunter",
+        "kitty_id": "N35",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Primal", "Hero"],
+        "cost": 5,
+        "strength": [7, 8, 8, 10, 12],
+        "movement": 0,
+        "ability": [
+            "On play, deal 1 damage to a random enemy for each unique surrounding primary unit type",
+            "On play, deal 1 damage to a random enemy for each unique surrounding primary unit type",
+            "On play, deal 2 damage to a random enemy for each unique surrounding primary unit type",
+            "On play, deal 2 damage to a random enemy for each unique surrounding primary unit type",
+            "On play, deal 2 damage to a random enemy for each unique surrounding primary unit type"
+        ]
+    },
+    "ultrasonics": {
+        "name": "Ultrasonics",
+        "kitty_id": "N113",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Undead",
+        "cost": 5,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 4
+    },
+    "voidsurgers": {
+        "name": "Voidsurgers",
+        "kitty_id": "N36",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Frostling",
+        "cost": 5,
+        "strength": 6,
+        "movement": 0,
+        "ability": [
+            "When played with at least 3 surrounding enemies, deal 3 damage to them",
+            "When played with at least 3 surrounding enemies, deal 4 damage to them",
+            "When played with at least 3 surrounding enemies, deal 5 damage to them",
+            "When played with at least 3 surrounding enemies, deal 6 damage to them",
+            "When played with at least 3 surrounding enemies, deal 7 damage to them"
+        ]
+    },
+    "archdruid_earyn": {
+        "name": "Archdruid Earyn",
+        "kitty_id": "N48",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": "Hero",
+        "cost": 6,
+        "strength": [6, 7, 8, 9, 11],
+        "movement": 0,
+        "ability": [
+            "On play, randomly play up to 2 spell cards from your hand, each costing 6 or less and up to 8 combined mana cost",
+            "On play, randomly play up to 2 spell cards from your hand, each costing 6 or less and up to 8 combined mana cost",
+            "On play, randomly play up to 3 spell cards from your hand, each costing 6 or less and up to 8 combined mana cost",
+            "On play, randomly play up to 3 spell cards from your hand, each costing 6 or less and up to 8 combined mana cost",
+            "On play, randomly play up to 3 spell cards from your hand, each costing 6 or less and up to 8 combined mana cost"
+        ]
+    },
+    "beards_of_crowglyph": {
+        "name": "Beards of Crowglyph",
+        "kitty_id": "N74",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Elder",
+        "cost": 6,
+        "strength": [7, 8, 10, 12, 14],
+        "movement": 0,
+        "ability": "After surviving damage, spawn an Elder with the same strength on a random bordering tile"
+    },
+    "dangerous_suitors": {
+        "name": "Dangerous Suitors",
+        "kitty_id": "N51",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 6,
+        "strength": [4, 5, 6, 8, 10],
+        "movement": 1,
+        "ability": [
+            "On play, gain 2 strength for every other Dragon",
+            "On play, gain 2 strength for every other Dragon",
+            "On play, gain 3 strength for every other Dragon",
+            "On play, gain 3 strength for every other Dragon",
+            "On play, gain 4 strength for every other Dragon"
+        ]
+    },
+    "hearthguards": {
+        "name": "Hearthguards",
+        "kitty_id": "N39",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Dwarf",
+        "cost": 6,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 2,
+        "ability": [
+            "When played bordering a friendly structure or base, gain 3 strength",
+            "When played bordering a friendly structure or base, gain 4 strength",
+            "When played bordering a friendly structure or base, gain 5 strength",
+            "When played bordering a friendly structure or base, gain 6 strength",
+            "When played bordering a friendly structure or base, gain 7 strength"
+        ]
+    },
+    "kindreds_grace": {
+        "name": "Kindred's Grace",
+        "kitty_id": "N40",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "cost": 6,
+        "ability": [
+            "Give 7 strength to a target friendly unit and 2 strength to other units of the same unit type",
+            "Give 8 strength to a target friendly unit and 3 strength to other units of the same unit type",
+            "Give 8 strength to a target friendly unit and 4 strength to other units of the same unit type",
+            "Give 10 strength to a target friendly unit and 5 strength to other units of the same unit type",
+            "Give 12 strength to a target friendly unit and 6 strength to other units of the same unit type"
+        ]
+    },
+    "lucky_charmers": {
+        "name": "Lucky Charmers",
+        "kitty_id": "N42",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Pirate",
+        "cost": 6,
+        "strength": [4, 5, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "On play, gain 3 strength for each Pirate in your hand",
+            "On play, gain 3 strength for each Pirate in your hand",
+            "On play, gain 4 strength for each Pirate in your hand",
+            "On play, gain 5 strength for each Pirate in your hand",
+            "On play, gain 6 strength for each Pirate in your hand"
+        ]
+    },
+    "ludic_matriarchs": {
+        "name": "Ludic Matriarchs",
+        "kitty_id": "N43",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Dragon",
+        "cost": 6,
+        "strength": [5, 7, 7, 9, 10],
+        "movement": 0,
+        "ability": [
+            "When played bordering a friendly Dragon, spawn 1 strength Dragons on tiles bordering either",
+            "When played bordering a friendly Dragon, spawn 1 strength Dragons on tiles bordering either",
+            "When played bordering a friendly Dragon, spawn 2 strength Dragons on tiles bordering either",
+            "When played bordering a friendly Dragon, spawn 2 strength Dragons on tiles bordering either",
+            "When played bordering a friendly Dragon, spawn 3 strength Dragons on tiles bordering either"
+        ]
+    },
+    "needle_blast": {
+        "name": "Needle Blast",
+        "kitty_id": "N44",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 6,
+        "ability": [
+            "Deal 2 damage to 2 random enemies",
+            "Deal 2 damage to 3 random enemies",
+            "Deal 3 damage to 3 random enemies",
+            "Deal 3 damage to 4 random enemies",
+            "Deal 4 damage to 4 random enemies"
+        ]
+    },
+    "prime_oracle_bragda": {
+        "name": "Prime Oracle Bragda",
+        "kitty_id": "N76",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Elder", "Hero"],
+        "cost": 6,
+        "strength": [5, 6, 7, 9, 11],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, increase the strength of up to 3 weaker friendly units to match her own",
+            "After surviving damage, increase the strength of up to 3 weaker friendly units to match her own",
+            "After surviving damage, increase the strength of up to 4 weaker friendly units to match her own",
+            "After surviving damage, increase the strength of up to 4 weaker friendly units to match her own",
+            "After surviving damage, increase the strength of up to 4 weaker friendly units to match her own"
+        ]
+    },
+    "seasick_bouncers": {
+        "name": "Seasick Bouncers",
+        "kitty_id": "N72",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Pirate",
+        "cost": 6,
+        "strength": [10, 12, 14, 17, 20],
+        "movement": 0
+    },
+    "siro_the_resurrector": {
+        "name": "Siro the Resurrector",
+        "kitty_id": "N92",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Ancient", "Hero"],
+        "cost": 6,
+        "strength": [6, 8, 10, 12, 14],
+        "movement": 1,
+        "ability": [
+            "Before moving, respawn up to 2 non-Hero friendly units destroyed since the beginning of the turn",
+            "Before moving, respawn up to 2 non-Hero friendly units destroyed since the beginning of the turn",
+            "Before moving, respawn up to 3 non-Hero friendly units destroyed since the beginning of the turn",
+            "Before moving, respawn up to 3 non-Hero friendly units destroyed since the beginning of the turn",
+            "Before moving, respawn up to 4 non-Hero friendly units destroyed since the beginning of the turn"
+        ]
+    },
+    "snowdrifts": {
+        "name": "Snowdrifts",
+        "kitty_id": "N114",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 6,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 1,
+        "ability": "After attacking, deal damage equal to its remaining strength to 2 surrounding enemy units and structures."
+    },
+    "tegor_the_vengeful": {
+        "name": "Tegor the Vengeful",
+        "kitty_id": "N46",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": ["Dragon", "Hero"],
+        "cost": 6,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 2,
+        "ability": [
+            "On death, do a random effect: give 6 strength, deal 5 damage or spawn a 4 strength unit",
+            "On death, do a random effect: give 7 strength, deal 6 damage or spawn a 5 strength unit",
+            "On death, do a random effect: give 8 strength, deal 7 damage or spawn a 6 strength unit",
+            "On death, do a random effect: give 10 strength, deal 8 damage or spawn a 7 strength unit",
+            "On death, do a random effect: give 12 strength, deal 10 damage or spawn a 8 strength unit"
+        ]
+    },
+    "terrifying_behemoths": {
+        "name": "Terrifying Behemoths",
+        "kitty_id": "N125",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Primal",
+        "cost": 6,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 1,
+        "ability": [
+            "On play, reduce strength of surrounding enemy units by up to 1 for each friendly unique unit type on board",
+            "On play, reduce strength of surrounding enemy units by up to 1 for each friendly unique unit type on board",
+            "On play, reduce strength of surrounding enemy units by up to 2 for each friendly unique unit type on board",
+            "On play, reduce strength of surrounding enemy units by up to 2 for each friendly unique unit type on board",
+            "On play, reduce strength of surrounding enemy units by up to 2 for each friendly unique unit type on board"
+        ]
+    },
+    "twilight_prowlers": {
+        "name": "Twilight Prowlers",
+        "kitty_id": "N68",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Feline",
+        "cost": 6,
+        "strength": [7, 8, 10, 12, 15],
+        "movement": 0,
+        "ability": "When played bordering your base, gain 3 speed"
+    },
+    "victors_of_the_melee": {
+        "name": "Victors of the Melee",
+        "kitty_id": "N47",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Knight",
+        "cost": 6,
+        "strength": [6, 7, 8, 9, 10],
+        "movement": 1,
+        "ability": [
+            "Before attacking, deal 1 damage to surrounding enemy units and structures",
+            "Before attacking, deal 2 damage to surrounding enemy units and structures",
+            "Before attacking, deal 3 damage to surrounding enemy units and structures",
+            "Before attacking, deal 4 damage to surrounding enemy units and structures",
+            "Before attacking, deal 5 damage to surrounding enemy units and structures"
+        ]
+    },
+    "aged_duskbringers": {
+        "name": "Aged Duskbringers",
+        "kitty_id": "N70",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Elder",
+        "cost": 7,
+        "strength": [6, 7, 8, 9, 11],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, randomly give 5 strength to another friendly unit",
+            "After surviving damage, randomly give 6 strength to another friendly unit",
+            "After surviving damage, randomly give 7 strength to another friendly unit",
+            "After surviving damage, randomly give 9 strength to another friendly unit",
+            "After surviving damage, randomly give 10 strength to another friendly unit"
+        ]
+    },
+    "call_for_aid": {
+        "name": "Call for Aid",
+        "kitty_id": "N50",
+        "type": "spell",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "cost": 7,
+        "ability": [
+            "Spawn 4 strength units on tiles bordering a target friendly unit",
+            "Spawn 5 strength units on tiles bordering a target friendly unit",
+            "Spawn 6 strength units on tiles bordering a target friendly unit",
+            "Spawn 8 strength units on tiles bordering a target friendly unit",
+            "Spawn 9 strength units on tiles bordering a target friendly unit"
+        ]
+    },
+    "joust_champions": {
+        "name": "Joust Champions",
+        "kitty_id": "N55",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Knight",
+        "cost": 7,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 3,
+        "ability": [
+            "Before attacking a unit or structure, deal 2 additional damage to it",
+            "Before attacking a unit or structure, deal 3 additional damage to it",
+            "Before attacking a unit or structure, deal 4 additional damage to it",
+            "Before attacking a unit or structure, deal 5 additional damage to it",
+            "Before attacking a unit or structure, deal 6 additional damage to it"
+        ]
+    },
+    "salty_outcasts": {
+        "name": "Salty Outcasts",
+        "kitty_id": "N52",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Toad",
+        "cost": 7,
+        "strength": [7, 8, 9, 10, 12],
+        "movement": 2
+    },
+    "sharpfist_exiles": {
+        "name": "Sharpfist Exiles",
+        "kitty_id": "N53",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Rare",
+        "unit_type": "Toad",
+        "cost": 7,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "On play, gain 3 strength for every enemy unit",
+            "On play, gain 3 strength for every enemy unit",
+            "On play, gain 4 strength for every enemy unit",
+            "On play, gain 4 strength for every enemy unit",
+            "On play, gain 5 strength for every enemy unit"
+        ]
+    },
+    "veterans_of_war": {
+        "name": "Veterans of War",
+        "kitty_id": "N54",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Knight",
+        "cost": 7,
+        "strength": [9, 11, 13, 16, 19],
+        "movement": 1
+    },
+    "celestial_summoners": {
+        "name": "Celestial Summoners",
+        "kitty_id": "N122",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Ancient",
+        "cost": 8,
+        "strength": [7, 9, 11, 13, 15],
+        "movement": 1,
+        "ability": [
+            "Before moving, spawn 3 units with 2 strength on random surrounding tiles",
+            "Before moving, spawn 3 units with 2 strength on random surrounding tiles",
+            "Before moving, spawn 3 units with 3 strength on random surrounding tiles",
+            "Before moving, spawn 4 units with 3 strength on random surrounding tiles",
+            "Before moving, spawn 4 units with 4 strength on random surrounding tiles"
+        ]
+    },
+    "crazy_bombers": {
+        "name": "Crazy Bombers",
+        "kitty_id": "N57",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Rodent",
+        "cost": 8,
+        "strength": [6, 7, 9, 11, 13],
+        "movement": 1,
+        "ability": [
+            "On play, deal 7 damage spread randomly among surrounding enemies",
+            "On play, deal 8 damage spread randomly among surrounding enemies",
+            "On play, deal 10 damage spread randomly among surrounding enemies",
+            "On play, deal 12 damage spread randomly among surrounding enemies",
+            "On play, deal 15 damage spread randomly among surrounding enemies"
+        ]
+    },
+    "eternal_ethereals": {
+        "name": "Eternal Ethereals",
+        "kitty_id": "N84",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Common",
+        "unit_type": "Ancient",
+        "cost": 8,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 3
+    },
+    "temple_guardians": {
+        "name": "Temple Guardians",
+        "kitty_id": "N56",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Epic",
+        "unit_type": "Knight",
+        "cost": 8,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 0,
+        "ability": [
+            "When played bordering a friendly Temple structure or base, spawn 5 strength Knights on its bordering tiles",
+            "When played bordering a friendly Temple structure or base, spawn 6 strength Knights on its bordering tiles",
+            "When played bordering a friendly Temple structure or base, spawn 7 strength Knights on its bordering tiles",
+            "When played bordering a friendly Temple structure or base, spawn 8 strength Knights on its bordering tiles",
+            "When played bordering a friendly Temple structure or base, spawn 9 strength Knights on its bordering tiles"
+        ]
+    },
+    "siren_of_the_seas": {
+        "name": "Siren of the Seas",
+        "kitty_id": "N58",
+        "type": "unit",
+        "faction": "Neutral",
+        "rarity": "Legendary",
+        "unit_type": "Hero",
+        "cost": 9,
+        "strength": [6, 7, 8, 9, 10],
+        "movement": 3,
+        "ability": "Before attacking a unit, reduce its strength to 2"
+    },
+    "frosthexers": {
+        "name": "Frosthexers",
+        "kitty_id": "W2",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": "On play, freeze bordering enemy units"
+    },
+    "iceflakes": {
+        "name": "Iceflakes",
+        "kitty_id": "W31",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 2,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 0,
+        "ability": "On play, freeze itself"
+    },
+    "icicle_burst": {
+        "name": "Icicle Burst",
+        "kitty_id": "W1",
+        "type": "spell",
+        "faction": "Winter",
+        "rarity": "Common",
+        "cost": 2,
+        "ability": [
+            "Freeze a target enemy unit. If it is already frozen, deal 6 damage to it instead. If target dies, gain 1 mana",
+            "Freeze a target enemy unit. If it is already frozen, deal 7 damage to it instead. If target dies, gain 1 mana",
+            "Freeze a target enemy unit. If it is already frozen, deal 8 damage to it instead. If target dies, gain 1 mana",
+            "Freeze a target enemy unit. If it is already frozen, deal 10 damage to it instead. If target dies, gain 1 mana",
+            "Freeze a target enemy unit. If it is already frozen, deal 12 damage to it instead. If target dies, gain 1 mana"
+        ]
+    },
+    "frozen_core": {
+        "name": "Frozen Core",
+        "kitty_id": "W9",
+        "type": "structure",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "ability": "At the start of your turn, gain 1 mana"
+    },
+    "midwinter_chaos": {
+        "name": "Midwinter Chaos",
+        "kitty_id": "W11",
+        "type": "spell",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "cost": 3,
+        "ability": [
+            "Deal 3 damage to frozen enemy units, and freeze enemy units with 4 or less strength",
+            "Deal 4 damage to frozen enemy units, and freeze enemy units with 5 or less strength",
+            "Deal 5 damage to frozen enemy units, and freeze enemy units with 6 or less strength",
+            "Deal 6 damage to frozen enemy units, and freeze enemy units with 7 or less strength",
+            "Deal 7 damage to frozen enemy units, and freeze enemy units with 9 or less strength"
+        ]
+    },
+    "orgone_leechers": {
+        "name": "Orgone Leechers",
+        "kitty_id": "W33",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": ["Frostling", "Ancient"],
+        "cost": 3,
+        "strength": [6, 7, 8, 9, 11],
+        "movement": 1,
+        "ability": "Before moving, lose 3 mana and freeze an enemy in the tile in front. Decrease the loss by 2 for each other friendly Ancient and Frostling"
+    },
+    "temple_of_life": {
+        "name": "Temple of Life",
+        "kitty_id": "W29",
+        "type": "structure",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "ability": [
+            "At the start of your turn, vitalize 1 friendly unit, then spawn a 1 strength copy of itself on the tile behind or in front",
+            "At the start of your turn, vitalize 1 friendly unit, then spawn a 1 strength copy of itself on the tile behind or in front",
+            "At the start of your turn, vitalize 2 friendly units, then spawn a 2 strength copy of itself on the tile behind or in front",
+            "At the start of your turn, vitalize 2 friendly units, then spawn a 3 strength copy of itself on the tile behind or in front",
+            "At the start of your turn, vitalize 2 friendly units, then spawn a 4 strength copy of itself on the tile behind or in front"
+        ]
+    },
+    "the_hearth": {
+        "name": "The Hearth",
+        "kitty_id": "W3",
+        "type": "structure",
+        "faction": "Winter",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [4, 4, 5, 5, 6],
+        "ability": [
+            "At the start of your turn, give 2 strength to another friendly unit or structure",
+            "At the start of your turn, give 3 strength to another friendly unit or structure",
+            "At the start of your turn, give 3 strength to another friendly unit or structure",
+            "At the start of your turn, give 4 strength to another friendly unit or structure",
+            "At the start of your turn, give 5 strength to another friendly unit or structure"
+        ]
+    },
+    "wisp_cloud": {
+        "name": "Wisp Cloud",
+        "kitty_id": "W4",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "unit_type": "Frostling",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": [
+            "Before attacking a frozen enemy, deal 4 damage to surrounding frozen enemies",
+            "Before attacking a frozen enemy, deal 5 damage to surrounding frozen enemies",
+            "Before attacking a frozen enemy, deal 6 damage to surrounding frozen enemies",
+            "Before attacking a frozen enemy, deal 7 damage to surrounding frozen enemies",
+            "Before attacking a frozen enemy, deal 8 damage to surrounding frozen enemies"
+        ]
+    },
+    "yowling_weavers": {
+        "name": "Yowling Weavers",
+        "kitty_id": "W5",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": "Dragon",
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": "Before attacking, randomly destroy a friendly non-Dragon unit"
+    },
+    "blizzard_bombs": {
+        "name": "Blizzard Bombs",
+        "kitty_id": "W32",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "unit_type": "Frostling",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": "On death, freeze surrounding units"
+    },
+    "glacier_palace": {
+        "name": "Glacier Palace",
+        "kitty_id": "W30",
+        "type": "structure",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "ability": "At the start of your turn, freeze the most forward enemy unit"
+    },
+    "moments_peace": {
+        "name": "Moment's Peace",
+        "kitty_id": "W6",
+        "type": "spell",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "cost": 4,
+        "ability": [
+            "Give 4 strength to a target friendly unit or structure. Freeze surrounding enemy units",
+            "Give 5 strength to a target friendly unit or structure. Freeze surrounding enemy units",
+            "Give 6 strength to a target friendly unit or structure. Freeze surrounding enemy units",
+            "Give 7 strength to a target friendly unit or structure. Freeze surrounding enemy units",
+            "Give 8 strength to a target friendly unit or structure. Freeze surrounding enemy units"
+        ]
+    },
+    "mystwives": {
+        "name": "Mystwives",
+        "kitty_id": "W7",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": "Dwarf",
+        "cost": 4,
+        "strength": 3,
+        "movement": 1,
+        "ability": [
+            "When played bordering a stronger friendly unit, gain 4 strength",
+            "When played bordering a stronger friendly unit, gain 5 strength",
+            "When played bordering a stronger friendly unit, gain 6 strength",
+            "When played bordering a stronger friendly unit, gain 7 strength",
+            "When played bordering a stronger friendly unit, gain 8 strength"
+        ]
+    },
+    "rimelings": {
+        "name": "Rimelings",
+        "kitty_id": "W12",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "On play, gain 2 mana"
+    },
+    "spellbinder_zhevana": {
+        "name": "Spellbinder Zhevana",
+        "kitty_id": "W8",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Legendary",
+        "unit_type": ["Dragon", "Hero"],
+        "cost": 4,
+        "strength": [4, 5, 7, 8, 9],
+        "movement": 0,
+        "ability": [
+            "On play, deal 4 damage to frozen units in front. Gain 4 mana for each unit destroyed",
+            "On play, deal 5 damage to frozen units in front. Gain 4 mana for each unit destroyed",
+            "On play, deal 6 damage to frozen units in front. Gain 4 mana for each unit destroyed",
+            "On play, deal 7 damage to frozen units in front. Gain 4 mana for each unit destroyed",
+            "On play, deal 8 damage to frozen units in front. Gain 4 mana for each unit destroyed"
+        ]
+    },
+    "underground_spring": {
+        "name": "Underground Spring",
+        "kitty_id": "W24",
+        "type": "structure",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "ability": [
+            "At the start of your turn, remove 1 strength from itself and give it to your base",
+            "At the start of your turn, remove 1-2 strength from itself and give it to your base",
+            "At the start of your turn, remove 2 strength from itself and give it to your base",
+            "At the start of your turn, remove 2 strength from itself and give it to your base",
+            "At the start of your turn, remove 2 strength from itself and give it to your base"
+        ]
+    },
+    "blessed_with_brawn": {
+        "name": "Blessed with Brawn",
+        "kitty_id": "W14",
+        "type": "spell",
+        "faction": "Winter",
+        "rarity": "Common",
+        "cost": 5,
+        "ability": [
+            "Give 6 strength to a target friendly unit or structure with 5 or less strength",
+            "Give 8 strength to a target friendly unit or structure with 6 or less strength",
+            "Give 10 strength to a target friendly unit or structure with 7 or less strength",
+            "Give 12 strength to a target friendly unit or structure with 8 or less strength",
+            "Give 15 strength to a target friendly unit or structure with 10 or less strength"
+        ]
+    },
+    "broken_earth_drakes": {
+        "name": "Broken Earth Drakes",
+        "kitty_id": "W15",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 5,
+        "strength": 2,
+        "movement": 1,
+        "ability": [
+            "On death, deal 2 damage to non-Dragon units",
+            "On death, deal 3 damage to non-Dragon units",
+            "On death, deal 4 damage to non-Dragon units",
+            "On death, deal 5 damage to non-Dragon units",
+            "On death, deal 6 damage to non-Dragon units"
+        ]
+    },
+    "chilled_stonedames": {
+        "name": "Chilled Stonedames",
+        "kitty_id": "W28",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": ["Frostling", "Elder"],
+        "cost": 5,
+        "strength": [6, 7, 8, 9, 10],
+        "movement": 1,
+        "ability": "After surviving damage, destroy enemy units in front"
+    },
+    "crystalshields": {
+        "name": "Crystalshields",
+        "kitty_id": "W34",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": ["Dwarf", "Ancient"],
+        "cost": 5,
+        "strength": [6, 7, 8, 9, 11],
+        "movement": 0,
+        "ability": [
+            "Before moving, teleport to a random tile bordering your base. If successful, give 1 strength to your base",
+            "Before moving, teleport to a random tile bordering your base. If successful, give 2 strength to your base",
+            "Before moving, teleport to a random tile bordering your base. If successful, give 2 strength to your base",
+            "Before moving, teleport to a random tile bordering your base. If successful, give 3 strength to your base",
+            "Before moving, teleport to a random tile bordering your base. If successful, give 3 strength to your base"
+        ]
+    },
+    "rockworkers": {
+        "name": "Rockworkers",
+        "kitty_id": "W13",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Dwarf",
+        "cost": 5,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "On play, build a 5 strength Fort on a random bordering tile",
+            "On play, build a 6 strength Fort on a random bordering tile",
+            "On play, build a 7 strength Fort on a random bordering tile",
+            "On play, build a 8 strength Fort on a random bordering tile",
+            "On play, build a 9 strength Fort on a random bordering tile"
+        ]
+    },
+    "dawnsparks": {
+        "name": "Dawnsparks",
+        "kitty_id": "W16",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": "Frostling",
+        "cost": 6,
+        "strength": [5, 7, 9, 11, 15],
+        "movement": 0,
+        "ability": "Before attacking, gain 4 mana"
+    },
+    "iced_droplings": {
+        "name": "Iced Droplings",
+        "kitty_id": "W25",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 6,
+        "strength": [8, 9, 11, 13, 16],
+        "movement": 1
+    },
+    "lady_rime": {
+        "name": "Lady Rime",
+        "kitty_id": "W10",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Legendary",
+        "unit_type": ["Frostling", "Hero"],
+        "cost": 6,
+        "strength": [5, 7, 7, 8, 10],
+        "movement": 1,
+        "ability": [
+            "On play, spend your remaining mana and gain 2 strength for each",
+            "On play, spend your remaining mana and gain 2 strength for each",
+            "On play, spend your remaining mana and gain 3 strength for each",
+            "On play, spend your remaining mana and gain 4 strength for each",
+            "On play, spend your remaining mana and gain 5 strength for each"
+        ]
+    },
+    "visions_of_the_grove": {
+        "name": "Visions of the Grove",
+        "kitty_id": "W21",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "unit_type": "Frostling",
+        "cost": 6,
+        "strength": [5, 6, 8, 10, 12],
+        "movement": 1,
+        "ability": "On play, for every 3 remaining mana deal 1 damage to enemies in front"
+    },
+    "calming_spirits": {
+        "name": "Calming Spirits",
+        "kitty_id": "W20",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Frostling",
+        "cost": 7,
+        "strength": [12, 15, 18, 22, 26],
+        "movement": 0
+    },
+    "earthfathers": {
+        "name": "Earthfathers",
+        "kitty_id": "W27",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "unit_type": ["Dwarf", "Elder"],
+        "cost": 7,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, gain 2 strength",
+            "After surviving damage, gain 3 strength",
+            "After surviving damage, gain 4 strength",
+            "After surviving damage, gain 5 strength",
+            "After surviving damage, gain 6 strength"
+        ]
+    },
+    "fleshmenders": {
+        "name": "Fleshmenders",
+        "kitty_id": "W18",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "unit_type": "Dwarf",
+        "cost": 7,
+        "strength": [5, 6, 7, 7, 8],
+        "movement": 2,
+        "ability": [
+            "On play, give 6 strength to a random bordering friendly unit or structure",
+            "On play, give 7 strength to a random bordering friendly unit or structure",
+            "On play, give 8 strength to a random bordering friendly unit or structure",
+            "On play, give 10 strength to a random bordering friendly unit or structure",
+            "On play, give 12 strength to a random bordering friendly unit or structure"
+        ]
+    },
+    "wolfcloaks": {
+        "name": "Wolfcloaks",
+        "kitty_id": "W17",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Rare",
+        "unit_type": "Dwarf",
+        "cost": 7,
+        "strength": [9, 10, 11, 12, 14],
+        "movement": 2,
+        "ability": "On play, lose 1 strength for every other friendly unit"
+    },
+    "chillbeards": {
+        "name": "Chillbeards",
+        "kitty_id": "W22",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Dwarf",
+        "cost": 8,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 2,
+        "ability": [
+            "Before attacking a unit or structure, gain 4 strength",
+            "Before attacking a unit or structure, gain 5 strength",
+            "Before attacking a unit or structure, gain 6 strength",
+            "Before attacking a unit or structure, gain 7 strength",
+            "Before attacking a unit or structure, gain 8 strength"
+        ]
+    },
+    "sleetstompers": {
+        "name": "Sleetstompers",
+        "kitty_id": "W26",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Common",
+        "unit_type": "Dwarf",
+        "cost": 8,
+        "strength": [8, 9, 10, 11, 13],
+        "movement": 2
+    },
+    "gift_of_the_wise": {
+        "name": "Gift of the Wise",
+        "kitty_id": "W19",
+        "type": "spell",
+        "faction": "Winter",
+        "rarity": "Epic",
+        "cost": 9,
+        "ability": [
+            "Gain 11 mana and give 2 strength to the weakest friendly unit",
+            "Gain 11 mana and give 3 strength to the weakest friendly unit",
+            "Gain 11 mana and give 4 strength to the weakest friendly unit",
+            "Gain 11 mana and give 5 strength to the weakest friendly unit",
+            "Gain 11 mana and give 6 strength to the weakest friendly unit"
+        ]
+    },
+    "olf_the_hammer": {
+        "name": "Olf the Hammer",
+        "kitty_id": "W23",
+        "type": "unit",
+        "faction": "Winter",
+        "rarity": "Legendary",
+        "unit_type": ["Dwarf", "Hero"],
+        "cost": 9,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 2,
+        "ability": [
+            "When played bordering your base, give it 3 strength",
+            "When played bordering your base, give it 3 strength",
+            "When played bordering your base, give it 4 strength",
+            "When played bordering your base, give it 4 strength",
+            "When played bordering your base, give it 5 strength"
+        ]
+    },
+    "destructobots": {
+        "name": "Destructobots",
+        "kitty_id": "I1",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Construct",
+        "cost": 2,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "On play, deal 2 damage to another friendly unit or structure"
+    },
+    "ozone_purifiers": {
+        "name": "Ozone Purifiers",
+        "kitty_id": "I4",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Rodent",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": "On play, push a random bordering enemy unit away"
+    },
+    "unstable_build": {
+        "name": "Unstable Build",
+        "kitty_id": "I5",
+        "type": "structure",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "cost": 2,
+        "strength": [5, 6, 7, 8, 9],
+        "ability": "At the start of your turn, deal 3 damage to itself"
+    },
+    "cheesy_lurers": {
+        "name": "Cheesy Lurers",
+        "kitty_id": "I32",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Rodent",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On play, pull the first enemy in front and deal 2 damage to it",
+            "On play, pull the first enemy in front and deal 3 damage to it",
+            "On play, pull the first enemy in front and deal 4 damage to it",
+            "On play, pull the first enemy in front and deal 5 damage to it",
+            "On play, pull the first enemy in front and deal 6 damage to it"
+        ]
+    },
+    "doctor_mia": {
+        "name": "Doctor Mia",
+        "kitty_id": "I2",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Legendary",
+        "unit_type": ["Rodent", "Hero"],
+        "cost": 3,
+        "strength": [3, 4, 5, 5, 6],
+        "movement": 0,
+        "ability": [
+            "On play, trigger the ability of bordering friendly structures",
+            "On play, trigger the ability of surrounding friendly structures",
+            "On play, trigger the ability of surrounding friendly structures",
+            "On play, trigger the ability of friendly structures",
+            "On play, trigger the ability of friendly structures"
+        ]
+    },
+    "fortification_tonic": {
+        "name": "Fortification Tonic",
+        "kitty_id": "I3",
+        "type": "spell",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "cost": 3,
+        "ability": [
+            "Give 3 strength to friendly units surrounding a friendly structure",
+            "Give 4 strength to friendly units surrounding a friendly structure",
+            "Give 5 strength to friendly units surrounding a friendly structure",
+            "Give 6 strength to friendly units surrounding a friendly structure",
+            "Give 7 strength to friendly units surrounding a friendly structure"
+        ]
+    },
+    "function_wilds": {
+        "name": "Function Wilds",
+        "kitty_id": "I30",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Construct",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": [
+            "On play, vitalize itself and 1 surrounding friendly unit",
+            "On play, vitalize itself and 1 surrounding friendly unit",
+            "On play, vitalize itself and 2 surrounding friendly units",
+            "On play, vitalize itself and 2 surrounding friendly units",
+            "On play, vitalize itself and 2 surrounding friendly units"
+        ]
+    },
+    "greengale_serpents": {
+        "name": "Greengale Serpents",
+        "kitty_id": "I7",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 3,
+        "strength": [1, 2, 2, 3, 4],
+        "movement": 2,
+        "ability": [
+            "Before attacking a unit, give 1 strength to itself and a surrounding friendly Dragon",
+            "Before attacking a unit, give 1 strength to itself and a surrounding friendly Dragon",
+            "Before attacking a unit, give 2 strength to itself and a surrounding friendly Dragon",
+            "Before attacking a unit, give 2 strength to itself and a surrounding friendly Dragon",
+            "Before attacking a unit, give 2 strength to itself and a surrounding friendly Dragon"
+        ]
+    },
+    "linked_golems": {
+        "name": "Linked Golems",
+        "kitty_id": "I8",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "unit_type": "Construct",
+        "cost": 3,
+        "strength": [2, 2, 3, 3, 3],
+        "movement": 1,
+        "ability": [
+            "When played bordering a friendly Construct, both gain 1 strength",
+            "When played bordering a friendly Construct, both gain 2 strength",
+            "When played bordering a friendly Construct, both gain 2 strength",
+            "When played bordering a friendly Construct, both gain 3 strength",
+            "When played bordering a friendly Construct, both gain 4 strength"
+        ]
+    },
+    "sound_drivers": {
+        "name": "Sound Drivers",
+        "kitty_id": "I9",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Rodent",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "On play, push a friendly unit on the tile in front away"
+    },
+    "temple_of_space": {
+        "name": "Temple of Space",
+        "kitty_id": "I29",
+        "type": "structure",
+        "faction": "Ironclad",
+        "rarity": "Legendary",
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "ability": [
+            "When played with a friendly copy on the board, teleport 2 surrounding units from it then destroy the older copy. Otherwise, return a 2 cost copy to hand",
+            "When played with a friendly copy on the board, teleport 3 surrounding units from it then destroy the older copy. Otherwise, return a 2 cost copy to hand",
+            "When played with a friendly copy on the board, teleport 4 surrounding units from it then destroy the older copy. Otherwise, return a 2 cost copy to hand",
+            "When played with a friendly copy on the board, teleport 6 surrounding units from it then destroy the older copy. Otherwise, return a 2 cost copy to hand",
+            "When played with a friendly copy on the board, teleport 8 surrounding units from it then destroy the older copy. Otherwise, return a 2 cost copy to hand"
+        ]
+    },
+    "upgrade_point": {
+        "name": "Upgrade Point",
+        "kitty_id": "I10",
+        "type": "structure",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "cost": 3,
+        "strength": [4, 5, 5, 6, 8],
+        "ability": [
+            "At the start of your turn, give 2 strength to surrounding friendly Constructs",
+            "At the start of your turn, give 2 strength to surrounding friendly Constructs",
+            "At the start of your turn, give 3 strength to surrounding friendly Constructs",
+            "At the start of your turn, give 4 strength to surrounding friendly Constructs",
+            "At the start of your turn, give 5 strength to surrounding friendly Constructs"
+        ]
+    },
+    "absorbing_varmints": {
+        "name": "Absorbing Varmints",
+        "kitty_id": "I31",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "unit_type": ["Rodent", "Ancient"],
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "Before moving, make friendly Ancients and Rodents pull enemy units from behind. Then deal 3 damage to enemy units right behind them",
+            "Before moving, make friendly Ancients and Rodents pull enemy units from behind. Then deal 4 damage to enemy units right behind them",
+            "Before moving, make friendly Ancients and Rodents pull enemy units from behind. Then deal 4 damage to enemy units right behind them",
+            "Before moving, make friendly Ancients and Rodents pull enemy units from behind. Then deal 5 damage to enemy units right behind them",
+            "Before moving, make friendly Ancients and Rodents pull enemy units from behind. Then deal 5 damage to enemy units right behind them"
+        ]
+    },
+    "boosting_elixir": {
+        "name": "Boosting Elixir",
+        "kitty_id": "I11",
+        "type": "spell",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "cost": 4,
+        "ability": [
+            "Give 3 strength to a target friendly unit and a random friendly unit surrounding it",
+            "Give 4 strength to a target friendly unit and a random friendly unit surrounding it",
+            "Give 5 strength to a target friendly unit and a random friendly unit surrounding it",
+            "Give 6 strength to a target friendly unit and a random friendly unit surrounding it",
+            "Give 7 strength to a target friendly unit and a random friendly unit surrounding it"
+        ]
+    },
+    "eloth_the_ignited": {
+        "name": "Eloth the Ignited",
+        "kitty_id": "I17",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Legendary",
+        "unit_type": ["Dragon", "Hero"],
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, fly to the first enemy unit in front, push it away and deal 2 damage, then move forward if it died",
+            "On play, fly to the first enemy unit in front, push it away and deal 3 damage, then move forward if it died",
+            "On play, fly to the first enemy unit in front, push it away and deal 4 damage, then move forward if it died",
+            "On play, fly to the first enemy unit in front, push it away and deal 5 damage, then move forward if it died",
+            "On play, fly to the first enemy unit in front, push it away and deal 6 damage, then move forward if it died"
+        ]
+    },
+    "embers_of_chaos": {
+        "name": "Embers of Chaos",
+        "kitty_id": "I13",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "unit_type": "Dragon",
+        "cost": 4,
+        "strength": 1,
+        "movement": 1,
+        "ability": [
+            "When dying bordering the enemy base, randomly spawn a 6 strength Dragon at the enemy base",
+            "When dying bordering the enemy base, randomly spawn a 7 strength Dragon at the enemy base",
+            "When dying bordering the enemy base, randomly spawn a 9 strength Dragon at the enemy base",
+            "When dying bordering the enemy base, randomly spawn a 11 strength Dragon at the enemy base",
+            "When dying bordering the enemy base, randomly spawn a 13 strength Dragon at the enemy base"
+        ]
+    },
+    "finite_loopers": {
+        "name": "Finite Loopers",
+        "kitty_id": "I6",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Construct",
+        "cost": 4,
+        "strength": [3, 4, 4, 5, 6],
+        "movement": 1,
+        "ability": [
+            "On death, spawn a 1 strength Construct on a random bordering tile",
+            "On death, spawn a 2 strength Construct on a random bordering tile",
+            "On death, spawn a 3 strength Construct on a random bordering tile",
+            "On death, spawn a 3 strength Construct on a random bordering tile",
+            "On death, spawn a 4 strength Construct on a random bordering tile"
+        ]
+    },
+    "flaming_stream": {
+        "name": "Flaming Stream",
+        "kitty_id": "I18",
+        "type": "spell",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "cost": 4,
+        "ability": [
+            "Push back enemy units in a target unit's column away and deal 3 damage to enemy units and structures in that column",
+            "Push back enemy units in a target unit's column away and deal 4 damage to enemy units and structures in that column",
+            "Push back enemy units in a target unit's column away and deal 5 damage to enemy units and structures in that column",
+            "Push back enemy units in a target unit's column away and deal 6 damage to enemy units and structures in that column",
+            "Push back enemy units in a target unit's column away and deal 7 damage to enemy units and structures in that column"
+        ]
+    },
+    "frontline_engineers": {
+        "name": "Frontline Engineers",
+        "kitty_id": "I33",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Construct",
+        "cost": 4,
+        "strength": [3, 4, 5, 5, 6],
+        "movement": 1,
+        "ability": [
+            "On play, gain 2 strength for each friendly structure on the board",
+            "On play, gain 2 strength for each friendly structure on the board",
+            "On play, gain 3 strength for each friendly structure on the board",
+            "On play, gain 4 strength for each friendly structure on the board",
+            "On play, gain 4 strength for each friendly structure on the board"
+        ]
+    },
+    "mech_workshop": {
+        "name": "Mech Workshop",
+        "kitty_id": "I14",
+        "type": "structure",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "cost": 4,
+        "strength": [5, 5, 6, 7, 8],
+        "ability": [
+            "At the start of your turn, spawn a 2 strength Construct on the tile in front",
+            "At the start of your turn, spawn a 3 strength Construct on the tile in front",
+            "At the start of your turn, spawn a 4 strength Construct on the tile in front",
+            "At the start of your turn, spawn a 5 strength Construct on the tile in front",
+            "At the start of your turn, spawn a 6 strength Construct on the tile in front"
+        ]
+    },
+    "original_blueprints": {
+        "name": "Original Blueprints",
+        "kitty_id": "I34",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": ["Construct", "Ancient"],
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "Before moving, give 1 strength to a random surrounding friendly unit",
+            "Before moving, give 1 strength to a random surrounding friendly unit",
+            "Before moving, give 2 strength to a random surrounding friendly unit",
+            "Before moving, give 2 strength to a random surrounding friendly unit",
+            "Before moving, give 3 strength to a random surrounding friendly unit"
+        ]
+    },
+    "overchargers": {
+        "name": "Overchargers",
+        "kitty_id": "I15",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Rodent",
+        "cost": 4,
+        "strength": [2, 3, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On play, deal 1 damage to the first enemy in front",
+            "On play, deal 1 damage to the first enemy in front",
+            "On play, deal 2 damage to the first enemy in front",
+            "On play, deal 2 damage to the first enemy in front",
+            "On play, deal 3 damage to the first enemy in front"
+        ]
+    },
+    "scrapped_planners": {
+        "name": "Scrapped Planners",
+        "kitty_id": "I27",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": ["Construct", "Elder"],
+        "cost": 4,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "After surviving damage, set strength to 2",
+            "After surviving damage, set strength to 3",
+            "After surviving damage, set strength to 4",
+            "After surviving damage, set strength to 5",
+            "After surviving damage, set strength to 6"
+        ]
+    },
+    "siege_assembly": {
+        "name": "Siege Assembly",
+        "kitty_id": "I19",
+        "type": "structure",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "cost": 4,
+        "strength": [3, 4, 4, 5, 6],
+        "ability": [
+            "At the start of your turn, deal 2 damage to the first enemy in front",
+            "At the start of your turn, deal 2 damage to the first enemy in front",
+            "At the start of your turn, deal 3 damage to the first enemy in front",
+            "At the start of your turn, deal 4 damage to the first enemy in front",
+            "At the start of your turn, deal 5 damage to the first enemy in front"
+        ]
+    },
+    "windmakers": {
+        "name": "Windmakers",
+        "kitty_id": "I20",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Rodent",
+        "cost": 4,
+        "strength": 2,
+        "movement": 2,
+        "ability": [
+            "Before attacking a stronger unit, push it away and deal 3 damage to it",
+            "Before attacking a stronger unit, push it away and deal 4 damage to it",
+            "Before attacking a stronger unit, push it away and deal 5 damage to it",
+            "Before attacking a stronger unit, push it away and deal 6 damage to it",
+            "Before attacking a stronger unit, push it away and deal 7 damage to it"
+        ]
+    },
+    "agents_in_charge": {
+        "name": "Agents in Charge",
+        "kitty_id": "I25",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Rodent",
+        "cost": 5,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 3
+    },
+    "chaotic_pupil": {
+        "name": "Chaotic Pupil",
+        "kitty_id": "I12",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Rodent",
+        "cost": 5,
+        "strength": 1,
+        "movement": 2,
+        "ability": [
+            "On death, deal 4 damage spread randomly among bordering enemies",
+            "On death, deal 5 damage spread randomly among bordering enemies",
+            "On death, deal 6 damage spread randomly among bordering enemies",
+            "On death, deal 7 damage spread randomly among bordering enemies",
+            "On death, deal 8 damage spread randomly among bordering enemies"
+        ]
+    },
+    "debug_loggers": {
+        "name": "Debug Loggers",
+        "kitty_id": "I16",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "unit_type": "Construct",
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 1,
+        "ability": [
+            "After attacking, give 1 strength to itself and a random surrounding friendly unit",
+            "After attacking, give 1 strength to itself and a random surrounding friendly unit",
+            "After attacking, give 2 strength to itself and a random surrounding friendly unit",
+            "After attacking, give 3 strength to itself and a random surrounding friendly unit",
+            "After attacking, give 4 strength to itself and a random surrounding friendly unit"
+        ]
+    },
+    "project_ph03_nix": {
+        "name": "Project PH03-NIX",
+        "kitty_id": "I22",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Legendary",
+        "unit_type": ["Construct", "Hero"],
+        "cost": 5,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "When dying not bordering any base, randomly respawn at your base with 5 strength",
+            "When dying not bordering any base, randomly respawn at your base with 6 strength",
+            "When dying not bordering any base, randomly respawn at your base with 7 strength",
+            "When dying not bordering any base, randomly respawn at your base with 8 strength",
+            "When dying not bordering any base, randomly respawn at your base with 10 strength"
+        ]
+    },
+    "armed_schemers": {
+        "name": "Armed Schemers",
+        "kitty_id": "I23",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "unit_type": "Rodent",
+        "cost": 6,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 0,
+        "ability": [
+            "On play, pull enemy units towards itself. Then deal 3 damage to bordering enemy units",
+            "On play, pull enemy units towards itself. Then deal 4 damage to bordering enemy units",
+            "On play, pull enemy units towards itself. Then deal 5 damage to bordering enemy units",
+            "On play, pull enemy units towards itself. Then deal 6 damage to bordering enemy units",
+            "On play, pull enemy units towards itself. Then deal 7 damage to bordering enemy units"
+        ]
+    },
+    "booming_professors": {
+        "name": "Booming Professors",
+        "kitty_id": "I28",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Epic",
+        "unit_type": ["Rodent", "Elder"],
+        "cost": 6,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 0,
+        "ability": [
+            "After surviving damage, deal up to 2 of its remaining strength as damage to the first enemy in front",
+            "After surviving damage, deal up to 2 of its remaining strength as damage to the first enemy in front",
+            "After surviving damage, deal up to 3 of its remaining strength as damage to the first enemy in front",
+            "After surviving damage, deal up to 4 of its remaining strength as damage to the first enemy in front",
+            "After surviving damage, deal up to 5 of its remaining strength as damage to the first enemy in front"
+        ]
+    },
+    "delegators": {
+        "name": "Delegators",
+        "kitty_id": "I21",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Construct",
+        "cost": 6,
+        "strength": [8, 9, 11, 13, 16],
+        "movement": 1
+    },
+    "mechanical_workers": {
+        "name": "Mechanical Workers",
+        "kitty_id": "I24",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Rare",
+        "unit_type": "Rodent",
+        "cost": 6,
+        "strength": [6, 7, 8, 9, 10],
+        "movement": 1,
+        "ability": [
+            "On play, build a 5 strength workshop on the tile behind, which spawns 2 strength Constructs each turn",
+            "On play, build a 5 strength workshop on the tile behind, which spawns 3 strength Constructs each turn",
+            "On play, build a 6 strength workshop on the tile behind, which spawns 4 strength Constructs each turn",
+            "On play, build a 7 strength workshop on the tile behind, which spawns 5 strength Constructs each turn",
+            "On play, build a 8 strength workshop on the tile behind, which spawns 6 strength Constructs each turn"
+        ]
+    },
+    "operators": {
+        "name": "Operators",
+        "kitty_id": "I26",
+        "type": "unit",
+        "faction": "Ironclad",
+        "rarity": "Common",
+        "unit_type": "Construct",
+        "cost": 8,
+        "strength": [12, 15, 18, 22, 26],
+        "movement": 1
+    },
+    "soap_cleanse": {
+        "name": "Soap Cleanse",
+        "kitty_id": "F30",
+        "type": "spell",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "cost": 1,
+        "ability": [
+            "Give 1 strength to poisoned units and vitalize them",
+            "Give 2 strength to poisoned units and vitalize them",
+            "Give 3 strength to poisoned units and vitalize them",
+            "Give 4 strength to poisoned units and vitalize them",
+            "Give 5 strength to poisoned units and vitalize them"
+        ]
+    },
+    "brood_sages": {
+        "name": "Brood Sages",
+        "kitty_id": "F1",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "unit_type": "Toad",
+        "cost": 2,
+        "strength": [2, 3, 3, 4, 5],
+        "movement": 0,
+        "ability": [
+            "On play, spawn a 1 strength Toad on 2 tiles bordering it for each surrounding poisoned unit",
+            "On play, spawn a 1 strength Toad on 2 tiles bordering it for each surrounding poisoned unit",
+            "On play, spawn a 1 strength Toad on 3 tiles surrounding it for each surrounding poisoned unit",
+            "On play, spawn a 1 strength Toad on 4 tiles surrounding it for each surrounding poisoned unit",
+            "On play, spawn a 1 strength Toad on 4 tiles surrounding it for each surrounding poisoned unit"
+        ]
+    },
+    "copperskin_ranger": {
+        "name": "Copperskin Ranger",
+        "kitty_id": "F2",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Toad",
+        "cost": 2,
+        "strength": [1, 2, 2, 3, 3],
+        "movement": 0,
+        "ability": [
+            "On play, poison 1 random enemy unit",
+            "On play, poison 1 random enemy unit",
+            "On play, poison 2 random enemy units",
+            "On play, poison 2 random enemy units",
+            "On play, poison 3 random enemy units"
+        ]
+    },
+    "dubious_hags": {
+        "name": "Dubious Hags",
+        "kitty_id": "F3",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Raven",
+        "cost": 2,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": "On death, spawn a 1 strength enemy Raven on a random bordering tile"
+    },
+    "toxic_sacrifice": {
+        "name": "Toxic Sacrifice",
+        "kitty_id": "F4",
+        "type": "spell",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "cost": 2,
+        "ability": [
+            "Destroy a target friendly unit. Deal 2 damage to surrounding units and poison them",
+            "Destroy a target friendly unit. Deal 3 damage to surrounding units and poison them",
+            "Destroy a target friendly unit. Deal 4 damage to surrounding units and poison them",
+            "Destroy a target friendly unit. Deal 5 damage to surrounding units and poison them",
+            "Destroy a target friendly unit. Deal 6 damage to surrounding units and poison them"
+        ]
+    },
+    "acid_greenhorns": {
+        "name": "Acid Greenhorns",
+        "kitty_id": "F33",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": "Toad",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": [
+            "On play, poison itself and 2 surrounding units",
+            "On play, poison itself and 3 surrounding units",
+            "On play, poison itself and 4 surrounding units",
+            "On play, poison itself and 5 surrounding units",
+            "On play, poison itself and 6 surrounding units"
+        ]
+    },
+    "crimson_sentry": {
+        "name": "Crimson Sentry",
+        "kitty_id": "F5",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Toad",
+        "cost": 3,
+        "strength": 1,
+        "movement": 2,
+        "ability": [
+            "On death, deal 1 damage to bordering units and poison them",
+            "On death, deal 2 damage to bordering units and poison them",
+            "On death, deal 3 damage to bordering units and poison them",
+            "On death, deal 4 damage to bordering units and poison them",
+            "On death, deal 5 damage to bordering units and poison them"
+        ]
+    },
+    "faithless_prophets": {
+        "name": "Faithless Prophets",
+        "kitty_id": "F27",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": ["Raven", "Elder"],
+        "cost": 3,
+        "strength": [5, 6, 8, 10, 12],
+        "movement": 1,
+        "ability": "After surviving damage, convert itself"
+    },
+    "harpies_of_the_hunt": {
+        "name": "Harpies of the Hunt",
+        "kitty_id": "F6",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Raven",
+        "cost": 3,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 0
+    },
+    "heliotroopers": {
+        "name": "Heliotroopers",
+        "kitty_id": "F7",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Toad",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": "On play, poison itself"
+    },
+    "limelimbs": {
+        "name": "Limelimbs",
+        "kitty_id": "F25",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Toad",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 2
+    },
+    "obelisk_of_souls": {
+        "name": "Obelisk of Souls",
+        "kitty_id": "F32",
+        "type": "structure",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "ability": [
+            "At the start of your turn, drain 1 strength from the strongest enemy unit",
+            "At the start of your turn, drain 1 strength from the strongest enemy unit",
+            "At the start of your turn, drain 1-2 strength from the strongest enemy unit",
+            "At the start of your turn, drain 2 strength from the strongest enemy unit",
+            "At the start of your turn, drain 2 strength from the strongest enemy unit"
+        ]
+    },
+    "rain_of_frogs": {
+        "name": "Rain of Frogs",
+        "kitty_id": "F8",
+        "type": "spell",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "cost": 3,
+        "ability": [
+            "Spawn a 1 strength Toad on 3 random tiles",
+            "Spawn a 1 strength Toad on 4 random tiles",
+            "Spawn a 1 strength Toad on 5 random tiles",
+            "Spawn a 1 strength Toad on 6 random tiles",
+            "Spawn a 1 strength Toad on 7 random tiles"
+        ]
+    },
+    "temple_of_time": {
+        "name": "Temple of Time",
+        "kitty_id": "F29",
+        "type": "structure",
+        "faction": "Shadowfen",
+        "rarity": "Legendary",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "ability": [
+            "At the end of your turn, remember the state of surrounding friendly units and structures. At the start of your turn, restore 1 of them",
+            "At the end of your turn, remember the state of surrounding friendly units and structures. At the start of your turn, restore 2 of them",
+            "At the end of your turn, remember the state of surrounding friendly units and structures. At the start of your turn, restore 2 of them",
+            "At the end of your turn, remember the state of surrounding friendly units and structures. At the start of your turn, restore 3 of them",
+            "At the end of your turn, remember the state of surrounding friendly units and structures. At the start of your turn, restore 3 of them"
+        ]
+    },
+    "wandering_wyrms": {
+        "name": "Wandering Wyrms",
+        "kitty_id": "F9",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 0,
+        "ability": [
+            "When played bordering a friendly Dragon, deal 2 damage to the strongest enemy unit",
+            "When played bordering a friendly Dragon, deal 3 damage to the strongest enemy unit",
+            "When played bordering a friendly Dragon, deal 4 damage to the strongest enemy unit",
+            "When played bordering a friendly Dragon, deal 6 damage to the strongest enemy unit",
+            "When played bordering a friendly Dragon, deal 8 damage to the strongest enemy unit"
+        ]
+    },
+    "azure_hatcher": {
+        "name": "Azure Hatcher",
+        "kitty_id": "F10",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": "Toad",
+        "cost": 4,
+        "strength": 1,
+        "movement": 2,
+        "ability": [
+            "On death, spawn 1 strength Toads on 2 random surrounding tiles",
+            "On death, spawn 1 strength Toads on 3 random surrounding tiles",
+            "On death, spawn 1 strength Toads on 4 random surrounding tiles",
+            "On death, spawn 1 strength Toads on 5 random surrounding tiles",
+            "On death, spawn 1 strength Toads on 6 random surrounding tiles"
+        ]
+    },
+    "clerics_with_cords": {
+        "name": "Clerics with Cords",
+        "kitty_id": "F24",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": "Raven",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, convert a random bordering enemy unit with 2 or less strength",
+            "On play, convert a random bordering enemy unit with 3 or less strength",
+            "On play, convert a random bordering enemy unit with 4 or less strength",
+            "On play, convert a random bordering enemy unit with 5 or less strength",
+            "On play, convert a random bordering enemy unit with 6 or less strength"
+        ]
+    },
+    "marked_as_prey": {
+        "name": "Marked as Prey",
+        "kitty_id": "F11",
+        "type": "spell",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "cost": 4,
+        "ability": [
+            "Deal 6 damage to a target poisoned unit. If that kills it, spawn a 6 strength Raven there",
+            "Deal 7 damage to a target poisoned unit. If that kills it, spawn a 7 strength Raven there",
+            "Deal 8 damage to a target poisoned unit. If that kills it, spawn a 8 strength Raven there",
+            "Deal 9 damage to a target poisoned unit. If that kills it, spawn a 9 strength Raven there",
+            "Deal 11 damage to a target poisoned unit. If that kills it, spawn a 11 strength Raven there"
+        ]
+    },
+    "tode_the_elevated": {
+        "name": "Tode the Elevated",
+        "kitty_id": "F12",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Legendary",
+        "unit_type": ["Toad", "Hero"],
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "After attacking, jump in front of a random enemy unit or structure and gain 3 strength",
+            "After attacking, jump in front of a random enemy unit or structure and gain 4 strength",
+            "After attacking, jump in front of a random enemy unit or structure and gain 5 strength",
+            "After attacking, jump in front of a random enemy unit or structure and gain 6 strength",
+            "After attacking, jump in front of a random enemy unit or structure and gain 7 strength"
+        ]
+    },
+    "venomfall_spire": {
+        "name": "Venomfall Spire",
+        "kitty_id": "F13",
+        "type": "structure",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "cost": 4,
+        "strength": [5, 6, 7, 8, 9],
+        "ability": [
+            "At the start of your turn, poison 1 random enemy unit",
+            "At the start of your turn, poison 1 random enemy unit",
+            "At the start of your turn, poison 2 random enemy units",
+            "At the start of your turn, poison 3 random enemy units",
+            "At the start of your turn, poison 4 random enemy units"
+        ]
+    },
+    "witches_of_the_wild": {
+        "name": "Witches of the Wild",
+        "kitty_id": "F14",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Raven",
+        "cost": 4,
+        "strength": [2, 3, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On play, drain 1 strength from bordering units",
+            "On play, drain 1 strength from bordering units",
+            "On play, drain 2 strength from bordering units",
+            "On play, drain 2 strength from bordering units",
+            "On play, drain 3 strength from bordering units"
+        ]
+    },
+    "amberhides": {
+        "name": "Amberhides",
+        "kitty_id": "F15",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Toad",
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 9],
+        "movement": 1,
+        "ability": [
+            "On play, drain 4 strength from the strongest surrounding poisoned unit",
+            "On play, drain 5 strength from the strongest surrounding poisoned unit",
+            "On play, drain 6 strength from the strongest surrounding poisoned unit",
+            "On play, drain 7 strength from the strongest surrounding poisoned unit",
+            "On play, drain 8 strength from the strongest surrounding poisoned unit"
+        ]
+    },
+    "anointed_saviors": {
+        "name": "Anointed Saviors",
+        "kitty_id": "F34",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": ["Raven", "Ancient"],
+        "cost": 5,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 1,
+        "ability": [
+            "Before moving, convert a random surrounding enemy unit with 2 or less strength, then teleport that unit to a random tile bordering your base",
+            "Before moving, convert a random surrounding enemy unit with 3 or less strength, then teleport that unit to a random tile bordering your base",
+            "Before moving, convert a random surrounding enemy unit with 4 or less strength, then teleport that unit to a random tile bordering your base",
+            "Before moving, convert a random surrounding enemy unit with 5 or less strength, then teleport that unit to a random tile bordering your base",
+            "Before moving, convert a random surrounding enemy unit with 6 or less strength, then teleport that unit to a random tile bordering your base"
+        ]
+    },
+    "feral_shamans": {
+        "name": "Feral Shamans",
+        "kitty_id": "F16",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": "Raven",
+        "cost": 5,
+        "strength": [1, 1, 2, 2, 3],
+        "movement": 2,
+        "ability": [
+            "Before attacking a stronger unit, drain 2 strength from it",
+            "Before attacking a stronger unit, drain 3 strength from it",
+            "Before attacking a stronger unit, drain 3 strength from it",
+            "Before attacking a stronger unit, drain 4 strength from it",
+            "Before attacking a stronger unit, drain 5 strength from it"
+        ]
+    },
+    "obsidian_butchers": {
+        "name": "Obsidian Butchers",
+        "kitty_id": "F17",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "unit_type": "Toad",
+        "cost": 5,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 2,
+        "ability": "On play, drain the strength from 1 strength units"
+    },
+    "plague_monarchs": {
+        "name": "Plague Monarchs",
+        "kitty_id": "F31",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "unit_type": ["Toad", "Ancient"],
+        "cost": 5,
+        "strength": [3, 3, 4, 4, 5],
+        "movement": 1,
+        "ability": [
+            "Before moving, make friendly Ancients and Toads drain 1 strength from a surrounding enemy poisoned unit",
+            "Before moving, make friendly Ancients and Toads drain 2 strength from a surrounding enemy poisoned unit",
+            "Before moving, make friendly Ancients and Toads drain 2 strength from a surrounding enemy poisoned unit",
+            "Before moving, make friendly Ancients and Toads drain 3 strength from a surrounding enemy poisoned unit",
+            "Before moving, make friendly Ancients and Toads drain 3 strength from a surrounding enemy poisoned unit"
+        ]
+    },
+    "soulcrushers": {
+        "name": "Soulcrushers",
+        "kitty_id": "F18",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "unit_type": "Raven",
+        "cost": 5,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 1,
+        "ability": "Before attacking a weaker unit, destroy it"
+    },
+    "sunbeam_serpents": {
+        "name": "Sunbeam Serpents",
+        "kitty_id": "F19",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "unit_type": "Dragon",
+        "cost": 5,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": "On play, gain the strength of the strongest friendly Dragon"
+    },
+    "blood_ministers": {
+        "name": "Blood Ministers",
+        "kitty_id": "F20",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "unit_type": "Raven",
+        "cost": 6,
+        "strength": [5, 6, 8, 9, 11],
+        "movement": 0,
+        "ability": [
+            "On play, convert bordering enemy units with 3 or less strength",
+            "On play, convert bordering enemy units with 4 or less strength",
+            "On play, convert bordering enemy units with 5 or less strength",
+            "On play, convert bordering enemy units with 6 or less strength",
+            "On play, convert bordering enemy units with 7 or less strength"
+        ]
+    },
+    "broodmother_qordia": {
+        "name": "Broodmother Qordia",
+        "kitty_id": "F21",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Legendary",
+        "unit_type": ["Dragon", "Hero"],
+        "cost": 6,
+        "strength": [4, 5, 6, 7, 9],
+        "movement": 1,
+        "ability": [
+            "On play, spawn 3 Nests on random surrounding tiles which will hatch 1 strength Dragons",
+            "On play, spawn 3 Nests on random surrounding tiles which will hatch 2 strength Dragons",
+            "On play, spawn 3 Nests on random surrounding tiles which will hatch 3 strength Dragons",
+            "On play, spawn 3 Nests on random surrounding tiles which will hatch 4 strength Dragons",
+            "On play, spawn 3 Nests on random surrounding tiles which will hatch 5 strength Dragons"
+        ]
+    },
+    "curse_of_strings": {
+        "name": "Curse of Strings",
+        "kitty_id": "F22",
+        "type": "spell",
+        "faction": "Shadowfen",
+        "rarity": "Rare",
+        "cost": 6,
+        "ability": [
+            "Convert a target enemy unit with 5 or less strength",
+            "Convert a target enemy unit with 7 or less strength",
+            "Convert a target enemy unit with 9 or less strength",
+            "Convert a target enemy unit with 11 or less strength",
+            "Convert a target enemy unit with 15 or less strength"
+        ]
+    },
+    "hairy_chestnuts": {
+        "name": "Hairy Chestnuts",
+        "kitty_id": "F28",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Epic",
+        "unit_type": ["Toad", "Elder"],
+        "cost": 6,
+        "strength": [6, 7, 9, 11, 14],
+        "movement": 0,
+        "ability": [
+            "After surviving damage, drain up to 1 of the damage received from the enemy base",
+            "After surviving damage, drain up to 1 of the damage received from the enemy base",
+            "After surviving damage, drain up to 2 of the damage received from the enemy base",
+            "After surviving damage, drain up to 2 of the damage received from the enemy base",
+            "After surviving damage, drain up to 2 of the damage received from the enemy base"
+        ]
+    },
+    "untamed_cultists": {
+        "name": "Untamed Cultists",
+        "kitty_id": "F26",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Common",
+        "unit_type": "Raven",
+        "cost": 7,
+        "strength": [12, 15, 18, 22, 26],
+        "movement": 0
+    },
+    "high_priestess_klaxi": {
+        "name": "High Priestess Klaxi",
+        "kitty_id": "F23",
+        "type": "unit",
+        "faction": "Shadowfen",
+        "rarity": "Legendary",
+        "unit_type": ["Raven", "Hero"],
+        "cost": 8,
+        "strength": [5, 6, 7, 8, 10],
+        "movement": 0,
+        "ability": [
+            "On play, destroy units with the lowest strength and spawn 5 strength Ravens there",
+            "On play, destroy units with the lowest strength and spawn 6 strength Ravens there",
+            "On play, destroy units with the lowest strength and spawn 7 strength Ravens there",
+            "On play, destroy units with the lowest strength and spawn 8 strength Ravens there",
+            "On play, destroy units with the lowest strength and spawn 10 strength Ravens there"
+        ]
+    },
+    "doppelbocks": {
+        "name": "Doppelbocks",
+        "kitty_id": "S1",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Satyr",
+        "cost": 2,
+        "strength": [1, 2, 2, 2, 3],
+        "movement": 0,
+        "ability": [
+            "On play, spawn a 1 strength Satyr on the tile in front",
+            "On play, spawn a 1 strength Satyr on the tile in front",
+            "On play, spawn a 1-2 strength Satyr on the tile in front",
+            "On play, spawn a 2 strength Satyr on the tile in front",
+            "On play, spawn a 2 strength Satyr on the tile in front"
+        ]
+    },
+    "restless_goats": {
+        "name": "Restless Goats",
+        "kitty_id": "S2",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": "Satyr",
+        "cost": 2,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 2,
+        "ability": [
+            "On death, deal 1 damage to your base",
+            "On death, deal 1 damage to your base",
+            "On death, deal 2 damage to your base",
+            "On death, deal 2 damage to your base",
+            "On death, deal 3 damage to your base"
+        ]
+    },
+    "counselor_ahmi": {
+        "name": "Counselor Ahmi",
+        "kitty_id": "S3",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Legendary",
+        "unit_type": ["Satyr", "Hero"],
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1,
+        "ability": "When played with no surrounding units, return this card back to your hand with 1 more strength"
+    },
+    "cursed_cemetery": {
+        "name": "Cursed Cemetery",
+        "kitty_id": "S33",
+        "type": "structure",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "ability": [
+            "At the start of your turn, spawn 1 strength Undead on both sides",
+            "At the start of your turn, spawn 2 strength Undead on both sides",
+            "At the start of your turn, spawn 2 strength Undead on both sides",
+            "At the start of your turn, spawn 3 strength Undead on both sides",
+            "At the start of your turn, spawn 3 strength Undead on both sides"
+        ]
+    },
+    "diehards": {
+        "name": "Diehards",
+        "kitty_id": "S30",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": "Undead",
+        "cost": 3,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 0,
+        "ability": [
+            "When dying from an ability or spell, respawn on a random surrounding tile with 4 strength",
+            "When dying from an ability or spell, respawn on a random surrounding tile with 6 strength",
+            "When dying from an ability or spell, respawn on a random surrounding tile with 8 strength",
+            "When dying from an ability or spell, respawn on a random surrounding tile with 9 strength",
+            "When dying from an ability or spell, respawn on a random surrounding tile with 11 strength"
+        ]
+    },
+    "dreadful_keepers": {
+        "name": "Dreadful Keepers",
+        "kitty_id": "S4",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": "Dragon",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On death, randomly spawn a 3 strength Dragon on a tile bordering a friendly Dragon",
+            "On death, randomly spawn a 4 strength Dragon on a tile bordering a friendly Dragon",
+            "On death, randomly spawn a 6 strength Dragon on a tile bordering a friendly Dragon",
+            "On death, randomly spawn a 7 strength Dragon on a tile bordering a friendly Dragon",
+            "On death, randomly spawn a 8 strength Dragon on a tile bordering a friendly Dragon"
+        ]
+    },
+    "faun_companions": {
+        "name": "Faun Companions",
+        "kitty_id": "S5",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Satyr",
+        "cost": 3,
+        "strength": [2, 2, 3, 3, 4],
+        "movement": 1,
+        "ability": [
+            "On play, give 3 strength to a random bordering friendly Satyr",
+            "On play, give 4 strength to a random bordering friendly Satyr",
+            "On play, give 4 strength to a random bordering friendly Satyr",
+            "On play, give 5 strength to a random bordering friendly Satyr",
+            "On play, give 6 strength to a random bordering friendly Satyr"
+        ]
+    },
+    "head_start": {
+        "name": "Head Start",
+        "kitty_id": "S24",
+        "type": "spell",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "cost": 3,
+        "ability": [
+            "Spawn a 5 strength Satyr on a random tile in your furthest row",
+            "Spawn a 6 strength Satyr on a random tile in your furthest row",
+            "Spawn a 7 strength Satyr on a random tile in your furthest row",
+            "Spawn a 8 strength Satyr on a random tile in your furthest row",
+            "Spawn a 9 strength Satyr on a random tile in your furthest row"
+        ]
+    },
+    "mindless_horde": {
+        "name": "Mindless Horde",
+        "kitty_id": "S25",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Satyr",
+        "cost": 3,
+        "strength": [4, 5, 6, 7, 8],
+        "movement": 0
+    },
+    "moonlit_aerie": {
+        "name": "Moonlit Aerie",
+        "kitty_id": "S7",
+        "type": "structure",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "cost": 3,
+        "strength": [4, 5, 5, 6, 7],
+        "ability": [
+            "At the start of your turn, give 1 strength to friendly Satyrs",
+            "At the start of your turn, give 1 strength to friendly Satyrs",
+            "At the start of your turn, give 2 strength to friendly Satyrs",
+            "At the start of your turn, give 2 strength to friendly Satyrs",
+            "At the start of your turn, give 3 strength to friendly Satyrs"
+        ]
+    },
+    "shady_ghoul": {
+        "name": "Shady Ghoul",
+        "kitty_id": "S8",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": "Undead",
+        "cost": 3,
+        "strength": 1,
+        "movement": 2,
+        "ability": [
+            "On death, spawn a 1 strength Satyr on a random bordering tile",
+            "On death, spawn a 2 strength Satyr on a random bordering tile",
+            "On death, spawn a 3 strength Satyr on a random bordering tile",
+            "On death, spawn a 4 strength Satyr on a random bordering tile",
+            "On death, spawn a 5 strength Satyr on a random bordering tile"
+        ]
+    },
+    "swarmcallers": {
+        "name": "Swarmcallers",
+        "kitty_id": "S9",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": "Satyr",
+        "cost": 3,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 1,
+        "ability": [
+            "On play, gain 2 strength for each bordering friendly Satyr",
+            "On play, gain 2 strength for each bordering friendly Satyr",
+            "On play, gain 3 strength for each bordering friendly Satyr",
+            "On play, gain 3 strength for each bordering friendly Satyr",
+            "On play, gain 3 strength for each bordering friendly Satyr"
+        ]
+    },
+    "temple_of_focus": {
+        "name": "Temple of Focus",
+        "kitty_id": "S29",
+        "type": "structure",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "cost": 3,
+        "strength": [3, 4, 5, 6, 7],
+        "ability": "At the start of your turn, deconfuse and give 1 additional move to friendly units in front"
+    },
+    "broken_truce": {
+        "name": "Broken Truce",
+        "kitty_id": "S10",
+        "type": "spell",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "cost": 4,
+        "ability": [
+            "Destroy a target unit or structure with 7 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 2 damage to your base",
+            "Destroy a target unit or structure with 9 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 2 damage to your base",
+            "Destroy a target unit or structure with 12 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base",
+            "Destroy a target unit or structure with 15 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base",
+            "Destroy a target unit or structure with 18 or less strength. Deal spare damage randomly among surrounding units and structures. Deal 3 damage to your base"
+        ]
+    },
+    "devastators": {
+        "name": "Devastators",
+        "kitty_id": "S11",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": "Undead",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "Before attacking a structure or base, deal 3 additional damage to it",
+            "Before attacking a structure or base, deal 3 additional damage to it",
+            "Before attacking a structure or base, deal 4 additional damage to it",
+            "Before attacking a structure or base, deal 5 additional damage to it",
+            "Before attacking a structure or base, deal 6 additional damage to it"
+        ]
+    },
+    "draconic_roamers": {
+        "name": "Draconic Roamers",
+        "kitty_id": "S12",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": "Dragon",
+        "cost": 4,
+        "strength": [1, 2, 3, 4, 5],
+        "movement": 2,
+        "ability": "Before attacking a unit, spawn a 2 strength Dragon on a random tile bordering that unit"
+    },
+    "gathering_troupe": {
+        "name": "Gathering Troupe",
+        "kitty_id": "S34",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": ["Satyr", "Ancient"],
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 1,
+        "ability": [
+            "Before moving, spawn a 1 strength Satyr on a random tile bordering your base",
+            "Before moving, spawn a 2 strength Satyr on a random tile bordering your base",
+            "Before moving, spawn a 3 strength Satyr on a random tile bordering your base",
+            "Before moving, spawn a 4 strength Satyr on a random tile bordering your base",
+            "Before moving, spawn a 5 strength Satyr on a random tile bordering your base"
+        ]
+    },
+    "mischiefs": {
+        "name": "Mischiefs",
+        "kitty_id": "S13",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Undead",
+        "cost": 4,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "On play, deal 1 damage to the enemy base",
+            "On play, deal 1 damage to the enemy base",
+            "On play, deal 1 damage to the enemy base",
+            "On play, deal 2 damage to the enemy base",
+            "On play, deal 2 damage to the enemy base"
+        ]
+    },
+    "pan_heralds": {
+        "name": "Pan Heralds",
+        "kitty_id": "S14",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Satyr",
+        "cost": 4,
+        "strength": [4, 5, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, give 1 strength to surrounding friendly units",
+            "On play, give 1 strength to surrounding friendly units",
+            "On play, give 2 strength to surrounding friendly units",
+            "On play, give 2 strength to surrounding friendly units",
+            "On play, give 3 strength to surrounding friendly units"
+        ]
+    },
+    "petrified_fossils": {
+        "name": "Petrified Fossils",
+        "kitty_id": "S27",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": ["Undead", "Elder"],
+        "cost": 4,
+        "strength": [5, 6, 8, 9, 10],
+        "movement": 0,
+        "ability": "After surviving damage, command friendly units with equal or less strength forward"
+    },
+    "reckless_rushers": {
+        "name": "Reckless Rushers",
+        "kitty_id": "S32",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": "Undead",
+        "cost": 4,
+        "strength": [2, 3, 4, 5, 6],
+        "movement": 3,
+        "ability": "Before attacking, deal 2 damage to your base"
+    },
+    "dark_harvest": {
+        "name": "Dark Harvest",
+        "kitty_id": "S15",
+        "type": "spell",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "cost": 5,
+        "ability": [
+            "Deal 2 damage to enemies surrounding a friendly unit",
+            "Deal 3 damage to enemies surrounding a friendly unit",
+            "Deal 4 damage to enemies surrounding a friendly unit",
+            "Deal 5 damage to enemies surrounding a friendly unit",
+            "Deal 6 damage to enemies surrounding a friendly unit"
+        ]
+    },
+    "dreadfauns": {
+        "name": "Dreadfauns",
+        "kitty_id": "S16",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Satyr",
+        "cost": 5,
+        "strength": [4, 5, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, spawn 2 Satyrs with 2 strength on random bordering tiles",
+            "On play, spawn 2 Satyrs with 3 strength on random bordering tiles",
+            "On play, spawn 2 Satyrs with 4 strength on random bordering tiles",
+            "On play, spawn 2 Satyrs with 4 strength on random bordering tiles",
+            "On play, spawn 2 Satyrs with 5 strength on random bordering tiles"
+        ]
+    },
+    "forgotten_souls": {
+        "name": "Forgotten Souls",
+        "kitty_id": "S6",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": "Undead",
+        "cost": 5,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 1,
+        "ability": [
+            "On play, command a random bordering friendly unit forward",
+            "On play, command a random bordering friendly unit forward",
+            "On play, command bordering friendly units forward",
+            "On play, command bordering friendly units forward",
+            "On play, command surrounding friendly units forward"
+        ]
+    },
+    "grim_couriers": {
+        "name": "Grim Couriers",
+        "kitty_id": "S17",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Undead",
+        "cost": 5,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 3
+    },
+    "pillars_of_doom": {
+        "name": "Pillars of Doom",
+        "kitty_id": "S18",
+        "type": "structure",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "cost": 5,
+        "strength": [4, 6, 6, 8, 8],
+        "ability": [
+            "At the start of your turn, deal 2 damage to the enemy base",
+            "At the start of your turn, deal 2 damage to the enemy base",
+            "At the start of your turn, deal 3 damage to the enemy base",
+            "At the start of your turn, deal 3 damage to the enemy base",
+            "At the start of your turn, deal 4 damage to the enemy base"
+        ]
+    },
+    "xuri_lord_of_life": {
+        "name": "Xuri, Lord of Life",
+        "kitty_id": "S19",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Legendary",
+        "unit_type": ["Dragon", "Hero"],
+        "cost": 5,
+        "strength": [3, 4, 5, 6, 7],
+        "movement": 0,
+        "ability": [
+            "On play, fly to the first empty tile in front. Give 2 strength to all friendly units passed and vitalize them",
+            "On play, fly to the first empty tile in front. Give 3 strength to all friendly units passed and vitalize them",
+            "On play, fly to the first empty tile in front. Give 4 strength to all friendly units passed and vitalize them",
+            "On play, fly to the first empty tile in front. Give 5 strength to all friendly units passed and vitalize them",
+            "On play, fly to the first empty tile in front. Give 6 strength to all friendly units passed and vitalize them"
+        ]
+    },
+    "bucks_of_wasteland": {
+        "name": "Bucks of Wasteland",
+        "kitty_id": "S28",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": ["Satyr", "Elder"],
+        "cost": 6,
+        "strength": [6, 7, 9, 11, 14],
+        "movement": 0,
+        "ability": "After surviving damage, randomly give strength to 2 other friendly units equal to the damage received"
+    },
+    "martyr_spongers": {
+        "name": "Martyr Spongers",
+        "kitty_id": "S31",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": ["Undead", "Ancient"],
+        "cost": 6,
+        "strength": [6, 7, 8, 10, 12],
+        "movement": 1,
+        "ability": [
+            "Before moving deal 1 damage to 1 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base",
+            "Before moving deal 1 damage to 2 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base",
+            "Before moving deal 1 damage to 2 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base",
+            "Before moving deal 2 damage to 3 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base",
+            "Before moving deal 2 damage to 3 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base"
+        ]
+    },
+    "obliterators": {
+        "name": "Obliterators",
+        "kitty_id": "S26",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "unit_type": "Undead",
+        "cost": 6,
+        "strength": [6, 7, 8, 9, 10],
+        "movement": 2
+    },
+    "queen_of_herds": {
+        "name": "Queen of Herds",
+        "kitty_id": "S21",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Legendary",
+        "unit_type": ["Undead", "Hero"],
+        "cost": 6,
+        "strength": [6, 7, 7, 8, 8],
+        "movement": 0,
+        "ability": [
+            "On play, randomly play up to 1 non-Hero Satyrs with strength set to 2 from your deck on a tile in its row",
+            "On play, randomly play up to 1 non-Hero Satyrs with strength set to 3 from your deck on a tile in its row",
+            "On play, randomly play up to 1 non-Hero Satyrs with strength set to 4 from your deck on a tile in its row",
+            "On play, randomly play up to 2 non-Hero Satyrs with strength set to 4 from your deck on a tile in its row",
+            "On play, randomly play up to 2 non-Hero Satyrs with strength set to 5 from your deck on a tile in its row"
+        ]
+    },
+    "vindicators": {
+        "name": "Vindicators",
+        "kitty_id": "S22",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Epic",
+        "unit_type": "Undead",
+        "cost": 6,
+        "strength": [3, 4, 5, 5, 6],
+        "movement": 3,
+        "ability": [
+            "Before attacking a unit or structure, deal 1 damage to the enemy base",
+            "Before attacking a unit or structure, deal 1 damage to the enemy base",
+            "Before attacking a unit or structure, deal 1 damage to the enemy base",
+            "Before attacking a unit or structure, deal 2 damage to the enemy base",
+            "Before attacking a unit or structure, deal 2 damage to the enemy base"
+        ]
+    },
+    "heralds_hymn": {
+        "name": "Herald's Hymn",
+        "kitty_id": "S20",
+        "type": "spell",
+        "faction": "Swarm",
+        "rarity": "Common",
+        "cost": 7,
+        "ability": [
+            "Give 2 strength to a target friendly unit. Command friendly units in its row forward",
+            "Give 3 strength to a target friendly unit. Command friendly units in its row forward",
+            "Give 4 strength to a target friendly unit. Command friendly units in its row forward",
+            "Give 5 strength to a target friendly unit. Command friendly units in its row forward",
+            "Give 6 strength to a target friendly unit. Command friendly units in its row forward"
+        ]
+    },
+    "lasting_remains": {
+        "name": "Lasting Remains",
+        "kitty_id": "S23",
+        "type": "unit",
+        "faction": "Swarm",
+        "rarity": "Rare",
+        "unit_type": "Undead",
+        "cost": 7,
+        "strength": [8, 10, 12, 14, 16],
+        "movement": 1,
+        "ability": "After attacking, move forward"
+    },
+    "malicious_damage": {
+        "name": "Malicious Damage",
+        "kitty_id": "T19",
+        "type": "spell",
+        "faction": "Neutral",
+        "cost": 0,
+        "ability": [
+            "Deal 1 damage to your base",
+            "Deal 2 damage to your base",
+            "Deal 2 damage to your base",
+            "Deal 3 damage to your base",
+            "Deal 3 damage to your base"
+        ],
+        "token": true
+    },
+    "malicious_discard": {
+        "name": "Malicious Discard",
+        "kitty_id": "T20",
+        "type": "spell",
+        "faction": "Neutral",
+        "cost": 0,
+        "ability": "Discard a random card from your hand",
+        "token": true
+    },
+    "qordias_nest": {
+        "name": "Qordia's Nest",
+        "kitty_id": "T12",
+        "type": "structure",
+        "faction": "Neutral",
+        "cost": 0,
+        "strength": [1, 1, 2, 2, 3],
+        "ability": [
+            "At the start of your turn, hatch and spawn a 1 strength Dragon here",
+            "At the start of your turn, hatch and spawn a 2 strength Dragon here",
+            "At the start of your turn, hatch and spawn a 3 strength Dragon here",
+            "At the start of your turn, hatch and spawn a 4 strength Dragon here",
+            "At the start of your turn, hatch and spawn a 5 strength Dragon here"
+        ],
+        "token": true
+    },
+    "snowman": {
+        "name": "Snowman",
+        "kitty_id": "T17",
+        "type": "structure",
+        "faction": "Neutral",
+        "cost": 0,
+        "strength": 10,
+        "ability": "At the start of your turn, make surrounding friendly units deal 1 damage to the first enemy in front",
+        "token": true
+    },
+    "spooky_pumpkin": {
+        "name": "Spooky Pumpkin",
+        "kitty_id": "T16",
+        "type": "structure",
+        "faction": "Neutral",
+        "cost": 0,
+        "strength": 5,
+        "ability": "At the start of your turn, if there are at least 3 friendly pumpkins, destroy them and deal 1 damage for each to the enemy base",
+        "token": true
+    },
+    "token_ancients": {
+        "name": "Token Ancients",
+        "kitty_id": "T15",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Ancient",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_constructs": {
+        "name": "Token Constructs",
+        "kitty_id": "T1",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Construct",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_dragons": {
+        "name": "Token Dragons",
+        "kitty_id": "T11",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Dragon",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_dwarves": {
+        "name": "Token Dwarves",
+        "kitty_id": "T10",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Dwarf",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_elders": {
+        "name": "Token Elders",
+        "kitty_id": "T14",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Elder",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_felines": {
+        "name": "Token Felines",
+        "kitty_id": "T13",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Feline",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_frostlings": {
+        "name": "Token Frostlings",
+        "kitty_id": "T2",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Frostling",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_knights": {
+        "name": "Token Knights",
+        "kitty_id": "T3",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Knight",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_pirates": {
+        "name": "Token Pirates",
+        "kitty_id": "T4",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Pirate",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_ravens": {
+        "name": "Token Ravens",
+        "kitty_id": "T5",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Raven",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_rodents": {
+        "name": "Token Rodents",
+        "kitty_id": "T6",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Rodent",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_satyrs": {
+        "name": "Token Satyrs",
+        "kitty_id": "T7",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Satyr",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_toads": {
+        "name": "Token Toads",
+        "kitty_id": "T8",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Toad",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "token_undead": {
+        "name": "Token Undead",
+        "kitty_id": "T9",
+        "type": "unit",
+        "faction": "Neutral",
+        "unit_type": "Undead",
+        "cost": 0,
+        "strength": 1,
+        "movement": 1,
+        "token": true
+    },
+    "malicious_consumption": {
+        "name": "Malicious Consumption",
+        "kitty_id": "T18",
+        "type": "spell",
+        "faction": "Neutral",
+        "cost": 1,
+        "ability": "Do nothing",
+        "token": true
+    }
+}
