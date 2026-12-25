@@ -12,3 +12,6 @@ runs/
 # Web interface
 node_modules/
 dist/
+
+# Rust build output
+rust/target/
