@@ -1,0 +1,2 @@
+date,commit,agent_a,iterations_a,seconds_a,worlds_a,deck_a,playout_a,greedy_chance_a,cutoff_a,exploration_a,agent_b,iterations_b,seconds_b,worlds_b,deck_b,playout_b,greedy_chance_b,cutoff_b,exploration_b,cores,games,first_seed,a_wins,b_wins,unfinished,a_win_rate,margin,elo_difference,first_player_wins,average_turns,seconds_per_game
+2026-12-17T05:44:32,a294f6b+uncommitted,cheater,10800,,,swarm,random,,,1.4,ismcts,10800,,,swarm,random,,,1.4,1,100,0,55,45,0,0.55,0.0975,35,42,13.8,235.89

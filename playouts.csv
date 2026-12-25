@@ -2,3 +2,5 @@ date,commit,agent_a,iterations_a,seconds_a,worlds_a,deck_a,playout_a,greedy_chan
 2026-12-05T17:41:38,6d4c16e+uncommitted,ismcts,,2.0,,swarm,random,,4,1.4,ismcts,,2.0,,swarm,random,,,1.4,1,10,0,3,7,0,0.3,0.284,-147,6,14.1,77.23
 2026-12-15T23:02:05,6d4c16e+uncommitted,ismcts,1400,,,swarm,random,,,1.4,ismcts,1400,,,swarm,smart,,,1.4,1,100,0,38,62,0,0.38,0.0951,-85,29,14.1,32.04
 2026-12-15T23:09:59,6d4c16e+uncommitted,ismcts,1400,,,swarm,random,,,1.4,ismcts,1400,,,swarm,random,,4,1.4,1,100,0,50,50,0,0.5,0.098,0,51,13.2,27.6
+2026-12-17T01:12:57,a294f6b+uncommitted,ismcts,10800,,,swarm,random,,,1.4,ismcts,10800,,,swarm,smart,,,1.4,1,100,0,44,56,0,0.44,0.0973,-42,41,14.7,259.14
+2026-12-17T02:34:01,a294f6b+uncommitted,ismcts,,8.0,,swarm,random,,,1.4,ismcts,,8.0,,swarm,random,,4,1.4,1,100,0,49,51,0,0.49,0.098,-7,46,13.4,284.9
