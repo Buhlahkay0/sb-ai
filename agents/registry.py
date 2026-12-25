@@ -3,6 +3,7 @@ from agents.greedy_agent import GreedyAgent
 from agents.ismcts_agent import ISMCTSAgent
 from agents.mcts_agent import MCTSAgent
 from agents.random_agent import RandomAgent
+from agents.rust_agent import RustAgent
 
 AGENTS = {
     "random": RandomAgent,
@@ -10,6 +11,7 @@ AGENTS = {
     "mcts": MCTSAgent,
     "ismcts": ISMCTSAgent,
     "cheater": CheatingISMCTSAgent,
+    "rust": RustAgent,
 }
 
 

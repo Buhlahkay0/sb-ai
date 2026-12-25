@@ -29,9 +29,16 @@ uv pip install --python .venv-pypy/bin/python -r requirements.txt
 **Multiprocessing** (about 5.5x faster with 6 cores). Set **Cores** in the menu. 1 searches in a single
 process, the original way. In the tournament it's `--cores` (leaving it out means 1).
 
+**Rust** (about 28x faster than PyPy on one core). Choose the `rust` AI, which is `ismcts` written in Rust. It only
+knows the Swarm deck so far, and always uses one core. Build it first, and again whenever the Rust code changes:
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+```
+
 ## Tournament
 
-Plays agent A against agent B (`random`, `greedy` or `mcts`), swapping seats each game. `--help` lists every option.
+Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` or `rust`), swapping seats each game. `--help` lists every option.
 
 ```bash
 .venv/bin/python -m harness.tournament mcts mcts --games 100 --worlds 12 --iterations-a 2000 --iterations-b 4000 --deck swarm --jobs 6 --out results.csv

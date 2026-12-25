@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from agents.ismcts_agent import ISMCTSAgent
+from agents.rust_agent import NOT_IN_RUST
 from engine.belief import determinize
 from engine.cards import load_cards
 from engine.draw import setup_deck
@@ -26,9 +27,6 @@ SEARCH_ITERATIONS = 200
 REPO = Path(__file__).parent.parent
 CARD_FILE = REPO / "data" / "cards.json"
 
-# Starter deck abilities that are only in the Python engine
-NOT_PORTED = ["conflicted_drakes", "felflares", "personal_servers", "execution", "call_for_aid"]
-
 
 def cargo_path():
     """Rust's installer puts cargo in the home folder, which isn't always on the PATH."""
@@ -43,7 +41,7 @@ def rust_cards():
     cards = load_cards(CARD_FILE)
     ported = {}
     for card_id in cards:
-        if cards[card_id].ability_id not in NOT_PORTED:
+        if cards[card_id].ability_id not in NOT_IN_RUST:
             ported[card_id] = cards[card_id]
     return ported
 
@@ -221,6 +219,16 @@ def search_positions(cards):
     return spread_out + before_a_win
 
 
+def search_in_python(state, seed, iterations):
+    agent = RememberingAgent(iterations=iterations)
+    agent.rng = RustRandom(seed)
+    chosen = agent.choose_action(state)
+    votes = []
+    for key in agent.votes:
+        votes.append([list(key), agent.votes[key]])
+    return {"chosen": describe_action(chosen), "votes": votes, "random_counter": agent.rng.counter}
+
+
 def record_search(seed, cards, moves, iterations):
     """Play some random moves and then search once. Returns the game for Rust to replay, and what Python's search did."""
     state, game = start_game(seed, cards)
@@ -230,13 +238,7 @@ def record_search(seed, cards, moves, iterations):
 
     game["search_seed"] = seed
     game["search_iterations"] = iterations
-    agent = RememberingAgent(iterations=iterations)
-    agent.rng = RustRandom(seed)
-    chosen = agent.choose_action(state)
-    votes = []
-    for key in agent.votes:
-        votes.append([list(key), agent.votes[key]])
-    return game, {"chosen": describe_action(chosen), "votes": votes, "random_counter": agent.rng.counter}
+    return game, search_in_python(state, seed, iterations)
 
 
 def replay_in_rust(games, cards):

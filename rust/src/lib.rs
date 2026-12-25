@@ -6,6 +6,7 @@ pub mod draw;
 pub mod effects;
 pub mod frontline;
 pub mod ismcts;
+pub mod json;
 pub mod rng;
 pub mod rules;
 pub mod state;

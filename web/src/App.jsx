@@ -135,7 +135,7 @@ export default function App() {
       setPlaying(false)
       startPlayback(data)
     } catch (err) {
-      setError('Could not reach the game server. Is server.py running?')
+      setError(err.message)
     }
   }
 

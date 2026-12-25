@@ -1,10 +1,16 @@
 async function post(path, body) {
-  const response = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const data = await response.json()
+  let response
+  let data
+  try {
+    response = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    data = await response.json()
+  } catch (err) {
+    throw new Error('Could not reach the game server. Is server.py running?')
+  }
   if (!response.ok) {
     throw new Error(data.error)
   }

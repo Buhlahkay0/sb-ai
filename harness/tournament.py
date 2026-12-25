@@ -11,6 +11,7 @@ from pathlib import Path
 from agents.mcts_agent import EXPLORATION
 from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
+from agents.rust_agent import rust_can_play
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
 
@@ -308,6 +309,9 @@ def parse_args(argv=None):
         cutoff = side_value(args, "cutoff", side)
         if cutoff is not None and cutoff < 0:
             parser.error("--cutoff must be 0 or more")
+        deck = side_value(args, "deck", side)
+        if "rust" in [args.agent_a, args.agent_b] and not rust_can_play(deck):
+            parser.error(f"the Rust agent can't play the {deck} deck yet, so add --deck swarm")
     return args
 
 

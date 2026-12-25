@@ -11,6 +11,7 @@ use stormbound::draw::{DeckCard, setup_deck};
 use stormbound::effects::Tile;
 use stormbound::frontline::frontline;
 use stormbound::ismcts::{Budget, IsmctsAgent};
+use stormbound::json::{card_list, describe_action, describe_votes, find_card};
 use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
 use stormbound::state::{COLS, GameState, ROWS};
@@ -70,19 +71,6 @@ fn read_tile(step: &Value) -> Option<Tile> {
     Some((row as i32, col as i32))
 }
 
-fn card_list(card_ids: &Value, cards: &[Card]) -> Vec<usize> {
-    let mut found = Vec::new();
-    for card_id in card_ids.as_array().unwrap() {
-        found.push(find_card(card_id, cards));
-    }
-    found
-}
-
-fn find_card(card_id: &Value, cards: &[Card]) -> usize {
-    let position = cards.iter().position(|card| *card_id == card.card_id);
-    position.expect("unknown card")
-}
-
 fn describe_guess(state: &GameState, player: usize, rng: &mut Rng, cards: &[Card]) -> Value {
     let world = determinize(state, player, rng);
     let mut players = Vec::new();
@@ -98,20 +86,11 @@ fn describe_guess(state: &GameState, player: usize, rng: &mut Rng, cards: &[Card
 fn describe_search(state: &GameState, seed: u64, iterations: u32, cards: &[Card]) -> Value {
     let mut agent = IsmctsAgent::new(seed, Budget::Iterations(iterations));
     let chosen = agent.choose_action(state, cards);
-    let mut votes = Vec::new();
-    for &(action, visits) in &agent.votes {
-        votes.push(json!([describe_action(action, cards), visits]));
-    }
-    json!({ "chosen": describe_action(chosen, cards), "votes": votes, "random_counter": agent.rng.counter })
-}
-
-fn describe_action(action: Action, cards: &[Card]) -> Value {
-    match action {
-        Action::Play { card, tile: Some((row, col)) } => json!(["play", cards[card].card_id, row, col]),
-        Action::Play { card, tile: None } => json!(["play", cards[card].card_id, null, null]),
-        Action::Cycle { card } => json!(["cycle", cards[card].card_id, null, null]),
-        Action::EndTurn => json!(["end_turn", null, null, null]),
-    }
+    json!({
+        "chosen": describe_action(chosen, cards),
+        "votes": describe_votes(&agent.votes, cards),
+        "random_counter": agent.rng.counter,
+    })
 }
 
 fn describe_hand(hand: &[usize], cards: &[Card]) -> Value {

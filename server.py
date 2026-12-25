@@ -3,6 +3,7 @@ import random
 from flask import Flask, jsonify, request
 
 from agents.registry import AGENTS, make_agent
+from agents.rust_agent import rust_can_play
 from engine.rules import apply_action, find_action
 from engine.serialize import events_for_viewer, state_to_dict
 from engine.setup import deck_names, new_game
@@ -114,6 +115,8 @@ def create_game():
     for deck in decks:
         if deck not in deck_names():
             return error(f"Unknown deck: {deck}", 400)
+        if "rust" in agent_names and not rust_can_play(deck):
+            return error(f"The Rust AI can't play the {deck} deck yet. Choose swarm for both sides.", 400)
 
     game_id = str(len(games) + 1)
     game = Game(mode, random.randrange(1000000), agent_names, think_time, worlds, first_player, decks, workers)
