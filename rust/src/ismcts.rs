@@ -1,0 +1,178 @@
+use std::time::{Duration, Instant};
+
+use crate::actions::Action;
+use crate::belief::determinize;
+use crate::cards::Card;
+use crate::rng::Rng;
+use crate::rules::{apply_action, legal_actions};
+use crate::state::GameState;
+
+pub const EXPLORATION: f64 = 1.4;
+const MAX_PLAYOUT_TURNS: i32 = 40;
+
+/// How long to think about each action
+#[derive(Clone, Copy)]
+pub enum Budget {
+    Iterations(u32),
+    Seconds(f64),
+}
+
+/// One point in the search tree. The whole tree is one list of nodes, and nodes refer to each other by position in it.
+struct Node {
+    parent: Option<usize>,
+    mover: usize,
+    children: Vec<(Action, usize)>,
+    visits: u32,
+    wins: f64,
+    available: u32,
+}
+
+impl Node {
+    fn new(parent: Option<usize>, mover: usize) -> Node {
+        Node { parent, mover, children: Vec::new(), visits: 0, wins: 0.0, available: 1 }
+    }
+}
+
+pub struct IsmctsAgent {
+    pub rng: Rng,
+    pub budget: Budget,
+    pub exploration: f64,
+    /// How often the last search tried each move
+    pub votes: Vec<(Action, u32)>,
+}
+
+impl IsmctsAgent {
+    pub fn new(seed: u64, budget: Budget) -> IsmctsAgent {
+        IsmctsAgent { rng: Rng::new(seed), budget, exploration: EXPLORATION, votes: Vec::new() }
+    }
+
+    pub fn choose_action(&mut self, state: &GameState, cards: &[Card]) -> Action {
+        self.votes.clear();
+        let actions = legal_actions(state, cards);
+        if actions.len() == 1 {
+            return actions[0];
+        }
+
+        // The search treats a win later the same as a win now, so take an immediate win if there is one
+        let player = state.current_player;
+        let world = determinize(state, player, &mut self.rng);
+        for &action in &actions {
+            let mut after = world.clone();
+            apply_action(&mut after, cards, action);
+            if after.winner == Some(player) {
+                return action;
+            }
+        }
+
+        self.search(state, cards);
+        let mut best = self.votes[0];
+        for &vote in &self.votes {
+            if vote.1 > best.1 {
+                best = vote;
+            }
+        }
+        best.0
+    }
+
+    /// Build one tree, guessing the hidden cards again for every iteration, and count the visits to each move
+    pub fn search(&mut self, state: &GameState, cards: &[Card]) {
+        let start = Instant::now();
+        let mut tree = vec![Node::new(None, state.current_player)];
+        let mut count = 0;
+        while self.keep_searching(count, start) {
+            let world = determinize(state, state.current_player, &mut self.rng);
+            self.run_iteration(&mut tree, world, cards);
+            count += 1;
+        }
+
+        self.votes.clear();
+        for &(action, child) in &tree[0].children {
+            self.votes.push((action, tree[child].visits));
+        }
+    }
+
+    fn keep_searching(&self, count: u32, start: Instant) -> bool {
+        match self.budget {
+            Budget::Iterations(iterations) => count < iterations,
+            Budget::Seconds(seconds) => count == 0 || start.elapsed() < Duration::from_secs_f64(seconds),
+        }
+    }
+
+    fn run_iteration(&mut self, tree: &mut Vec<Node>, mut state: GameState, cards: &[Card]) {
+        let mut current = 0;
+
+        while state.winner.is_none() {
+            let (available, untried) = split_moves(&tree[current], legal_actions(&state, cards));
+            for &(_, child) in &available {
+                tree[child].available += 1;
+            }
+
+            if !untried.is_empty() {
+                let action = untried[self.rng.below(untried.len())];
+                let child = tree.len();
+                tree.push(Node::new(Some(current), state.current_player));
+                tree[current].children.push((action, child));
+                apply_action(&mut state, cards, action);
+                current = child;
+                break;
+            }
+
+            let (action, child) = best_child(tree, &available, self.exploration);
+            apply_action(&mut state, cards, action);
+            current = child;
+        }
+
+        let score = self.playout_score(&mut state, cards);
+
+        let mut next = Some(current);
+        while let Some(position) = next {
+            let node = &mut tree[position];
+            node.visits += 1;
+            node.wins += if node.mover == 0 { score } else { 1.0 - score };
+            next = node.parent;
+        }
+    }
+
+    /// Play random moves to the end. Returns 1 if player 0 won, 0 if player 1 won, and 0.5 if it took too long.
+    fn playout_score(&mut self, state: &mut GameState, cards: &[Card]) -> f64 {
+        let last_turn = state.turn + MAX_PLAYOUT_TURNS;
+        while state.winner.is_none() && state.turn <= last_turn {
+            let actions = legal_actions(state, cards);
+            apply_action(state, cards, actions[self.rng.below(actions.len())]);
+        }
+        match state.winner {
+            Some(0) => 1.0,
+            Some(_) => 0.0,
+            None => 0.5,
+        }
+    }
+}
+
+/// Split the legal moves into the ones this node has already tried and the ones it hasn't
+fn split_moves(node: &Node, actions: Vec<Action>) -> (Vec<(Action, usize)>, Vec<Action>) {
+    let mut available = Vec::with_capacity(actions.len());
+    let mut untried = Vec::with_capacity(actions.len());
+    for action in actions {
+        match node.children.iter().find(|child| child.0 == action) {
+            Some(&child) => available.push(child),
+            None => untried.push(action),
+        }
+    }
+    (available, untried)
+}
+
+/// UCT, but measured against how often each move was available instead of how often the parent was visited
+fn best_child(tree: &[Node], children: &[(Action, usize)], exploration: f64) -> (Action, usize) {
+    let mut best = children[0];
+    let mut best_value = f64::NEG_INFINITY;
+    for &(action, position) in children {
+        let child = &tree[position];
+        let visits = child.visits as f64;
+        let value = child.wins / visits + exploration * ((child.available as f64).ln() / visits).sqrt();
+        if value > best_value {
+            best = (action, position);
+            best_value = value;
+        }
+    }
+    best
+}

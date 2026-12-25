@@ -21,7 +21,7 @@ fn swarm_cards() -> (Vec<Card>, Vec<usize>) {
 }
 
 fn played_game(seed: u64, moves: usize, cards: &[Card], deck: &[usize]) -> GameState {
-    let mut state = GameState::new(0, Rng::Seeded(seed));
+    let mut state = GameState::new(0, Rng::new(seed));
     setup_deck(&mut state, 0, deck);
     setup_deck(&mut state, 1, deck);
     for _ in 0..moves {
@@ -37,7 +37,7 @@ fn played_game(seed: u64, moves: usize, cards: &[Card], deck: &[usize]) -> GameS
 /// Change everything player 0 can't see: the opponent's hand, deck, weights and cycled cards, the weights of
 /// player 0's never-drawn cards, and the random generator
 fn swap_hidden_cards(state: &mut GameState) {
-    let mut shuffler = Rng::Seeded(99);
+    let mut shuffler = Rng::new(99);
     let enemy = &mut state.players[1];
     let hand_size = enemy.hand.len();
     let mut pile = enemy.deck_list.clone();
@@ -66,11 +66,11 @@ fn swap_hidden_cards(state: &mut GameState) {
         }
     }
     me.deck.reverse();
-    state.rng = Rng::Seeded(12345);
+    state.rng = Rng::new(12345);
 }
 
 fn guess(state: &GameState, seed: u64) -> (Vec<usize>, Vec<(usize, f64)>, Vec<(usize, f64)>, f64) {
-    let mut world = determinize(state, 0, &mut Rng::Seeded(seed));
+    let mut world = determinize(state, 0, &mut Rng::new(seed));
     let mut decks = Vec::new();
     for player in &world.players {
         decks.push(player.deck.iter().map(|entry| (entry.card, entry.weight)).collect::<Vec<_>>());

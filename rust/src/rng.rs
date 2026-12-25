@@ -1,27 +1,27 @@
-use std::collections::VecDeque;
-
 use crate::effects::Tile;
 
-/// Where the engine's random numbers come from
+/// SplitMix64, a well-known random number generator. It counts up by a fixed amount and scrambles the bits.
+/// The same seed always gives the same numbers. The tests have a Python copy, so both engines can get the same luck.
 #[derive(Clone)]
-pub enum Rng {
-    /// Makes its own numbers. The same seed always gives the same numbers.
-    Seeded(u64),
-    /// Gives back numbers that Python recorded, in order, so a replayed game gets the same luck
-    Recorded(VecDeque<f64>),
+pub struct Rng {
+    pub counter: u64,
 }
 
 impl Rng {
-    pub fn from_recording(numbers: Vec<f64>) -> Rng {
-        Rng::Recorded(VecDeque::from(numbers))
+    pub fn new(seed: u64) -> Rng {
+        Rng { counter: seed }
     }
 
     /// A number from 0 up to but not including 1
     pub fn random(&mut self) -> f64 {
-        match self {
-            Rng::Seeded(state) => next_number(state),
-            Rng::Recorded(numbers) => numbers.pop_front().expect("ran out of recorded random numbers"),
-        }
+        self.counter = self.counter.wrapping_add(0x9E3779B97F4A7C15);
+        let mut bits = self.counter;
+        bits = (bits ^ (bits >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+        bits = (bits ^ (bits >> 27)).wrapping_mul(0x94D049BB133111EB);
+        bits ^= bits >> 31;
+
+        // A decimal has room for 53 bits, so keep the top 53 and divide by 2^53
+        (bits >> 11) as f64 / (1u64 << 53) as f64
     }
 
     /// A whole number from 0 up to but not including count
@@ -46,25 +46,6 @@ impl Rng {
         }
         picked
     }
-
-    pub fn recorded_numbers_left(&self) -> usize {
-        match self {
-            Rng::Seeded(_) => 0,
-            Rng::Recorded(numbers) => numbers.len(),
-        }
-    }
-}
-
-/// SplitMix64, a well-known random number generator. It counts up by a fixed amount and scrambles the bits.
-fn next_number(state: &mut u64) -> f64 {
-    *state = state.wrapping_add(0x9E3779B97F4A7C15);
-    let mut bits = *state;
-    bits = (bits ^ (bits >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
-    bits = (bits ^ (bits >> 27)).wrapping_mul(0x94D049BB133111EB);
-    bits ^= bits >> 31;
-
-    // A decimal has room for 53 bits, so keep the top 53 and divide by 2^53
-    (bits >> 11) as f64 / (1u64 << 53) as f64
 }
 
 #[cfg(test)]
@@ -73,10 +54,9 @@ mod tests {
 
     #[test]
     fn matches_the_published_splitmix64_numbers() {
-        let mut state = 1234567;
+        let mut rng = Rng::new(1234567);
         for expected in [6457827717110365317u64, 3203168211198807973, 9817491932198370423] {
-            let number = next_number(&mut state);
-            assert_eq!(number, (expected >> 11) as f64 / (1u64 << 53) as f64);
+            assert_eq!(rng.random(), (expected >> 11) as f64 / (1u64 << 53) as f64);
         }
     }
 }

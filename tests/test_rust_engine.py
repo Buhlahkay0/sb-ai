@@ -4,9 +4,11 @@ import random
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from agents.ismcts_agent import ISMCTSAgent
 from engine.belief import determinize
 from engine.cards import load_cards
 from engine.draw import setup_deck
@@ -19,6 +21,8 @@ GAMES = 300
 # Copying a game is slow in Python, so only guess the hidden cards after every fifth action
 GUESS_EVERY = 5
 MAX_TURNS = 60
+SEARCHES = 12
+SEARCH_ITERATIONS = 200
 REPO = Path(__file__).parent.parent
 CARD_FILE = REPO / "data" / "cards.json"
 
@@ -55,19 +59,27 @@ def pick_deck(seed, cards, rng):
     return rng.sample(playable, DECK_SIZE)
 
 
-class RecordingRandom(random.Random):
-    """Remembers every random number it gives out, so the Rust engine can be given the same ones.
-    Shuffling and picking work the same way as in rust/src/rng.rs.
-    """
+class RustRandom(random.Random):
+    """A copy of the random number generator in rust/src/rng.rs, so both engines get the same luck from the same seed."""
 
-    def __init__(self, seed=None):
-        super().__init__(seed)
-        self.numbers = []
+    def __init__(self, seed=0):
+        super().__init__()
+        self.counter = seed
 
     def random(self):
-        number = super().random()
-        self.numbers.append(number)
-        return number
+        self.counter = (self.counter + 0x9E3779B97F4A7C15) % 2 ** 64
+        bits = self.counter
+        bits = (bits ^ (bits >> 30)) * 0xBF58476D1CE4E5B9 % 2 ** 64
+        bits = (bits ^ (bits >> 27)) * 0x94D049BB133111EB % 2 ** 64
+        bits = bits ^ (bits >> 31)
+        return (bits >> 11) / 2 ** 53
+
+    # Python uses these two when it copies a game
+    def getstate(self):
+        return self.counter
+
+    def setstate(self, counter):
+        self.counter = counter
 
     def randrange(self, count):
         return int(self.random() * count)
@@ -124,7 +136,7 @@ def describe(state):
         })
     actions = []
     for action in legal_actions(state):
-        actions.append([action.kind, action.card_id, action.row, action.col])
+        actions.append(describe_action(action))
     return {
         "units": units,
         "players": players,
@@ -133,42 +145,115 @@ def describe(state):
         "winner": state.winner,
         "frontlines": [frontline(state, 0), frontline(state, 1)],
         "legal_actions": actions,
+        "random_counter": state.rng.counter,
     }
 
 
-def record_game(seed, cards):
-    """Play random moves. Returns the moves, and the state after each one."""
+def describe_action(action):
+    return [action.kind, action.card_id, action.row, action.col]
+
+
+def start_game(seed, cards):
+    """Returns the starting state, and what Rust needs to set up the same game."""
     rng = random.Random(seed)
     first_player = rng.randrange(2)
     state = GameState(seed, cards, first_player)
-    state.rng = RecordingRandom(seed)
+    state.rng = RustRandom(seed)
     decks = []
     for player in range(2):
         decks.append(pick_deck(seed, cards, rng))
         setup_deck(state, player, decks[player])
+    return state, {"seed": seed, "guess_seed": seed + GAMES, "first_player": first_player, "decks": decks, "steps": []}
 
-    guess_rng = RecordingRandom(seed + GAMES)
-    steps = []
+
+def play_random_move(state, game, rng):
+    action = rng.choice(legal_actions(state))
+    apply_action(state, action)
+    game["steps"].append({"kind": action.kind, "card_id": action.card_id, "row": action.row, "col": action.col})
+
+
+def record_game(seed, cards):
+    """Play random moves to the end. Returns the game for Rust to replay, and the state after each move."""
+    state, game = start_game(seed, cards)
+    rng = random.Random(seed)
+    guess_rng = RustRandom(game["guess_seed"])
     states = [describe(state)]
     while state.winner is None and state.turn <= MAX_TURNS:
-        action = rng.choice(legal_actions(state))
-        apply_action(state, action)
-        step = {"kind": action.kind, "card_id": action.card_id, "row": action.row, "col": action.col}
+        play_random_move(state, game, rng)
         description = describe(state)
         if len(states) % GUESS_EVERY == 0:
             # Take turns guessing from each player's side
-            step["guess_for"] = len(states) % 2
-            description["guess"] = describe_guess(state, step["guess_for"], guess_rng)
-        steps.append(step)
+            guess_for = len(states) % 2
+            game["steps"][-1]["guess_for"] = guess_for
+            description["guess"] = describe_guess(state, guess_for, guess_rng)
         states.append(description)
-    game = {
-        "first_player": first_player,
-        "decks": decks,
-        "random_numbers": state.rng.numbers,
-        "guess_numbers": guess_rng.numbers,
-        "steps": steps,
-    }
     return game, states
+
+
+class RememberingAgent(ISMCTSAgent):
+    """Keeps its votes, so they can be compared and not just the move it chose."""
+    votes = {}
+
+    def collect_votes(self, state, player, start):
+        self.votes = super().collect_votes(state, player, start)
+        return self.votes
+
+
+def search_positions(cards):
+    """Where to search, as a game's seed and how many random moves to play first.
+    Half are spread through different games. The other half are right before a winning move, which the AI should take.
+    """
+    spread_out = []
+    before_a_win = []
+    seed = 0
+    while len(spread_out) < SEARCHES or len(before_a_win) < SEARCHES:
+        state, game = start_game(seed, cards)
+        rng = random.Random(seed)
+        while state.winner is None:
+            mover = state.current_player
+            play_random_move(state, game, rng)
+        moves = len(game["steps"])
+        if len(spread_out) < SEARCHES:
+            spread_out.append((seed, moves * seed // SEARCHES))
+        if state.winner == mover and len(before_a_win) < SEARCHES:
+            before_a_win.append((seed, moves - 1))
+        seed += 1
+    return spread_out + before_a_win
+
+
+def record_search(seed, cards, moves, iterations):
+    """Play some random moves and then search once. Returns the game for Rust to replay, and what Python's search did."""
+    state, game = start_game(seed, cards)
+    rng = random.Random(seed)
+    for i in range(moves):
+        play_random_move(state, game, rng)
+
+    game["search_seed"] = seed
+    game["search_iterations"] = iterations
+    agent = RememberingAgent(iterations=iterations)
+    agent.rng = RustRandom(seed)
+    chosen = agent.choose_action(state)
+    votes = []
+    for key in agent.votes:
+        votes.append([list(key), agent.votes[key]])
+    return game, {"chosen": describe_action(chosen), "votes": votes, "random_counter": agent.rng.counter}
+
+
+def replay_in_rust(games, cards):
+    recording = {"card_file": str(CARD_FILE), "card_ids": sorted(cards), "games": games}
+    command = [cargo_path(), "run", "--release", "--quiet", "--manifest-path", str(REPO / "rust" / "Cargo.toml"),
+               "--bin", "replay"]
+    result = subprocess.run(command, input=json.dumps(recording), capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    replayed = json.loads(result.stdout)
+    assert len(replayed) == len(games)
+    return replayed
+
+
+@pytest.fixture
+def same_luck(monkeypatch):
+    """Guessed worlds make their own random numbers, so those need to match Rust's too."""
+    monkeypatch.setattr("engine.belief.random", SimpleNamespace(Random=RustRandom))
 
 
 @pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
@@ -181,18 +266,26 @@ def test_rust_replays_python_games_exactly():
         games.append(game)
         expected.append(states)
 
-    recording = {"card_file": str(CARD_FILE), "card_ids": sorted(cards), "games": games}
-    command = [cargo_path(), "run", "--release", "--quiet", "--manifest-path", str(REPO / "rust" / "Cargo.toml"),
-               "--bin", "replay"]
-    result = subprocess.run(command, input=json.dumps(recording), capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-    replayed = json.loads(result.stdout)
-
-    assert len(replayed) == GAMES
+    replayed = replay_in_rust(games, cards)
     for i in range(GAMES):
         assert len(replayed[i]) == len(expected[i])
         for step in range(len(expected[i])):
             assert replayed[i][step] == expected[i][step], f"game {i} differs after step {step}"
+
+
+@pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
+def test_rust_search_votes_exactly_like_python(same_luck):
+    cards = rust_cards()
+    games = []
+    expected = []
+    for seed, moves in search_positions(cards):
+        game, search = record_search(seed, cards, moves, SEARCH_ITERATIONS)
+        games.append(game)
+        expected.append(search)
+
+    replayed = replay_in_rust(games, cards)
+    for i in range(len(games)):
+        assert replayed[i][-1] == expected[i], f"search {i} differs"
 
 
 @pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")

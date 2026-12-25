@@ -7,7 +7,7 @@ use crate::state::{GameState, PastMove};
 /// The guess only uses what the player is allowed to know, so the real hidden cards never leak in.
 pub fn determinize(state: &GameState, player: usize, rng: &mut Rng) -> GameState {
     let mut world = state.clone();
-    world.rng = Rng::Seeded(rng.below(1 << 32) as u64);
+    world.rng = Rng::new(rng.below(1 << 32) as u64);
 
     world.players[player].deck = guess_own_deck(state, player, rng);
 
