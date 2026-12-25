@@ -18,11 +18,11 @@ pub enum Budget {
 }
 
 /// One point in the search tree. The whole tree is one list of nodes, and nodes refer to each other by position in it.
-struct Node {
+pub struct Node {
     parent: Option<usize>,
     mover: usize,
-    children: Vec<(Action, usize)>,
-    visits: u32,
+    pub children: Vec<(Action, usize)>,
+    pub visits: u32,
     wins: f64,
     available: u32,
 }
@@ -39,15 +39,18 @@ pub struct IsmctsAgent {
     pub exploration: f64,
     /// How often the last search tried each move
     pub votes: Vec<(Action, u32)>,
+    /// The tree from the last search, empty if the move was chosen without one
+    pub tree: Vec<Node>,
 }
 
 impl IsmctsAgent {
     pub fn new(seed: u64, budget: Budget) -> IsmctsAgent {
-        IsmctsAgent { rng: Rng::new(seed), budget, exploration: EXPLORATION, votes: Vec::new() }
+        IsmctsAgent { rng: Rng::new(seed), budget, exploration: EXPLORATION, votes: Vec::new(), tree: Vec::new() }
     }
 
     pub fn choose_action(&mut self, state: &GameState, cards: &[Card]) -> Action {
         self.votes.clear();
+        self.tree.clear();
         let actions = legal_actions(state, cards);
         if actions.len() == 1 {
             return actions[0];
@@ -89,6 +92,7 @@ impl IsmctsAgent {
         for &(action, child) in &tree[0].children {
             self.votes.push((action, tree[child].visits));
         }
+        self.tree = tree;
     }
 
     fn keep_searching(&self, count: u32, start: Instant) -> bool {

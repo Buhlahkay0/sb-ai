@@ -3,7 +3,8 @@ import subprocess
 import pytest
 
 import agents.rust_agent
-from agents.rust_agent import RustAgent, rust_can_play, visible_position
+from agents.ismcts_agent import ISMCTSAgent
+from agents.rust_agent import RustAgent, ask_rust, rust_can_play, visible_position
 from engine.frontline import frontline, frontline_from_board
 from engine.rules import apply_action, legal_actions
 from engine.setup import new_game
@@ -12,6 +13,7 @@ from server import app
 from tests.test_rust_engine import (
     REPO,
     SEARCH_ITERATIONS,
+    RustRandom,
     cargo_path,
     describe_action,
     same_luck,
@@ -88,6 +90,81 @@ def test_rust_agent_votes_exactly_like_python(same_luck):
         answer = agent.search(state, seed)
         assert answer["action"] == expected["chosen"]
         assert answer["votes"] == expected["votes"]
+
+
+class TreeKeeper(ISMCTSAgent):
+    def run_iteration(self, root, world):
+        self.root = root
+        super().run_iteration(root, world)
+
+
+def actions_by_turn(kinds):
+    """How many actions are in this turn, the opponent's, the next turn and later."""
+    counts = [0, 0, 0, 0]
+    turn = 0
+    for kind in kinds:
+        counts[min(turn, 3)] += 1
+        if kind == "end_turn":
+            turn += 1
+    return counts
+
+
+def depth_in_python(root):
+    """The numbers rust/src/depth.rs reports, worked out by following every node back to the start."""
+    stops = []
+    waiting = list(root.children.values())
+    while len(waiting) > 0:
+        node = waiting.pop()
+        waiting += node.children.values()
+        kinds = []
+        step = node
+        while step is not root:
+            kinds.insert(0, step.action.kind)
+            step = step.parent
+        stopped = node.visits - sum(child.visits for child in node.children.values())
+        stops += [(actions_by_turn(kinds), kinds[:-1].count("end_turn"))] * stopped
+
+    main_line = []
+    node = root
+    while len(node.children) > 0:
+        node = max(node.children.values(), key=lambda child: child.visits)
+        if node.visits < 100:
+            break
+        main_line.append(node.action.kind)
+
+    average = []
+    ended_in = []
+    for turn in range(4):
+        average.append(sum(counts[turn] for counts, ended in stops) / len(stops))
+        ended_in.append(sum(min(ended, 3) == turn for counts, ended in stops) / len(stops))
+    return {
+        "average": average,
+        "main_line": actions_by_turn(main_line),
+        "deepest": max(sum(counts) for counts, ended in stops),
+        "ended_in": ended_in,
+    }
+
+
+@needs_rust
+def test_measured_depth_matches_python(same_luck):
+    for seed, state in enumerate(positions_to_search()):
+        python = TreeKeeper(iterations=400, exploration=0.35)
+        python.rng = RustRandom(seed)
+        python.root = None
+        python.choose_action(state)
+        position = visible_position(state, state.current_player)
+        position.update(seed=seed, seconds=None, iterations=400, exploration=0.35, measure_depth=True)
+        depth = ask_rust(position).get("depth")
+        if python.root is None:
+            assert depth is None
+            continue
+
+        expected = depth_in_python(python.root)
+        assert depth["average"] == pytest.approx(expected["average"])
+        assert depth["main_line"] == expected["main_line"]
+        assert depth["ended_in"] == pytest.approx(expected["ended_in"])
+        # Several paths can be equally deep, so only the length has to match
+        assert sum(depth["deepest"]) == expected["deepest"]
 
 
 @needs_rust

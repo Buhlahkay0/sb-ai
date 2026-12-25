@@ -2,6 +2,7 @@ pub mod abilities;
 pub mod actions;
 pub mod belief;
 pub mod cards;
+pub mod depth;
 pub mod draw;
 pub mod effects;
 pub mod frontline;

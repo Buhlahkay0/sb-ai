@@ -6,6 +6,7 @@ use std::io;
 use serde_json::{Value, json};
 
 use stormbound::cards::{Card, load_cards};
+use stormbound::depth::measure_depth;
 use stormbound::draw::DeckCard;
 use stormbound::ismcts::{Budget, IsmctsAgent};
 use stormbound::json::{card_list, describe_action, describe_votes, find_card};
@@ -33,7 +34,11 @@ fn answer(position: &Value, card_file: &str) -> Value {
     agent.exploration = position["exploration"].as_f64().unwrap();
 
     let chosen = agent.choose_action(&state, &cards);
-    json!({ "action": describe_action(chosen, &cards), "votes": describe_votes(&agent.votes, &cards) })
+    let mut answer = json!({ "action": describe_action(chosen, &cards), "votes": describe_votes(&agent.votes, &cards) });
+    if position["measure_depth"] == true && !agent.tree.is_empty() {
+        answer["depth"] = measure_depth(&agent.tree);
+    }
+    answer
 }
 
 fn cards_in_game(position: &Value) -> Vec<String> {
