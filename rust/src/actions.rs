@@ -1,5 +1,7 @@
 #[derive(Clone, Copy, PartialEq)]
 pub enum Action {
-    Play { card: usize, row: i32, col: i32 },
+    /// The tile is None for spells that don't target anything, like Bladestorm
+    Play { card: usize, tile: Option<(i32, i32)> },
+    Cycle { card: usize },
     EndTurn,
 }

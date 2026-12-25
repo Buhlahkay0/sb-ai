@@ -1,3 +1,6 @@
+use crate::draw::DeckCard;
+use crate::rng::Rng;
+
 pub const ROWS: i32 = 5;
 pub const COLS: i32 = 4;
 pub const BASE_HEALTH: i32 = 20;
@@ -11,6 +14,9 @@ pub struct Unit {
     pub card: usize,
     pub strength: i32,
     pub unit_id: u32,
+    pub vitalized: bool,
+    pub disabled: bool,
+    pub extra_movement: i32,
 }
 
 /// Row 0 is player 2's back row and row 4 is player 1's back row.
@@ -22,10 +28,6 @@ pub struct Board {
 impl Board {
     pub fn new() -> Board {
         Board { tiles: [[None; COLS as usize]; ROWS as usize] }
-    }
-
-    pub fn in_bounds(&self, row: i32, col: i32) -> bool {
-        row >= 0 && row < ROWS && col >= 0 && col < COLS
     }
 
     /// A copy of the unit on a tile. Changing the copy doesn't change the board.
@@ -62,11 +64,20 @@ pub struct PlayerState {
     pub max_mana: i32,
     pub mana: i32,
     pub hand: Vec<usize>,
+    pub deck: Vec<DeckCard>,
+    pub cycled_this_turn: bool,
 }
 
 impl PlayerState {
     fn new(max_mana: i32) -> PlayerState {
-        PlayerState { base_health: BASE_HEALTH, max_mana, mana: max_mana, hand: Vec::new() }
+        PlayerState {
+            base_health: BASE_HEALTH,
+            max_mana,
+            mana: max_mana,
+            hand: Vec::new(),
+            deck: Vec::new(),
+            cycled_this_turn: false,
+        }
     }
 }
 
@@ -74,26 +85,31 @@ impl PlayerState {
 pub struct GameState {
     pub board: Board,
     pub players: [PlayerState; 2],
+    pub rng: Rng,
     pub current_player: usize,
     pub turn: i32,
     pub winner: Option<usize>,
     pub next_unit_id: u32,
     /// On your own turn your front line can't fall back until the turn ends, so remember how far it reached
     pub frontline_mark: Option<i32>,
+    /// The ID of each unit that took damage and the amount, waiting for "after surviving damage" abilities
+    pub damaged: Vec<(u32, i32)>,
 }
 
 impl GameState {
-    pub fn new(first_player: usize) -> GameState {
+    pub fn new(first_player: usize, rng: Rng) -> GameState {
         let mut players = [PlayerState::new(SECOND_PLAYER_MANA), PlayerState::new(SECOND_PLAYER_MANA)];
         players[first_player] = PlayerState::new(FIRST_PLAYER_MANA);
         GameState {
             board: Board::new(),
             players,
+            rng,
             current_player: first_player,
             turn: 1,
             winner: None,
             next_unit_id: 1,
             frontline_mark: None,
+            damaged: Vec::new(),
         }
     }
 }

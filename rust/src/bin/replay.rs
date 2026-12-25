@@ -6,7 +6,10 @@ use serde_json::{Value, json};
 
 use stormbound::actions::Action;
 use stormbound::cards::{Card, load_cards};
+use stormbound::draw::setup_deck;
+use stormbound::effects::Tile;
 use stormbound::frontline::frontline;
+use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
 use stormbound::state::{COLS, GameState, ROWS};
 
@@ -26,29 +29,38 @@ fn main() {
 }
 
 fn replay(game: &Value, cards: &[Card]) -> Vec<Value> {
-    let mut state = GameState::new(game["first_player"].as_u64().unwrap() as usize);
+    let mut numbers = Vec::new();
+    for number in game["random_numbers"].as_array().unwrap() {
+        numbers.push(number.as_f64().unwrap());
+    }
+    let first_player = game["first_player"].as_u64().unwrap() as usize;
+    let mut state = GameState::new(first_player, Rng::from_recording(numbers));
     for player in 0..2 {
-        state.players[player].hand = card_list(&game["hands"][player], cards);
+        setup_deck(&mut state, player, &card_list(&game["decks"][player], cards));
     }
 
     let mut states = vec![describe(&state, cards)];
     for step in game["steps"].as_array().unwrap() {
-        let action = if step["kind"] == "play" {
-            Action::Play {
+        let action = match step["kind"].as_str().unwrap() {
+            "play" => Action::Play {
                 card: find_card(&step["card_id"], cards),
-                row: step["row"].as_i64().unwrap() as i32,
-                col: step["col"].as_i64().unwrap() as i32,
-            }
-        } else {
-            // The Rust engine can't draw yet, so it gets the cards Python drew
-            let drawn = card_list(&step["drawn"], cards);
-            state.players[state.current_player].hand.extend(drawn);
-            Action::EndTurn
+                tile: read_tile(step),
+            },
+            "cycle" => Action::Cycle { card: find_card(&step["card_id"], cards) },
+            "end_turn" => Action::EndTurn,
+            kind => panic!("unknown action: {kind}"),
         };
         apply_action(&mut state, cards, action);
         states.push(describe(&state, cards));
     }
+    assert_eq!(state.rng.numbers_left(), 0, "Python used more random numbers than Rust");
     states
+}
+
+fn read_tile(step: &Value) -> Option<Tile> {
+    let row = step["row"].as_i64()?;
+    let col = step["col"].as_i64()?;
+    Some((row as i32, col as i32))
 }
 
 fn card_list(card_ids: &Value, cards: &[Card]) -> Vec<usize> {
@@ -69,7 +81,15 @@ fn describe(state: &GameState, cards: &[Card]) -> Value {
     for row in 0..ROWS {
         for col in 0..COLS {
             if let Some(unit) = state.board.get(row, col) {
-                units.push(json!([row, col, unit.owner, cards[unit.card].card_id, unit.strength, unit.unit_id]));
+                units.push(json!({
+                    "tile": [row, col],
+                    "id": unit.unit_id,
+                    "owner": unit.owner,
+                    "card_id": cards[unit.card].card_id,
+                    "strength": unit.strength,
+                    "vitalized": unit.vitalized,
+                    "disabled": unit.disabled,
+                }));
             }
         }
     }
@@ -80,18 +100,26 @@ fn describe(state: &GameState, cards: &[Card]) -> Value {
         for &card in &player.hand {
             hand.push(cards[card].card_id.clone());
         }
+        let mut deck = Vec::new();
+        for entry in &player.deck {
+            deck.push(json!([cards[entry.card].card_id, entry.weight]));
+        }
         players.push(json!({
             "base_health": player.base_health,
             "mana": player.mana,
             "max_mana": player.max_mana,
             "hand": hand,
+            "deck": deck,
+            "cycled_this_turn": player.cycled_this_turn,
         }));
     }
 
     let mut actions = Vec::new();
     for action in legal_actions(state, cards) {
         actions.push(match action {
-            Action::Play { card, row, col } => json!(["play", cards[card].card_id, row, col]),
+            Action::Play { card, tile: Some((row, col)) } => json!(["play", cards[card].card_id, row, col]),
+            Action::Play { card, tile: None } => json!(["play", cards[card].card_id, null, null]),
+            Action::Cycle { card } => json!(["cycle", cards[card].card_id, null, null]),
             Action::EndTurn => json!(["end_turn", null, null, null]),
         });
     }

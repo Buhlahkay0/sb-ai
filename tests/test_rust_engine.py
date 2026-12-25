@@ -11,13 +11,16 @@ from engine.cards import load_cards
 from engine.draw import setup_deck
 from engine.frontline import frontline
 from engine.rules import apply_action, legal_actions
-from engine.setup import DECK_SIZE
+from engine.setup import DECK_SIZE, load_deck
 from engine.state import GameState
 
 GAMES = 300
 MAX_TURNS = 60
 REPO = Path(__file__).parent.parent
 CARD_FILE = REPO / "data" / "cards.json"
+
+# Starter deck abilities that are only in the Python engine
+NOT_PORTED = ["conflicted_drakes", "felflares", "personal_servers", "execution", "call_for_aid"]
 
 
 def cargo_path():
@@ -28,30 +31,69 @@ def cargo_path():
     return found
 
 
-def simple_cards():
-    """The cards the Rust engine can play so far: units and structures without an ability."""
+def rust_cards():
+    """The cards the Rust engine can play so far."""
     cards = load_cards(CARD_FILE)
-    simple = {}
+    ported = {}
     for card_id in cards:
-        card = cards[card_id]
-        if card.card_type != "spell" and card.ability_id is None and not card.token:
-            simple[card_id] = card
-    return simple
+        if cards[card_id].ability_id not in NOT_PORTED:
+            ported[card_id] = cards[card_id]
+    return ported
 
 
-def possible_actions(state):
-    # The Rust engine can't cycle yet
-    actions = []
-    for action in legal_actions(state):
-        if action.kind != "cycle":
-            actions.append(action)
-    return actions
+def pick_deck(seed, cards, rng):
+    """Swarm in half the games, and 12 random cards in the other half."""
+    if seed % 2 == 0:
+        return load_deck(REPO / "data" / "decks" / "swarm.json", cards)
+    playable = []
+    for card_id in sorted(cards):
+        if not cards[card_id].token:
+            playable.append(card_id)
+    return rng.sample(playable, DECK_SIZE)
+
+
+class RecordingRandom(random.Random):
+    """Remembers every random number it gives out, so the Rust engine can be given the same ones.
+    Shuffling and picking work the same way as in rust/src/rng.rs.
+    """
+
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.numbers = []
+
+    def random(self):
+        number = super().random()
+        self.numbers.append(number)
+        return number
+
+    def shuffle(self, items):
+        for i in range(len(items) - 1, 0, -1):
+            j = int(self.random() * (i + 1))
+            items[i], items[j] = items[j], items[i]
+
+    def choice(self, items):
+        return items[int(self.random() * len(items))]
+
+    def sample(self, items, count):
+        left = list(items)
+        picked = []
+        for i in range(count):
+            picked.append(left.pop(int(self.random() * len(left))))
+        return picked
 
 
 def describe(state):
     units = []
     for row, col, unit in state.board.units():
-        units.append([row, col, unit.owner, unit.card_id, unit.strength, unit.unit_id])
+        units.append({
+            "tile": [row, col],
+            "id": unit.unit_id,
+            "owner": unit.owner,
+            "card_id": unit.card_id,
+            "strength": unit.strength,
+            "vitalized": unit.vitalized,
+            "disabled": unit.disabled,
+        })
     players = []
     for player in state.players:
         players.append({
@@ -59,9 +101,11 @@ def describe(state):
             "mana": player.mana,
             "max_mana": player.max_mana,
             "hand": list(player.hand),
+            "deck": [[entry.card_id, entry.weight] for entry in player.deck],
+            "cycled_this_turn": player.cycled_this_turn,
         })
     actions = []
-    for action in possible_actions(state):
+    for action in legal_actions(state):
         actions.append([action.kind, action.card_id, action.row, action.col])
     return {
         "units": units,
@@ -75,31 +119,30 @@ def describe(state):
 
 
 def record_game(seed, cards):
-    """Play random moves with random decks. Returns the moves, and the state after each one."""
+    """Play random moves. Returns the moves, and the state after each one."""
     rng = random.Random(seed)
     first_player = rng.randrange(2)
     state = GameState(seed, cards, first_player)
+    state.rng = RecordingRandom(seed)
+    decks = []
     for player in range(2):
-        setup_deck(state, player, rng.sample(sorted(cards), DECK_SIZE))
+        decks.append(pick_deck(seed, cards, rng))
+        setup_deck(state, player, decks[player])
 
-    game = {"first_player": first_player, "hands": [list(state.players[0].hand), list(state.players[1].hand)], "steps": []}
+    steps = []
     states = [describe(state)]
     while state.winner is None and state.turn <= MAX_TURNS:
-        action = rng.choice(possible_actions(state))
-        player = state.players[state.current_player]
-        held = len(player.hand)
+        action = rng.choice(legal_actions(state))
         apply_action(state, action)
-        step = {"kind": action.kind, "card_id": action.card_id, "row": action.row, "col": action.col}
-        if action.kind == "end_turn":
-            step["drawn"] = player.hand[held:]
-        game["steps"].append(step)
+        steps.append({"kind": action.kind, "card_id": action.card_id, "row": action.row, "col": action.col})
         states.append(describe(state))
+    game = {"first_player": first_player, "decks": decks, "random_numbers": state.rng.numbers, "steps": steps}
     return game, states
 
 
 @pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
 def test_rust_replays_python_games_exactly():
-    cards = simple_cards()
+    cards = rust_cards()
     games = []
     expected = []
     for seed in range(GAMES):
