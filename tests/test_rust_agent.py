@@ -4,7 +4,7 @@ import pytest
 
 import agents.rust_agent
 from agents.ismcts_agent import ISMCTSAgent
-from agents.rust_agent import RustAgent, ask_rust, rust_can_play, visible_position
+from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, rust_can_play, visible_position
 from engine.frontline import frontline, frontline_from_board
 from engine.rules import apply_action, legal_actions
 from engine.setup import new_game
@@ -83,10 +83,11 @@ def positions_to_search():
 
 
 @needs_rust
-def test_rust_agent_votes_exactly_like_python(same_luck):
-    agent = RustAgent(iterations=SEARCH_ITERATIONS)
+@pytest.mark.parametrize("playout", PLAYOUTS_IN_RUST)
+def test_rust_agent_votes_exactly_like_python(same_luck, playout):
+    agent = RustAgent(iterations=SEARCH_ITERATIONS, playout_policy=playout)
     for seed, state in enumerate(positions_to_search()):
-        expected = search_in_python(state, seed, SEARCH_ITERATIONS)
+        expected = search_in_python(state, seed, SEARCH_ITERATIONS, playout)
         answer = agent.search(state, seed)
         assert answer["action"] == expected["chosen"]
         assert answer["votes"] == expected["votes"]
@@ -152,9 +153,8 @@ def test_measured_depth_matches_python(same_luck):
         python.rng = RustRandom(seed)
         python.root = None
         python.choose_action(state)
-        position = visible_position(state, state.current_player)
-        position.update(seed=seed, seconds=None, iterations=400, exploration=0.35, measure_depth=True)
-        depth = ask_rust(position).get("depth")
+        agent = RustAgent(iterations=400, exploration=0.35)
+        depth = agent.search(state, seed, measure_depth=True).get("depth")
         if python.root is None:
             assert depth is None
             continue
@@ -232,3 +232,11 @@ def test_only_decks_rust_knows_are_allowed():
     response = app.test_client().post("/api/games", json=settings)
     assert response.status_code == 400
     assert "starter" in response.json["error"]
+
+
+def test_tournaments_refuse_playouts_rust_does_not_have(capsys):
+    command = ["rust", "ismcts", "--deck", "swarm"]
+    assert parse_args(command + ["--playout-a", "smart", "--playout-b", "greedy"]).playout_a == "smart"
+    with pytest.raises(SystemExit):
+        parse_args(command + ["--playout", "greedy"])
+    assert "doesn't have greedy playouts" in capsys.readouterr().err

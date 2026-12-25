@@ -10,6 +10,7 @@ use stormbound::depth::measure_depth;
 use stormbound::draw::DeckCard;
 use stormbound::ismcts::{Budget, IsmctsAgent};
 use stormbound::json::{card_list, describe_action, describe_votes, find_card};
+use stormbound::playouts::Playout;
 use stormbound::rng::Rng;
 use stormbound::state::{GameState, PastMove, PlayerState, Unit};
 
@@ -32,6 +33,7 @@ fn answer(position: &Value, card_file: &str) -> Value {
     };
     let mut agent = IsmctsAgent::new(position["seed"].as_u64().unwrap(), budget);
     agent.exploration = position["exploration"].as_f64().unwrap();
+    agent.playout = Playout::from_name(position["playout"].as_str().unwrap());
 
     let chosen = agent.choose_action(&state, &cards);
     let mut answer = json!({ "action": describe_action(chosen, &cards), "votes": describe_votes(&agent.votes, &cards) });

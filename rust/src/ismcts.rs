@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 use crate::actions::Action;
 use crate::belief::determinize;
 use crate::cards::Card;
+use crate::playouts::{Playout, playout_move};
 use crate::rng::Rng;
 use crate::rules::{apply_action, legal_actions};
 use crate::state::GameState;
@@ -37,6 +38,7 @@ pub struct IsmctsAgent {
     pub rng: Rng,
     pub budget: Budget,
     pub exploration: f64,
+    pub playout: Playout,
     /// How often the last search tried each move
     pub votes: Vec<(Action, u32)>,
     /// The tree from the last search, empty if the move was chosen without one
@@ -45,7 +47,7 @@ pub struct IsmctsAgent {
 
 impl IsmctsAgent {
     pub fn new(seed: u64, budget: Budget) -> IsmctsAgent {
-        IsmctsAgent { rng: Rng::new(seed), budget, exploration: EXPLORATION, votes: Vec::new(), tree: Vec::new() }
+        IsmctsAgent { rng: Rng::new(seed), budget, exploration: EXPLORATION, playout: Playout::Random, votes: Vec::new(), tree: Vec::new() }
     }
 
     pub fn choose_action(&mut self, state: &GameState, cards: &[Card]) -> Action {
@@ -137,12 +139,12 @@ impl IsmctsAgent {
         }
     }
 
-    /// Play random moves to the end. Returns 1 if player 0 won, 0 if player 1 won, and 0.5 if it took too long.
+    /// Play to the end with random or smart moves. Returns 1 if player 0 won, 0 if player 1 won, and 0.5 if it took too long.
     fn playout_score(&mut self, state: &mut GameState, cards: &[Card]) -> f64 {
         let last_turn = state.turn + MAX_PLAYOUT_TURNS;
         while state.winner.is_none() && state.turn <= last_turn {
-            let actions = legal_actions(state, cards);
-            apply_action(state, cards, actions[self.rng.below(actions.len())]);
+            let action = playout_move(state, cards, self.playout, &mut self.rng);
+            apply_action(state, cards, action);
         }
         match state.winner {
             Some(0) => 1.0,

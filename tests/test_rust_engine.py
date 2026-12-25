@@ -219,8 +219,8 @@ def search_positions(cards):
     return spread_out + before_a_win
 
 
-def search_in_python(state, seed, iterations):
-    agent = RememberingAgent(iterations=iterations)
+def search_in_python(state, seed, iterations, playout="random"):
+    agent = RememberingAgent(iterations=iterations, playout_policy=playout)
     agent.rng = RustRandom(seed)
     chosen = agent.choose_action(state)
     votes = []

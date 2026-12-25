@@ -48,3 +48,4 @@ Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` o
 - `--jobs 6` plays 6 games at once, with the same results as one at a time. It needs `--cores 1`.
 - `--out` adds the match's results as a row in a CSV file.
 - `--playout`, `--greedy-chance`, `--cutoff` and `--exploration` change how `ismcts` searches (also with `-a` or `-b`).
+  `rust` only has `--exploration` and the `random` and `smart` playouts.

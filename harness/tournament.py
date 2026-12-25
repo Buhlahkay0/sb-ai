@@ -11,7 +11,7 @@ from pathlib import Path
 from agents.mcts_agent import EXPLORATION
 from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
-from agents.rust_agent import rust_can_play
+from agents.rust_agent import PLAYOUTS_IN_RUST, rust_can_play
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
 
@@ -312,6 +312,9 @@ def parse_args(argv=None):
         deck = side_value(args, "deck", side)
         if "rust" in [args.agent_a, args.agent_b] and not rust_can_play(deck):
             parser.error(f"the Rust agent can't play the {deck} deck yet, so add --deck swarm")
+        playout = side_value(args, "playout", side)
+        if getattr(args, f"agent_{side}") == "rust" and playout is not None and playout not in PLAYOUTS_IN_RUST:
+            parser.error(f"the Rust agent doesn't have {playout} playouts, so use random or smart")
     return args
 
 

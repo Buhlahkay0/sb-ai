@@ -17,6 +17,9 @@ PROGRAM = REPO / "rust" / "target" / "release" / "agent"
 # Starter deck abilities that are only in the Python engine
 NOT_IN_RUST = ["conflicted_drakes", "felflares", "personal_servers", "execution", "call_for_aid"]
 
+# Greedy playouts are only in the Python ISMCTS
+PLAYOUTS_IN_RUST = ["random", "smart"]
+
 # The Rust program is started once and reused for every move. The lock keeps two games from talking to it at once.
 program = None
 program_lock = Lock()
@@ -25,23 +28,27 @@ program_lock = Lock()
 class RustAgent:
     """The same search as ISMCTSAgent, but done by the Rust engine. It uses one core."""
 
-    def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=EXPLORATION):
+    def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=EXPLORATION, playout_policy="random"):
         self.rng = random.Random(seed)
         self.seconds = seconds
         self.iterations = iterations
         self.exploration = exploration
+        self.playout_policy = playout_policy
 
     def choose_action(self, state):
         answer = self.search(state, self.rng.randrange(2 ** 32))
         kind, card_id, row, col = answer["action"]
         return find_action(state, kind, card_id, row, col)
 
-    def search(self, state, seed):
+    def search(self, state, seed, measure_depth=False):
+        """The chosen move and every move's votes. Measuring the depth adds how far ahead the search looked."""
         position = visible_position(state, state.current_player)
         position["seed"] = seed
         position["seconds"] = self.seconds
         position["iterations"] = self.iterations
         position["exploration"] = self.exploration
+        position["playout"] = self.playout_policy
+        position["measure_depth"] = measure_depth
         return ask_rust(position)
 
 

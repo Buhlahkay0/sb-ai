@@ -14,7 +14,7 @@ Add iteration counts to use those instead of 43200 and 1080000.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-from agents.rust_agent import RustAgent, ask_rust, visible_position
+from agents.rust_agent import RustAgent
 from engine.rules import apply_action
 from engine.setup import new_game
 
@@ -27,9 +27,8 @@ JOBS = 6
 
 def measure(state, exploration, iterations):
     """The depth of one search, or None if the move was too obvious to need one."""
-    position = visible_position(state, state.current_player)
-    position.update(seed=0, seconds=None, iterations=iterations, exploration=exploration, measure_depth=True)
-    return ask_rust(position).get("depth")
+    agent = RustAgent(iterations=iterations, exploration=exploration)
+    return agent.search(state, 0, measure_depth=True).get("depth")
 
 
 def positions_at_turn(turn):
