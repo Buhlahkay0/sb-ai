@@ -1,14 +1,19 @@
 import subprocess
+import time
+from types import SimpleNamespace
 
 import pytest
 
+import agents.ismcts_agent
+import agents.mcts_agent
 import agents.rust_agent
 from agents.ismcts_agent import ISMCTSAgent
+from agents.registry import make_agent
 from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, rust_can_play, visible_position
 from engine.frontline import frontline, frontline_from_board
 from engine.rules import apply_action, legal_actions
 from engine.setup import new_game
-from harness.tournament import parse_args, play_game
+from harness.tournament import agent_settings, describe, parse_args, play_game
 from server import app
 from tests.test_rust_engine import (
     REPO,
@@ -91,6 +96,55 @@ def test_rust_agent_votes_exactly_like_python(same_luck, playout):
         answer = agent.search(state, seed)
         assert answer["action"] == expected["chosen"]
         assert answer["votes"] == expected["votes"]
+
+
+class PoolInThisProcess:
+    """Stands in for Python's helper processes, which would not get the matching luck."""
+
+    def submit(self, function, *inputs):
+        result = function(*inputs)
+        return SimpleNamespace(result=lambda: result)
+
+
+class VoteKeeper(ISMCTSAgent):
+    votes = {}
+
+    def collect_votes_in_parallel(self, state, player, start):
+        self.votes = super().collect_votes_in_parallel(state, player, start)
+        return self.votes
+
+
+@needs_rust
+@pytest.mark.parametrize("playout", PLAYOUTS_IN_RUST)
+def test_trees_vote_exactly_like_python(same_luck, monkeypatch, playout):
+    monkeypatch.setattr(agents.ismcts_agent, "random", SimpleNamespace(Random=RustRandom))
+    monkeypatch.setattr(agents.mcts_agent, "worker_pool", lambda size: PoolInThisProcess())
+    trees = 3
+    for seed, state in enumerate(positions_to_search()[::2]):
+        # Python shares its iterations out between the trees, and Rust gives every tree the whole number
+        python = VoteKeeper(seed, iterations=100 * trees, workers=trees, exploration=0.7, playout_policy=playout)
+        chosen = python.choose_action(state)
+        rust = RustAgent(iterations=100, trees=trees, exploration=0.7, playout_policy=playout)
+        answer = rust.search(state, seed)
+        assert answer["action"] == describe_action(chosen)
+        assert answer["votes"] == [[list(key), python.votes[key]] for key in python.votes]
+
+
+@needs_rust
+def test_cores_change_the_speed_but_not_the_votes():
+    state = new_game(4, "swarm")
+    one_core = RustAgent(iterations=2000, trees=6, workers=1).search(state, 1)
+    for cores in [2, 4, 6, 8]:
+        assert RustAgent(iterations=2000, trees=6, workers=cores).search(state, 1) == one_core
+    assert sum(visits for action, visits in one_core["votes"]) == 12000
+    assert RustAgent(iterations=2000, workers=6).search(state, 1) == one_core
+
+
+@needs_rust
+def test_trees_share_the_time_when_there_are_not_enough_cores():
+    start = time.perf_counter()
+    RustAgent(seconds=0.4, trees=4, workers=2).search(new_game(4, "swarm"), 1)
+    assert 0.35 < time.perf_counter() - start < 0.7
 
 
 class TreeKeeper(ISMCTSAgent):
@@ -240,3 +294,16 @@ def test_tournaments_refuse_playouts_rust_does_not_have(capsys):
     with pytest.raises(SystemExit):
         parse_args(command + ["--playout", "greedy"])
     assert "doesn't have greedy playouts" in capsys.readouterr().err
+
+
+def test_tournaments_set_the_number_of_trees(capsys):
+    command = ["rust", "rust", "--deck", "swarm", "--trees-a", "6"]
+    args = parse_args(command)
+    assert (args.trees_a, args.trees) == (6, None)
+    voter = make_agent("rust", 0, trees=6, iterations=100)
+    assert agent_settings(voter)["trees"] == 6
+    assert describe("rust", voter, "swarm") == "rust (100 it, 6 trees, swarm deck)"
+    assert agent_settings(make_agent("rust", 0))["trees"] == 1
+    assert agent_settings(make_agent("ismcts", 0))["trees"] is None
+    with pytest.raises(SystemExit):
+        parse_args(["rust", "rust", "--deck", "swarm", "--trees", "0"])

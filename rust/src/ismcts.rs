@@ -1,3 +1,4 @@
+use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::actions::Action;
@@ -39,15 +40,28 @@ pub struct IsmctsAgent {
     pub budget: Budget,
     pub exploration: f64,
     pub playout: Playout,
+    /// How many separate trees vote on each move. The budget is for each tree.
+    pub trees: usize,
+    /// How many trees are built at the same time. This changes the speed, not the move.
+    pub cores: usize,
     /// How often the last search tried each move
     pub votes: Vec<(Action, u32)>,
-    /// The tree from the last search, empty if the move was chosen without one
+    /// The tree from the last search. Empty if the move didn't need one, or if several trees voted.
     pub tree: Vec<Node>,
 }
 
 impl IsmctsAgent {
     pub fn new(seed: u64, budget: Budget) -> IsmctsAgent {
-        IsmctsAgent { rng: Rng::new(seed), budget, exploration: EXPLORATION, playout: Playout::Random, votes: Vec::new(), tree: Vec::new() }
+        IsmctsAgent {
+            rng: Rng::new(seed),
+            budget,
+            exploration: EXPLORATION,
+            playout: Playout::Random,
+            trees: 1,
+            cores: 1,
+            votes: Vec::new(),
+            tree: Vec::new(),
+        }
     }
 
     pub fn choose_action(&mut self, state: &GameState, cards: &[Card]) -> Action {
@@ -69,7 +83,11 @@ impl IsmctsAgent {
             }
         }
 
-        self.search(state, cards);
+        if self.trees > 1 {
+            self.search_with_voting(state, cards);
+        } else {
+            self.search(state, cards);
+        }
         let mut best = self.votes[0];
         for &vote in &self.votes {
             if vote.1 > best.1 {
@@ -95,6 +113,46 @@ impl IsmctsAgent {
             self.votes.push((action, tree[child].visits));
         }
         self.tree = tree;
+    }
+
+    /// Build several separate trees, each with its own luck, and add up their votes
+    fn search_with_voting(&mut self, state: &GameState, cards: &[Card]) {
+        // With more trees than cores, each core builds a few in a row, so they have to share the time
+        let trees_per_core = self.trees.div_ceil(self.cores);
+        let budget = match self.budget {
+            Budget::Seconds(seconds) => Budget::Seconds(seconds / trees_per_core as f64),
+            iterations => iterations,
+        };
+
+        let mut voters = Vec::new();
+        for _ in 0..self.trees {
+            let mut voter = IsmctsAgent::new(self.rng.below(1 << 32) as u64, budget);
+            voter.exploration = self.exploration;
+            voter.playout = self.playout;
+            voters.push(voter);
+        }
+
+        // The scope waits here until every core is done
+        thread::scope(|scope| {
+            for share in voters.chunks_mut(trees_per_core) {
+                scope.spawn(move || {
+                    for voter in share {
+                        voter.search(state, cards);
+                        // Only the votes are needed now, and big trees take a lot of memory
+                        voter.tree = Vec::new();
+                    }
+                });
+            }
+        });
+
+        for voter in &voters {
+            for &(action, visits) in &voter.votes {
+                match self.votes.iter_mut().find(|vote| vote.0 == action) {
+                    Some(vote) => vote.1 += visits,
+                    None => self.votes.push((action, visits)),
+                }
+            }
+        }
     }
 
     fn keep_searching(&self, count: u32, start: Instant) -> bool {

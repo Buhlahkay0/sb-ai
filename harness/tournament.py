@@ -21,9 +21,9 @@ MAX_TURNS = 50
 RESULT_COLUMNS = [
     "date", "commit",
     "agent_a", "iterations_a", "seconds_a", "worlds_a", "deck_a",
-    "playout_a", "greedy_chance_a", "cutoff_a", "exploration_a",
+    "playout_a", "greedy_chance_a", "cutoff_a", "exploration_a", "trees_a",
     "agent_b", "iterations_b", "seconds_b", "worlds_b", "deck_b",
-    "playout_b", "greedy_chance_b", "cutoff_b", "exploration_b",
+    "playout_b", "greedy_chance_b", "cutoff_b", "exploration_b", "trees_b",
     "cores", "games", "first_seed",
     "a_wins", "b_wins", "unfinished", "a_win_rate", "margin", "elo_difference",
     "first_player_wins", "average_turns", "seconds_per_game",
@@ -134,6 +134,9 @@ def agent_settings(agent):
         if hasattr(agent, name):
             settings[name] = getattr(agent, name)
     settings["playout"] = getattr(agent, "playout_policy", None)
+    settings["trees"] = None
+    if hasattr(agent, "trees"):
+        settings["trees"] = agent.tree_count()
     if settings["iterations"] is not None:
         settings["seconds"] = None
     if settings["playout"] != "greedy":
@@ -149,6 +152,8 @@ def describe(name, agent, deck):
         parts.append(f"{settings['iterations']} it")
     if settings["seconds"] is not None:
         parts.append(f"{settings['seconds']} s")
+    if settings["trees"] is not None and settings["trees"] > 1:
+        parts.append(f"{settings['trees']} trees")
     if hasattr(agent, "worlds"):
         if settings["worlds"] is None:
             parts.append("auto worlds")
@@ -231,7 +236,7 @@ def save_results(path, names, settings, decks, cores, first_seed, results):
         row[f"seconds_{side}"] = settings[index]["seconds"]
         row[f"worlds_{side}"] = settings[index]["worlds"]
         row[f"deck_{side}"] = decks[index]
-        for setting in ["playout", "greedy_chance", "cutoff", "exploration"]:
+        for setting in ["playout", "greedy_chance", "cutoff", "exploration", "trees"]:
             row[f"{setting}_{side}"] = settings[index][setting]
 
     path = Path(path)
@@ -289,6 +294,7 @@ def parse_args(argv=None):
     add_side_option(parser, "greedy-chance", float, "ISMCTS chance each greedy-playout move is greedy (default 1)")
     add_side_option(parser, "cutoff", int, "ISMCTS turns to play out before judging the position (default: to the end)")
     add_side_option(parser, "exploration", float, f"ISMCTS exploration constant (default {EXPLORATION})")
+    add_side_option(parser, "trees", int, "separate trees that vote on each Rust move (default: one per core)")
     parser.add_argument("--cores", type=int, default=1, help="processes each MCTS move may use (default 1)")
     parser.add_argument("--jobs", type=int, default=1, help="games played at the same time (default 1)")
     parser.add_argument("--first-seed", type=int, default=0, help="seed of the first game (default 0)")
@@ -312,6 +318,9 @@ def parse_args(argv=None):
         deck = side_value(args, "deck", side)
         if "rust" in [args.agent_a, args.agent_b] and not rust_can_play(deck):
             parser.error(f"the Rust agent can't play the {deck} deck yet, so add --deck swarm")
+        trees = side_value(args, "trees", side)
+        if trees is not None and trees < 1:
+            parser.error("--trees must be at least 1")
         playout = side_value(args, "playout", side)
         if getattr(args, f"agent_{side}") == "rust" and playout is not None and playout not in PLAYOUTS_IN_RUST:
             parser.error(f"the Rust agent doesn't have {playout} playouts, so use random or smart")
@@ -338,6 +347,7 @@ def main(argv=None):
             cutoff=side_value(args, "cutoff", side),
             greedy_chance=side_value(args, "greedy_chance", side),
             exploration=side_value(args, "exploration", side),
+            trees=side_value(args, "trees", side),
         )
         makers.append(maker)
         samples.append(maker(0))

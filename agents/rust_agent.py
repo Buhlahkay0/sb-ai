@@ -26,14 +26,21 @@ program_lock = Lock()
 
 
 class RustAgent:
-    """The same search as ISMCTSAgent, but done by the Rust engine. It uses one core."""
+    """The same search as ISMCTSAgent, but done by the Rust engine.
 
-    def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=EXPLORATION, playout_policy="random"):
+    With `trees` above 1, that many separate trees each get the whole budget and vote on the move. `workers` is how
+    many are built at the same time, which changes the speed but not the move. Leave out `trees` for one per worker.
+    """
+
+    def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=EXPLORATION, playout_policy="random",
+                 trees=None, workers=1):
         self.rng = random.Random(seed)
         self.seconds = seconds
         self.iterations = iterations
         self.exploration = exploration
         self.playout_policy = playout_policy
+        self.trees = trees
+        self.workers = workers
 
     def choose_action(self, state):
         answer = self.search(state, self.rng.randrange(2 ** 32))
@@ -48,8 +55,15 @@ class RustAgent:
         position["iterations"] = self.iterations
         position["exploration"] = self.exploration
         position["playout"] = self.playout_policy
+        position["trees"] = self.tree_count()
+        position["cores"] = self.workers
         position["measure_depth"] = measure_depth
         return ask_rust(position)
+
+    def tree_count(self):
+        if self.trees is None:
+            return self.workers
+        return self.trees
 
 
 def ask_rust(position):

@@ -16,7 +16,7 @@ AGENTS = {
 
 
 def make_agent(name, seed, seconds=None, worlds=None, workers=None, iterations=None, playout=None, cutoff=None,
-               greedy_chance=None, exploration=None):
+               greedy_chance=None, exploration=None, trees=None):
     agent = AGENTS[name](seed)
     if seconds is not None and hasattr(agent, "seconds"):
         agent.seconds = seconds
@@ -34,4 +34,6 @@ def make_agent(name, seed, seconds=None, worlds=None, workers=None, iterations=N
         agent.greedy_chance = greedy_chance
     if exploration is not None and hasattr(agent, "exploration"):
         agent.exploration = exploration
+    if trees is not None and hasattr(agent, "trees"):
+        agent.trees = trees
     return agent

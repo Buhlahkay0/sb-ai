@@ -30,7 +30,8 @@ uv pip install --python .venv-pypy/bin/python -r requirements.txt
 process, the original way. In the tournament it's `--cores` (leaving it out means 1).
 
 **Rust** (about 28x faster than PyPy on one core). Choose the `rust` AI, which is `ismcts` written in Rust. It only
-knows the Swarm deck so far, and always uses one core. Build it first, and again whenever the Rust code changes:
+knows the Swarm deck so far. With more than one core, each core builds its own tree and the trees vote on the move.
+Build it first, and again whenever the Rust code changes:
 
 ```bash
 cargo build --release --manifest-path rust/Cargo.toml
@@ -49,3 +50,5 @@ Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` o
 - `--out` adds the match's results as a row in a CSV file.
 - `--playout`, `--greedy-chance`, `--cutoff` and `--exploration` change how `ismcts` searches (also with `-a` or `-b`).
   `rust` only has `--exploration` and the `random` and `smart` playouts.
+- `--trees 6` makes 6 separate `rust` trees vote on each move, and `--iterations` is then for each tree. The move is the
+  same however many cores build them, so `--trees 6 --cores 1 --jobs 6` tests six-core strength.

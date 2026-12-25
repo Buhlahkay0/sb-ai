@@ -34,6 +34,8 @@ fn answer(position: &Value, card_file: &str) -> Value {
     let mut agent = IsmctsAgent::new(position["seed"].as_u64().unwrap(), budget);
     agent.exploration = position["exploration"].as_f64().unwrap();
     agent.playout = Playout::from_name(position["playout"].as_str().unwrap());
+    agent.trees = position["trees"].as_u64().unwrap() as usize;
+    agent.cores = position["cores"].as_u64().unwrap() as usize;
 
     let chosen = agent.choose_action(&state, &cards);
     let mut answer = json!({ "action": describe_action(chosen, &cards), "votes": describe_votes(&agent.votes, &cards) });

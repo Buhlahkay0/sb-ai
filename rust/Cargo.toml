@@ -4,5 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+# Hands out memory much faster when several threads search at once
+mimalloc = "3.7.3"
 # float_roundtrip reads decimals exactly, so card weights match Python's to the last digit
 serde_json = { version = "1", features = ["float_roundtrip"] }
