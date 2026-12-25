@@ -4,7 +4,7 @@ use crate::cards::{Card, CardType};
 use crate::draw::{draw_card, fill_hand, return_to_deck};
 use crate::effects::{Tile, all_tiles, damage_base, find_targets, find_unit, forward, on_board, opponent, spawn_unit};
 use crate::frontline::{frontline, placement_tiles};
-use crate::state::{COLS, GameState, MANA_CAP, TILE_COUNT};
+use crate::state::{COLS, GameState, MANA_CAP, PastMove, TILE_COUNT};
 
 fn movement_order(player: usize) -> [Tile; TILE_COUNT] {
     // Front row first, then left to right
@@ -289,6 +289,7 @@ fn play_card(state: &mut GameState, cards: &[Card], card_index: usize, tile: Opt
     state.players[player_index].mana -= card.cost;
     remove_from_hand(state, player_index, card_index);
     return_to_deck(state, player_index, card_index);
+    state.players[player_index].history.push(PastMove::Play(card_index));
 
     // Spells without a target ignore the tile
     let (row, col) = tile.unwrap_or((0, 0));
@@ -326,6 +327,7 @@ fn cycle(state: &mut GameState, card: usize) {
     remove_from_hand(state, player_index, card);
     draw_card(state, player_index);
     return_to_deck(state, player_index, card);
+    state.players[player_index].history.push(PastMove::Cycle(card));
     state.players[player_index].cycled_this_turn = true;
 }
 

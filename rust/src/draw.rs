@@ -9,11 +9,11 @@ pub struct DeckCard {
     pub weight: f64,
 }
 
-fn next_weight(weight: f64) -> f64 {
+pub fn next_weight(weight: f64) -> f64 {
     weight * 1.6 + 100.0
 }
 
-fn opening_weights(count: usize) -> Vec<f64> {
+pub fn opening_weights(count: usize) -> Vec<f64> {
     let mut weights = Vec::new();
     let mut weight = 1.0;
     for _ in 0..count {
@@ -24,6 +24,7 @@ fn opening_weights(count: usize) -> Vec<f64> {
 }
 
 pub fn setup_deck(state: &mut GameState, player_index: usize, cards: &[usize]) {
+    state.players[player_index].deck_list = cards.to_vec();
     let mut order = cards.to_vec();
     state.rng.shuffle(&mut order);
 
@@ -49,7 +50,7 @@ pub fn draw_card(state: &mut GameState, player_index: usize) {
 }
 
 /// The position in the deck of a random card, where heavier cards are more likely
-fn pick_weighted(rng: &mut Rng, deck: &[DeckCard]) -> usize {
+pub fn pick_weighted(rng: &mut Rng, deck: &[DeckCard]) -> usize {
     let mut total = 0.0;
     for entry in deck {
         total += entry.weight;

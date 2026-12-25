@@ -59,6 +59,21 @@ impl Board {
     }
 }
 
+/// A card that went back into its owner's deck. The other player sees which card was played, but not which was cycled.
+#[derive(Clone, Copy)]
+pub enum PastMove {
+    Play(usize),
+    Cycle(usize),
+}
+
+impl PastMove {
+    pub fn card(self) -> usize {
+        match self {
+            PastMove::Play(card) | PastMove::Cycle(card) => card,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct PlayerState {
     pub base_health: i32,
@@ -66,6 +81,9 @@ pub struct PlayerState {
     pub mana: i32,
     pub hand: Vec<usize>,
     pub deck: Vec<DeckCard>,
+    /// The 12 cards this player brought, which both players know
+    pub deck_list: Vec<usize>,
+    pub history: Vec<PastMove>,
     pub cycled_this_turn: bool,
 }
 
@@ -77,6 +95,8 @@ impl PlayerState {
             mana: max_mana,
             hand: Vec::new(),
             deck: Vec::new(),
+            deck_list: Vec::new(),
+            history: Vec::new(),
             cycled_this_turn: false,
         }
     }
