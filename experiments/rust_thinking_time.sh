@@ -6,7 +6,7 @@ caffeinate -i -w $$ &
 
 run() {
     .venv-pypy/bin/python -m harness.tournament rust rust --iterations-a 43200 --iterations-b 1080000 \
-        --games 100 --deck swarm --jobs 6 --out rust_thinking_time.csv "$@"
+        --exploration 1.4 --playout random --games 100 --deck swarm --jobs 6 --out rust_thinking_time.csv "$@"
 }
 
 run --first-seed 0

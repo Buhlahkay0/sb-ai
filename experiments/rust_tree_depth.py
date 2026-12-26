@@ -20,7 +20,7 @@ There is no option for root voting, because each voting tree is as deep as a nor
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 
-from agents.rust_agent import RustAgent, SharedTreeRustAgent
+from agents.rust_agent import RustAgent
 from engine.rules import apply_action
 from engine.setup import new_game
 
@@ -33,10 +33,8 @@ CORES = 6
 
 def measure(state, exploration, iterations, playout="random", shared=False):
     """The depth of one search, or None if the move was too obvious to need one."""
-    if shared:
-        agent = SharedTreeRustAgent(iterations=iterations, exploration=exploration, playout_policy=playout, workers=CORES)
-    else:
-        agent = RustAgent(iterations=iterations, exploration=exploration, playout_policy=playout)
+    workers = CORES if shared else 1
+    agent = RustAgent(iterations=iterations, exploration=exploration, playout_policy=playout, workers=workers)
     return agent.search(state, 0, measure_depth=True).get("depth")
 
 
@@ -46,7 +44,7 @@ def positions_at_turn(turn, count):
     seed = 0
     while len(positions) < count:
         state = new_game(seed, "swarm")
-        player = RustAgent(seed, iterations=2000)
+        player = RustAgent(seed, iterations=2000, exploration=1.4, playout_policy="random")
         while state.winner is None and state.turn < turn:
             apply_action(state, player.choose_action(state))
         if state.winner is None and measure(state, 1.4, 1) is not None:

@@ -66,13 +66,13 @@ with 200 by 7.
 Match 1 is:
 
 ```
-.venv-pypy/bin/python -m harness.tournament rust_shared rust --deck swarm --cores 6 --seconds 0.55 --playout smart --games 200 --out rust_shared.csv
+.venv-pypy/bin/python -m harness.tournament rust rust --trees-b 6 --exploration 1.4 --deck swarm --cores 6 --seconds 0.55 --playout smart --games 200 --out rust_shared.csv
 ```
 
 The others all start with this:
 
 ```
-.venv-pypy/bin/python -m harness.tournament rust rust --deck swarm --jobs 6
+.venv-pypy/bin/python -m harness.tournament rust rust --exploration 1.4 --deck swarm --jobs 6
 ```
 
 and then add:

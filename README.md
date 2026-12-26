@@ -30,8 +30,8 @@ uv pip install --python .venv-pypy/bin/python -r requirements.txt
 process, the original way. In the tournament it's `--cores` (leaving it out means 1).
 
 **Rust** (about 28x faster than PyPy on one core). Choose the `rust` AI, which is `ismcts` written in Rust.
-With more than one core, each core builds its own tree and the trees vote on the move.
-`rust_shared` is the same AI, but all the cores grow one tree together. Build it first, and again whenever the Rust code changes:
+All the cores grow one tree together, with smart playouts and C = 0.35. Build it first, and again whenever the Rust
+code changes:
 
 ```bash
 cargo build --release --manifest-path rust/Cargo.toml
@@ -39,7 +39,7 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ## Tournament
 
-Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater`, `rust` or `rust_shared`), swapping seats each game. `--help` lists every option.
+Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` or `rust`), swapping seats each game. `--help` lists every option.
 
 ```bash
 .venv/bin/python -m harness.tournament mcts mcts --games 100 --worlds 12 --iterations-a 2000 --iterations-b 4000 --deck swarm --jobs 6 --out results.csv
@@ -49,8 +49,8 @@ Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater`, 
 - `--jobs 6` plays 6 games at once, with the same results as one at a time. It needs `--cores 1`.
 - `--out` adds the match's results as a row in a CSV file.
 - `--playout`, `--greedy-chance`, `--cutoff` and `--exploration` change how `ismcts` searches (also with `-a` or `-b`).
-  `rust` only has `--exploration` and the `random` and `smart` playouts.
-- `--trees 6` makes 6 separate `rust` trees vote on each move, and `--iterations` is then for each tree. The move is the
-  same however many cores build them, so `--trees 6 --cores 1 --jobs 6` tests six-core strength.
-- `rust_shared` needs the real cores, so test it with `--cores 6 --jobs 1`, and use `--seconds` for a fair comparison.
-  The same seed can give different moves, because it depends on which core gets somewhere first.
+  `rust` only has `--exploration` (0.35 unless you set it) and the `smart` (default) and `random` playouts.
+- With `--cores 6`, the same seed can give different `rust` moves, because it depends on which core gets somewhere
+  first.
+- `--trees 6` makes 6 separate `rust` trees vote on each move instead, and `--iterations` is then for each tree. The
+  move is the same however many cores build them, so `--trees 6 --cores 1 --jobs 6` tests six-core voting.

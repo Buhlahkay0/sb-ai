@@ -5,7 +5,7 @@ caffeinate -i -w $$ &
 
 run() {
     .venv-pypy/bin/python -m harness.tournament rust rust --iterations 43200 --exploration-a "$1" --exploration-b 1.4 \
-        --games 400 --deck swarm --jobs 6 --out rust_c_values.csv
+        --playout random --games 400 --deck swarm --jobs 6 --out rust_c_values.csv
 }
 
 run 0.35

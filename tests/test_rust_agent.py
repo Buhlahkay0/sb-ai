@@ -8,8 +8,9 @@ import agents.ismcts_agent
 import agents.mcts_agent
 import agents.rust_agent
 from agents.ismcts_agent import ISMCTSAgent
+from agents.mcts_agent import EXPLORATION
 from agents.registry import make_agent
-from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, SharedTreeRustAgent, visible_position
+from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, visible_position
 from engine.frontline import frontline, frontline_from_board
 from engine.rules import apply_action, legal_actions
 from engine.setup import new_game
@@ -89,7 +90,7 @@ def positions_to_search():
 @needs_rust
 @pytest.mark.parametrize("playout", PLAYOUTS_IN_RUST)
 def test_rust_agent_votes_exactly_like_python(same_luck, playout):
-    agent = RustAgent(iterations=SEARCH_ITERATIONS, playout_policy=playout)
+    agent = RustAgent(iterations=SEARCH_ITERATIONS, exploration=EXPLORATION, playout_policy=playout)
     for seed, state in enumerate(positions_to_search()):
         expected = search_in_python(state, seed, SEARCH_ITERATIONS, playout)
         answer = agent.search(state, seed)
@@ -136,7 +137,6 @@ def test_cores_change_the_speed_but_not_the_votes():
     for cores in [2, 4, 6, 8]:
         assert RustAgent(iterations=2000, trees=6, workers=cores).search(state, 1) == one_core
     assert sum(visits for action, visits in one_core["votes"]) == 12000
-    assert RustAgent(iterations=2000, workers=6).search(state, 1) == one_core
 
 
 @needs_rust
@@ -151,15 +151,15 @@ def test_trees_share_the_time_when_there_are_not_enough_cores():
 def test_one_core_on_a_shared_tree_does_the_normal_search(playout):
     for seed, state in enumerate(positions_to_search()):
         settings = {"iterations": 3000, "exploration": 0.7, "playout_policy": playout}
-        shared = SharedTreeRustAgent(**settings).search(state, seed, measure_depth=True)
-        assert shared == RustAgent(**settings).search(state, seed, measure_depth=True)
+        shared = RustAgent(**settings).search(state, seed, measure_depth=True)
+        assert shared == RustAgent(trees=1, **settings).search(state, seed, measure_depth=True)
 
 
 @needs_rust
 def test_cores_on_a_shared_tree_never_lose_or_repeat_an_iteration():
     state = new_game(4, "swarm")
     for seed in range(20):
-        answer = SharedTreeRustAgent(iterations=5000, workers=6).search(state, seed)
+        answer = RustAgent(iterations=5000, workers=6).search(state, seed)
         assert sum(visits for action, visits in answer["votes"]) == 5000
 
 
@@ -167,8 +167,9 @@ def test_cores_on_a_shared_tree_never_lose_or_repeat_an_iteration():
 def test_a_shared_tree_agrees_with_one_core_on_how_good_moves_are():
     """The cores change the order things happen in, so the votes only have to be close."""
     state = new_game(4, "swarm")
-    alone = dict_of_votes(SharedTreeRustAgent(iterations=60000, workers=1).search(state, 1))
-    together = dict_of_votes(SharedTreeRustAgent(iterations=60000, workers=6).search(state, 1))
+    settings = {"iterations": 60000, "exploration": 1.4, "playout_policy": "random"}
+    alone = dict_of_votes(RustAgent(workers=1, **settings).search(state, 1))
+    together = dict_of_votes(RustAgent(workers=6, **settings).search(state, 1))
     assert together.keys() == alone.keys()
     difference = sum(abs(together[move] - alone[move]) for move in alone)
     assert difference / 60000 < 0.4
@@ -181,7 +182,7 @@ def dict_of_votes(answer):
 @needs_rust
 def test_a_shared_tree_stops_on_time():
     start = time.perf_counter()
-    SharedTreeRustAgent(seconds=0.3, workers=6).search(new_game(4, "swarm"), 1)
+    RustAgent(seconds=0.3, workers=6).search(new_game(4, "swarm"), 1)
     assert 0.25 < time.perf_counter() - start < 0.6
 
 
@@ -241,11 +242,11 @@ def depth_in_python(root):
 @needs_rust
 def test_measured_depth_matches_python(same_luck):
     for seed, state in enumerate(positions_to_search()):
-        python = TreeKeeper(iterations=400, exploration=0.35)
+        python = TreeKeeper(iterations=400, exploration=0.35, playout_policy="random")
         python.rng = RustRandom(seed)
         python.root = None
         python.choose_action(state)
-        agent = RustAgent(iterations=400, exploration=0.35)
+        agent = RustAgent(iterations=400, exploration=0.35, playout_policy="random")
         depth = agent.search(state, seed, measure_depth=True).get("depth")
         if python.root is None:
             assert depth is None
@@ -318,7 +319,7 @@ def test_a_missing_build_says_how_to_build_it(monkeypatch, tmp_path):
 @needs_rust
 @pytest.mark.parametrize("deck", ["starter", "swarm"])
 def test_plays_whole_games_with_both_decks(deck):
-    players = [RustAgent(seed=1, iterations=50), RustAgent(seed=2, iterations=50, playout_policy="smart")]
+    players = [RustAgent(seed=1, iterations=50), RustAgent(seed=2, iterations=50, playout_policy="random")]
     state = new_game(3, deck)
     while state.winner is None:
         apply_action(state, players[state.current_player].choose_action(state))
@@ -345,8 +346,23 @@ def test_tournaments_set_the_number_of_trees(capsys):
         parse_args(["rust", "rust", "--deck", "swarm", "--trees", "0"])
 
 
-def test_the_shared_tree_is_always_one_tree():
-    with pytest.raises(SystemExit):
-        parse_args(["rust_shared", "rust", "--deck", "swarm", "--trees", "6"])
-    parse_args(["rust_shared", "rust", "--deck", "swarm", "--trees-b", "6"])
-    assert agent_settings(make_agent("rust_shared", 0, workers=6))["trees"] == 1
+@needs_rust
+def test_the_defaults_are_a_shared_tree_with_smart_playouts_and_a_low_c(monkeypatch):
+    sent = []
+    ask_rust = agents.rust_agent.ask_rust
+    monkeypatch.setattr(agents.rust_agent, "ask_rust", lambda position: sent.append(position) or ask_rust(position))
+    state = new_game(4, "swarm")
+    make_agent("rust", 0, iterations=100, workers=6).choose_action(state)
+    make_agent("rust", 0, iterations=100, workers=6, trees=6).choose_action(state)
+    assert [(position["shared_tree"], position["trees"]) for position in sent] == [(True, 1), (False, 6)]
+    assert (sent[0]["playout"], sent[0]["exploration"]) == ("smart", 0.35)
+
+    # The Python ISMCTS keeps the settings its results were measured with
+    python = make_agent("ismcts", 0)
+    assert (python.playout_policy, python.exploration) == ("random", 1.4)
+
+
+def test_labels_show_settings_that_are_not_the_defaults():
+    assert describe("rust", make_agent("rust", 0, iterations=100), "swarm") == "rust (100 it, swarm deck)"
+    old = make_agent("rust", 0, iterations=100, playout="random", exploration=1.4)
+    assert describe("rust", old, "swarm") == "rust (100 it, random, exploration 1.4, swarm deck)"

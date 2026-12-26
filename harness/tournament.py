@@ -11,7 +11,7 @@ from pathlib import Path
 from agents.mcts_agent import EXPLORATION
 from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
-from agents.rust_agent import PLAYOUTS_IN_RUST, RUST_AGENTS
+from agents.rust_agent import DEFAULT_EXPLORATION, DEFAULT_PLAYOUT, PLAYOUTS_IN_RUST
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
 
@@ -145,8 +145,9 @@ def agent_settings(agent):
 
 
 def describe(name, agent, deck):
-    """A short label like "mcts (2000 it, 12 worlds, swarm deck)". Playout settings only show when they aren't the defaults."""
+    """A short label like "mcts (2000 it, 12 worlds, swarm deck)". Playouts and C only show when they aren't that agent's defaults."""
     settings = agent_settings(agent)
+    defaults = agent_settings(make_agent(name, 0))
     parts = []
     if settings["iterations"] is not None:
         parts.append(f"{settings['iterations']} it")
@@ -161,11 +162,11 @@ def describe(name, agent, deck):
             parts.append(f"{settings['worlds']} worlds")
     if settings["playout"] == "greedy" and settings["greedy_chance"] != 1:
         parts.append(f"greedy {settings['greedy_chance']}")
-    elif settings["playout"] is not None and settings["playout"] != "random":
+    elif settings["playout"] != defaults["playout"]:
         parts.append(settings["playout"])
     if settings["cutoff"] is not None:
         parts.append(f"cutoff {settings['cutoff']}")
-    if settings["exploration"] is not None and settings["exploration"] != EXPLORATION:
+    if settings["exploration"] != defaults["exploration"]:
         parts.append(f"exploration {settings['exploration']}")
     parts.append(f"{deck} deck")
     return f"{name} ({', '.join(parts)})"
@@ -290,11 +291,13 @@ def parse_args(argv=None):
     add_side_option(parser, "seconds", float, "MCTS thinking time per move")
     add_side_option(parser, "worlds", int, "MCTS guessed worlds per move (leave out for auto)")
     add_side_option(parser, "deck", str, "deck", default=DECK, choices=deck_names())
-    add_side_option(parser, "playout", str, "ISMCTS playout policy (default random)", choices=PLAYOUT_POLICIES)
+    add_side_option(parser, "playout", str, f"ISMCTS playout policy (default random, or {DEFAULT_PLAYOUT} for rust)",
+                    choices=PLAYOUT_POLICIES)
     add_side_option(parser, "greedy-chance", float, "ISMCTS chance each greedy-playout move is greedy (default 1)")
     add_side_option(parser, "cutoff", int, "ISMCTS turns to play out before judging the position (default: to the end)")
-    add_side_option(parser, "exploration", float, f"ISMCTS exploration constant (default {EXPLORATION})")
-    add_side_option(parser, "trees", int, "separate trees that vote on each Rust move (default: one per core)")
+    add_side_option(parser, "exploration", float,
+                    f"ISMCTS exploration constant (default {EXPLORATION}, or {DEFAULT_EXPLORATION} for rust)")
+    add_side_option(parser, "trees", int, "separate trees that vote on each Rust move (default: one shared tree)")
     parser.add_argument("--cores", type=int, default=1, help="processes each MCTS move may use (default 1)")
     parser.add_argument("--jobs", type=int, default=1, help="games played at the same time (default 1)")
     parser.add_argument("--first-seed", type=int, default=0, help="seed of the first game (default 0)")
@@ -319,10 +322,8 @@ def parse_args(argv=None):
         trees = side_value(args, "trees", side)
         if trees is not None and trees < 1:
             parser.error("--trees must be at least 1")
-        if trees is not None and agent == "rust_shared":
-            parser.error("rust_shared always grows one tree, so leave out --trees")
         playout = side_value(args, "playout", side)
-        if agent in RUST_AGENTS and playout is not None and playout not in PLAYOUTS_IN_RUST:
+        if agent == "rust" and playout is not None and playout not in PLAYOUTS_IN_RUST:
             parser.error(f"the Rust agent doesn't have {playout} playouts, so use random or smart")
     return args
 

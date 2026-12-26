@@ -4,7 +4,6 @@ import subprocess
 from pathlib import Path
 from threading import Lock
 
-from agents.mcts_agent import EXPLORATION
 from engine.belief import public_history
 from engine.effects import opponent
 from engine.rules import find_action
@@ -15,9 +14,8 @@ PROGRAM = REPO / "rust" / "target" / "release" / "agent"
 
 # Greedy playouts are only in the Python ISMCTS
 PLAYOUTS_IN_RUST = ["random", "smart"]
-
-# Their names in agents/registry.py
-RUST_AGENTS = ["rust", "rust_shared"]
+DEFAULT_PLAYOUT = "smart"
+DEFAULT_EXPLORATION = 0.35
 
 # The Rust program is started once and reused for every move. The lock keeps two games from talking to it at once.
 program = None
@@ -27,13 +25,15 @@ program_lock = Lock()
 class RustAgent:
     """The same search as ISMCTSAgent, but done by the Rust engine.
 
-    With `trees` above 1, that many separate trees each get the whole budget and vote on the move. `workers` is how
-    many are built at the same time, which changes the speed but not the move. Leave out `trees` for one per worker.
-    """
-    shared_tree = False
+    All the workers grow one tree together, and the budget is for the whole tree. With more than one worker the same
+    seed can give different moves, depending on which worker gets somewhere first.
 
-    def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=EXPLORATION, playout_policy="random",
-                 trees=None, workers=1):
+    Setting `trees` builds that many separate trees instead, which each get the whole budget and vote on the move.
+    `workers` is then how many are built at the same time, which changes the speed but not the move.
+    """
+
+    def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=DEFAULT_EXPLORATION,
+                 playout_policy=DEFAULT_PLAYOUT, trees=None, workers=1):
         self.rng = random.Random(seed)
         self.seconds = seconds
         self.iterations = iterations
@@ -57,25 +57,14 @@ class RustAgent:
         position["playout"] = self.playout_policy
         position["trees"] = self.tree_count()
         position["cores"] = self.workers
-        position["shared_tree"] = self.shared_tree
+        position["shared_tree"] = self.trees is None
         position["measure_depth"] = measure_depth
         return ask_rust(position)
 
     def tree_count(self):
         if self.trees is None:
-            return self.workers
+            return 1
         return self.trees
-
-
-class SharedTreeRustAgent(RustAgent):
-    """All the workers grow one tree together, instead of a tree each. The budget is for the whole tree.
-
-    With more than one worker the same seed can give different moves, depending on which worker gets somewhere first.
-    """
-    shared_tree = True
-
-    def tree_count(self):
-        return 1
 
 
 def ask_rust(position):
