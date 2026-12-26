@@ -15,6 +15,21 @@ Then start the game server and the web interface in two terminals, and open http
 npm --prefix web run dev
 ```
 
+### Decks
+
+Each JSON file in `data/decks` shows up in the menu. A deck is any 12 finished cards from `data/all_cards.json`, and it
+can set levels for its cards:
+
+```json
+{
+    "name": "My deck",
+    "cards": ["doppelbocks:3", "gifted_recruits", "..."]
+}
+```
+
+Here Doppelbocks is always level 3, and Gifted Recruits uses the card level picked in the menu. The Python engine only
+has the cards in `data/cards.json`, so decks with other cards don't work in the tournament.
+
 ## Speed switches
 
 Both can be turned off on their own. These are for the tournament, and the web game only uses Rust.

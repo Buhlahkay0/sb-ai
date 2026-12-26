@@ -5,6 +5,8 @@ What we've tested so far, all AI against AI with the Swarm deck. What to run nex
 - **A won** shows how far off it could be from luck alone. **Clear?** is Yes when 50% is outside that range.
 - Sizes are iterations per action. "6 x 43,200" is six voting trees of 43,200 each.
 - Unless it says otherwise: random playouts, C = 1.4, one tree, and the same size for both sides.
+- Everything here was played before Demotivating Strike (now 8 damage) and Razor-Sharp Lynxes (now 6 strength, gains 3)
+  were updated on Dec 26.
 
 ## What we've learned
 

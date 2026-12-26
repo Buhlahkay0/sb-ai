@@ -14,7 +14,7 @@ use stormbound::json::{card_list, describe_action, describe_board, describe_card
 use stormbound::playouts::Playout;
 use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
-use stormbound::state::{BASE_HEALTH, GameState};
+use stormbound::state::GameState;
 
 enum Player {
     Human,
@@ -26,6 +26,8 @@ struct Game {
     state: GameState,
     cards: Vec<Card>,
     players: Vec<Player>,
+    /// What both bases start with
+    base_health: i32,
     /// The human's seat, or None when two AIs play. Then whoever is watching sees both hands.
     human: Option<usize>,
 }
@@ -61,14 +63,16 @@ impl Game {
         let seed = setup["seed"].as_u64().unwrap();
         let mut state = GameState::new(setup["first_player"].as_u64().unwrap() as usize, Rng::new(seed));
         state.events = Some(Vec::new());
+        let base_health = setup["base_health"].as_i64().unwrap() as i32;
         let mut players = Vec::new();
         for seat in 0..2 {
+            state.players[seat].base_health = base_health;
             setup_deck(&mut state, seat, &card_list(&setup["decks"][seat], &cards));
             // The game itself uses the first seed
             players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64, setup));
         }
         let human = players.iter().position(|player| matches!(player, Player::Human));
-        Game { state, cards, players, human }
+        Game { state, cards, players, base_health, human }
     }
 
     fn start(&mut self) -> Value {
@@ -187,7 +191,7 @@ impl Game {
             "current_player": state.current_player,
             "turn": state.turn,
             "winner": state.winner,
-            "max_base_health": BASE_HEALTH,
+            "max_base_health": self.base_health,
             "legal_actions": actions,
         })
     }

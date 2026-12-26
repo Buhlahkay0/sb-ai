@@ -1,12 +1,11 @@
+import json
 import random
 import subprocess
 
 import pytest
 
 import server
-from engine.cards import load_cards
-from engine.setup import DATA_FOLDER, load_deck
-from server import CARD_FILE, MAX_GAMES, app, games
+from server import MAX_GAMES, app, games, load_deck
 from tests.test_rust_engine import REPO, cargo_path
 
 pytestmark = pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
@@ -44,16 +43,16 @@ def test_decks_are_listed():
     client = app.test_client()
     data = client.get("/api/decks").get_json()
     assert "starter" in data["decks"]
+    assert "test" not in data["decks"]
     assert data["default"] == "starter"
 
 
 def test_each_side_gets_the_chosen_deck():
     client = app.test_client()
-    data = client.post("/api/games", json={"mode": "ai_vs_ai", "decks": ["test", "starter"]}).get_json()
-    assert data["decks"] == ["test", "starter"]
-    for player, expected in zip(data["state"]["players"], ["test", "starter"]):
-        deck = load_deck(DATA_FOLDER / "decks" / f"{expected}.json", load_cards(CARD_FILE))
-        assert set(player["hand"]) <= set(deck)
+    data = client.post("/api/games", json={"mode": "ai_vs_ai", "decks": ["swarm", "starter"]}).get_json()
+    assert data["decks"] == ["swarm", "starter"]
+    for player, deck in zip(data["state"]["players"], ["swarm", "starter"]):
+        assert set(player["hand"]) <= set(load_deck(deck, 5))
 
 
 def test_bad_decks_are_rejected():
@@ -72,7 +71,7 @@ def test_unknown_mode_is_rejected():
 
 def test_illegal_move_is_rejected():
     client, data = start("human_vs_ai")
-    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "play", "card_id": "recruits_1", "row": 0, "col": 0})
+    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "play", "card_id": "felflares:1", "row": 0, "col": 0})
     assert response.status_code == 400
     assert response.get_json()["error"] == "That move isn't allowed"
 
@@ -116,16 +115,16 @@ def test_unknown_game_is_404():
 
 def test_cards_include_unit_type():
     client, data = start("human_vs_ai")
-    assert data["state"]["cards"]["felflares_lvl1"]["unit_type"] == ["Frostling"]
-    assert data["state"]["cards"]["gifted_recruits_lvl1"]["unit_type"] == ["Knight"]
+    assert data["state"]["cards"]["felflares:1"]["unit_type"] == ["Frostling"]
+    assert data["state"]["cards"]["gifted_recruits:1"]["unit_type"] == ["Knight"]
 
 
 def test_cards_say_which_abilities_can_still_trigger():
     client, data = start("human_vs_ai")
     cards = data["state"]["cards"]
-    assert cards["green_prototypes_lvl1"]["trigger"] == "death"
+    assert cards["green_prototypes:1"]["trigger"] == "death"
     # Felflares' ability only happens when it's played, so there's nothing left to show on the board
-    assert cards["felflares_lvl1"]["trigger"] is None
+    assert cards["felflares:1"]["trigger"] is None
 
 
 def test_events_carry_board_snapshots():
@@ -279,3 +278,69 @@ def test_a_missing_build_says_how_to_build_it(monkeypatch, tmp_path):
     response = app.test_client().post("/api/games", json={"mode": "human_vs_ai"})
     assert response.status_code == 500
     assert "cargo build" in response.get_json()["error"]
+
+
+@pytest.fixture
+def my_deck(monkeypatch, tmp_path):
+    """Writes a deck called mine, filled up to 12 cards with Gifted Recruits."""
+    (tmp_path / "decks").mkdir()
+    monkeypatch.setattr(server, "DATA_FOLDER", tmp_path)
+    monkeypatch.setattr(server, "deck_names", lambda: ["mine"])
+
+    def write(cards, size=12):
+        cards = cards + ["gifted_recruits"] * (size - len(cards))
+        (tmp_path / "decks" / "mine.json").write_text(json.dumps({"name": "Mine", "cards": cards}))
+
+    return write
+
+
+def start_mine(**settings):
+    return app.test_client().post("/api/games", json={"mode": "ai_vs_ai", "decks": ["mine", "mine"], **settings})
+
+
+def test_cards_use_the_level_from_the_page_unless_the_deck_says_otherwise(my_deck):
+    my_deck(["doppelbocks:3"])
+    cards = start_mine(card_level=2).get_json()["state"]["cards"]
+    # Doppelbocks spawns a Satyr token, which doesn't have a level
+    assert set(cards) == {"doppelbocks:3", "gifted_recruits:2", "token_satyrs"}
+    assert cards["gifted_recruits:2"]["strength"] == 2
+    assert (cards["gifted_recruits:2"]["level"], cards["doppelbocks:3"]["level"]) == (2, 3)
+
+
+def test_cards_are_level_five_unless_told_otherwise(my_deck):
+    my_deck([])
+    assert set(start_mine().get_json()["state"]["cards"]) == {"gifted_recruits:5"}
+
+
+def test_the_starter_deck_is_always_level_one():
+    assert all(card_id.endswith(":1") for card_id in load_deck("starter", 4))
+
+
+def test_base_health_is_for_both_players():
+    client = app.test_client()
+    state = client.post("/api/games", json={"mode": "ai_vs_ai", "base_health": 7}).get_json()["state"]
+    assert [player["base_health"] for player in state["players"]] == [7, 7]
+    assert state["max_base_health"] == 7
+    assert client.post("/api/games", json={"mode": "ai_vs_ai"}).get_json()["state"]["max_base_health"] == 20
+
+
+@pytest.mark.parametrize("settings", [{"card_level": 0}, {"card_level": 6}, {"card_level": "x"}, {"base_health": 0},
+                                      {"base_health": 101}, {"base_health": 2.5}])
+def test_bad_levels_and_base_health_are_rejected(settings):
+    response = app.test_client().post("/api/games", json={"mode": "ai_vs_ai", **settings})
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("cards, size, problem", [
+    (["made_up"], 12, "unknown card: made_up"),
+    (["token_satyrs"], 12, "unknown card: token_satyrs"),
+    (["doppelbocks:6"], 12, "level from 1 to 5 for doppelbocks, not 6"),
+    (["doppelbocks:"], 12, "level from 1 to 5"),
+    (["archdruid_earyn"], 12, "isn't in the Rust engine yet"),
+    ([], 11, "has 11 cards, but it needs 12"),
+])
+def test_a_broken_deck_file_says_what_is_wrong(my_deck, cards, size, problem):
+    my_deck(cards, size)
+    response = start_mine()
+    assert response.status_code == 400
+    assert problem in response.get_json()["error"]

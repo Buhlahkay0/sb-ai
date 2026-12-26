@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+
+import pytest
 
 from agents.random_agent import RandomAgent
 from engine.actions import Action
@@ -7,7 +10,8 @@ from engine.rules import apply_action, end_turn, legal_actions
 from engine.setup import new_game
 from engine.state import BASE_HEALTH, GameState, Unit
 
-CARDS = load_cards(Path(__file__).parent.parent / "data" / "cards.json")
+DATA = Path(__file__).parent.parent / "data"
+CARDS = load_cards(DATA / "cards.json")
 
 
 def make_state(hand):
@@ -91,7 +95,7 @@ def test_lynxes_without_a_bordering_enemy_gain_speed():
     play(state, "razor_sharp_lynxes", 4, 1)
     lynxes = state.board.get(2, 1)
     assert lynxes.card_id == "razor_sharp_lynxes"
-    assert lynxes.strength == 7
+    assert lynxes.strength == 6
 
 
 def test_mischiefs_damage_the_enemy_base():
@@ -133,7 +137,7 @@ def test_demotivating_strike_disables_a_survivor():
     bucks = add(state, 1, 1, 1, "bucks_of_wasteland", 14)
     friend = add(state, 0, 3, 1, "gifted_recruits", 5)
     play(state, "demotivating_strike", 1, 1)
-    assert bucks.strength == 7
+    assert bucks.strength == 6
     assert bucks.disabled
     assert friend.strength == 5
 
@@ -147,7 +151,7 @@ def test_broken_truce_can_only_target_18_strength_or_less():
 
 def test_broken_truce_spreads_spare_damage_and_hurts_your_base():
     state = make_state(["broken_truce"])
-    add(state, 1, 1, 1, "heroic_soldiers_lvl1", 7)
+    add(state, 1, 1, 1, "heroic_soldiers:1", 7)
     add(state, 0, 1, 1, "gifted_recruits", 3)
     add(state, 2, 1, 0, "gifted_recruits", 5)
     far = add(state, 3, 3, 0, "gifted_recruits", 5)
@@ -184,11 +188,11 @@ def test_pillars_of_doom_hit_the_base_before_units_move():
 
 
 def test_bucks_give_survived_spell_damage_to_two_other_friendly_units():
-    state = make_state(["execution_lvl1"])
+    state = make_state(["execution:1"])
     add(state, 1, 1, 1, "bucks_of_wasteland", 14)
     friends = [add(state, 0, 0, 1, "gifted_recruits", 1), add(state, 0, 2, 1, "gifted_recruits", 1),
                add(state, 0, 3, 1, "gifted_recruits", 1)]
-    play(state, "execution_lvl1", 1, 1)
+    play(state, "execution:1", 1, 1)
     strengths = []
     for friend in friends:
         strengths.append(friend.strength)
@@ -216,3 +220,19 @@ def test_swarm_games_finish():
                 apply_action(state, agents[state.current_player].choose_action(state))
                 actions += 1
             assert state.winner is not None
+
+
+@pytest.mark.parametrize("deck, level", [("starter", 1), ("swarm", 5)])
+def test_tournament_cards_match_the_full_card_set(deck, level):
+    """The Python engine has its own card file, so make sure it doesn't fall behind when a card gets updated."""
+    ours = json.loads((DATA / "cards.json").read_text())
+    full_set = json.loads((DATA / "all_cards.json").read_text())
+    # Not the ability's text, because the two files name spawned units differently
+    numbers = ["type", "cost", "strength", "movement", "ability_id", "amount", "second_amount", "target",
+               "target_max_strength"]
+    for card_id in json.loads((DATA / "decks" / f"{deck}.json").read_text())["cards"]:
+        for field in numbers:
+            expected = full_set[card_id.split(":")[0]].get(field)
+            if isinstance(expected, list):
+                expected = expected[level - 1]
+            assert ours[card_id].get(field) == expected, f"{card_id} has the wrong {field}"

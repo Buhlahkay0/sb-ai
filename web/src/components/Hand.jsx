@@ -1,12 +1,12 @@
 // Units show their unit type. Spells and structures show what kind of card they are.
 export function cardTypeText(card) {
   if (card.card_type === 'unit') {
-    return Array.isArray(card.unit_type) ? card.unit_type.join(' ') : card.unit_type
+    return card.unit_type.join(' ')
   }
   return card.card_type === 'spell' ? 'Spell' : 'Structure'
 }
 
-export default function Hand({ hand, cards, actions, selectedIndex, disabled, onSelect, onCycle }) {
+export default function Hand({ hand, cards, actions, selectedIndex, disabled, onSelect, onCycle, onInspect }) {
   return (
     <div className="hand">
       {hand.map((cardId, index) => {
@@ -36,9 +36,10 @@ export default function Hand({ hand, cards, actions, selectedIndex, disabled, on
                 {card.card_type === 'spell' && <span className="card-ability">{card.ability}</span>}
               </span>
             </button>
-            <button className="cycle" disabled={disabled || !cyclable} onClick={() => onCycle(cardId)}>
-              Cycle
-            </button>
+            <div className="card-buttons">
+              <button disabled={disabled || !cyclable} onClick={() => onCycle(cardId)}>Cycle</button>
+              <button onClick={() => onInspect(cardId)}>Info</button>
+            </div>
           </div>
         )
       })}

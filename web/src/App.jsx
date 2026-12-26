@@ -17,6 +17,7 @@ export default function App() {
   const [log, setLog] = useState([])
   const [selectedIndex, setSelectedIndex] = useState(null)
   const [inspectedUnit, setInspectedUnit] = useState(null)
+  const [inspectedCard, setInspectedCard] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState(false)
@@ -29,6 +30,11 @@ export default function App() {
   const [playerTwo, setPlayerTwo] = useState('random')
   const [thinkTime, setThinkTime] = useState(1)
   const [cores, setCores] = useState(6)
+
+  // These two are the same for both players
+  const [baseHealth, setBaseHealth] = useState(20)
+  const [cardLevel, setCardLevel] = useState('5')
+
   const [humanFirst, setHumanFirst] = useState('random')
   const [spectateFirst, setSpectateFirst] = useState('random')
 
@@ -119,6 +125,8 @@ export default function App() {
       settings.first_player = Number(firstPlayer)
     }
     settings.workers = Number(cores)
+    settings.base_health = Number(baseHealth)
+    settings.card_level = Number(cardLevel)
     try {
       const data = await createGame(settings)
       setGame(data)
@@ -127,6 +135,7 @@ export default function App() {
       setShownEvent(null)
       setSelectedIndex(null)
       setInspectedUnit(null)
+      setInspectedCard(null)
       setPlaying(false)
       startPlayback(data)
     } catch (err) {
@@ -210,6 +219,23 @@ export default function App() {
           <button onClick={() => startGame('ai_vs_ai')}>Watch</button>
         </div>
         <div className="menu-option">
+          <h2>Settings</h2>
+          <label>
+            Base health
+            <input
+              type="number"
+              min="1"
+              max="100"
+              step="1"
+              value={baseHealth}
+              onChange={event => setBaseHealth(event.target.value)}
+            />
+          </label>
+          <OptionPicker label="Card level" value={cardLevel} names={['1', '2', '3', '4', '5']} onChange={setCardLevel} />
+          <span className="hint">
+            Both are the same for each player. A card with its own level in the deck file, like "doppelbocks:3", keeps
+            that level.
+          </span>
           <label>
             AI thinking time
             <input
@@ -398,6 +424,7 @@ export default function App() {
                 selectedIndex={selectedIndex}
                 disabled={!myTurn || busy}
                 onSelect={selectCard}
+                onInspect={setInspectedCard}
                 onCycle={cardId => act({ kind: 'cycle', card_id: cardId })}
               />
               <div className="turn-controls">
@@ -436,6 +463,9 @@ export default function App() {
         <MoveLog log={log} seed={game.seed} />
       </main>
 
+      {inspectedCard !== null && (
+        <CardDetails card={state.cards[inspectedCard]} onClose={() => setInspectedCard(null)} />
+      )}
       {inspectedUnit !== null && (
         <CardDetails
           card={state.cards[inspectedUnit.card_id]}

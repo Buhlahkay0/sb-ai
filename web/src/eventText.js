@@ -22,10 +22,17 @@ function verb(word, player, mode) {
   return playerName(player, mode) === 'You' ? word : word + 's'
 }
 
+const LOST_STATUS = {
+  vitalize: 'is no longer vitalized',
+  poison: 'is no longer poisoned',
+  freeze: 'thaws',
+  confuse: 'is no longer confused',
+  disable: 'gets its ability back',
+}
+
 export function eventText(event, cards, mode) {
   const who = playerName(event.player, mode)
   const whose = possessive(event.player, mode)
-  const other = event.player === 0 ? 1 : 0
   let card = ''
   if (event.card_id) {
     card = cards[event.card_id].name
@@ -44,7 +51,9 @@ export function eventText(event, cards, mode) {
     }
     case 'attack': {
       const target = cards[event.target_card_id].name
-      return `${whose} ${card} attacks ${lowerPossessive(other, mode)} ${target}`
+      // A confused unit can attack its own side
+      const { owner } = event.board.flat().find(unit => unit !== null && unit.id === event.target)
+      return `${whose} ${card} attacks ${lowerPossessive(owner, mode)} ${target}`
     }
     case 'die':
       return `${whose} ${card} dies`
@@ -58,6 +67,16 @@ export function eventText(event, cards, mode) {
       return `${whose} ${card} is destroyed`
     case 'strengthen':
       return `${whose} ${card} gains ${event.amount} strength`
+    case 'lose_strength':
+      return `${whose} ${card} loses ${event.amount} strength`
+    case 'poison':
+      return `${whose} ${card} is poisoned`
+    case 'freeze':
+      return `${whose} ${card} is frozen`
+    case 'confuse':
+      return `${whose} ${card} is confused`
+    case 'lose_status':
+      return `${whose} ${card} ${LOST_STATUS[event.status]}`
     case 'vitalize':
       return `${whose} ${card} is vitalized`
     case 'spawn':
@@ -68,6 +87,12 @@ export function eventText(event, cards, mode) {
       return `${whose} ${card} loses its ability`
     case 'base_damage':
       return `${possessive(event.target_player, mode)} base takes ${event.amount} damage`
+    case 'base_strengthen':
+      return `${whose} base gains ${event.amount} health`
+    case 'gain_mana':
+      return `${who} ${verb('gain', event.player, mode)} ${event.amount} mana`
+    case 'lose_mana':
+      return `${who} ${verb('lose', event.player, mode)} ${event.amount} mana`
     case 'cycle':
       return `${who} ${verb('cycle', event.player, mode)} ${card || 'a card'}`
     case 'game_over':

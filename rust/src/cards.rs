@@ -82,6 +82,7 @@ impl Amount {
 pub struct Card {
     /// Includes the level if it has one, like "doppelbocks:3"
     pub card_id: String,
+    pub level: Option<usize>,
     pub name: String,
     pub faction: String,
     /// The ability as it's written on the card. Empty if there isn't one.
@@ -120,7 +121,7 @@ impl Card {
 /// Load the cards a game needs, and any cards they spawn. Everywhere else, a card is its position in this list,
 /// because comparing numbers is much faster than comparing text.
 ///
-/// Cards from all_cards.json need a level, like "doppelbocks:3". Cards from cards.json don't have levels.
+/// Cards from all_cards.json need a level, like "doppelbocks:3". Cards from cards.json only come in one level.
 pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
     let text = fs::read_to_string(path).expect("could not read the card file");
     let data: Value = serde_json::from_str(&text).expect("the card file is not valid JSON");
@@ -140,7 +141,7 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
     let mut cards = Vec::new();
     for card_id in &all_ids {
         let (name, level) = split_level(card_id);
-        let info = &data[name];
+        let info = card_info(&data, card_id);
         let at_level = |field: &str| pick_level(&info[field], level, card_id);
         let card_type = match info["type"].as_str() {
             Some("unit") => CardType::Unit,
@@ -153,6 +154,7 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
         }
         cards.push(Card {
             card_id: card_id.clone(),
+            level,
             name: info["name"].as_str().unwrap().to_string(),
             faction: info["faction"].as_str().unwrap().to_string(),
             text: at_level("ability").as_str().unwrap_or("").to_string(),
@@ -175,10 +177,17 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
     cards
 }
 
+/// all_cards.json lists each card once with all its levels. cards.json lists some cards by their full ID, like
+/// "felflares:1", and that's the only level it has.
+fn card_info<'a>(data: &'a Value, card_id: &str) -> &'a Value {
+    let (name, _) = split_level(card_id);
+    data.get(card_id).unwrap_or(&data[name])
+}
+
 /// The card this one spawns. It has the same level as this card, unless it's a token or the file gives it a level.
 fn spawn_id(data: &Value, card_id: &str) -> Option<String> {
-    let (name, level) = split_level(card_id);
-    let spawn = data[name]["spawn"].as_str()?;
+    let (_, level) = split_level(card_id);
+    let spawn = card_info(data, card_id)["spawn"].as_str()?;
     match level {
         Some(level) if !spawn.contains(':') && data[spawn]["token"].is_null() => Some(format!("{spawn}:{level}")),
         _ => Some(spawn.to_string()),

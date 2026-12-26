@@ -50,11 +50,15 @@ pub fn describe_card(card: &Card) -> Value {
         Some(Trigger::Death) => Some("death"),
         Some(Trigger::TurnStart) => Some("turn_start"),
         Some(Trigger::Survive) => Some("survive"),
-        _ => None,
+        Some(Trigger::BeforeMove) => Some("before_move"),
+        Some(Trigger::BeforeAttack) => Some("before_attack"),
+        Some(Trigger::AfterAttack) => Some("after_attack"),
+        Some(Trigger::Play | Trigger::Spell) | None => None,
     };
     let unit_types: Vec<String> = card.unit_types.iter().map(|unit_type| format!("{unit_type:?}")).collect();
     json!({
         "card_id": card.card_id,
+        "level": card.level,
         "name": card.name,
         "card_type": card_type,
         "cost": card.cost,
