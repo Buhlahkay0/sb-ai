@@ -1,12 +1,15 @@
-use crate::abilities::{Ability, Trigger, use_ability};
+use crate::abilities::{Trigger, use_ability};
 use crate::actions::Action;
 use crate::cards::{Card, CardType};
 use crate::draw::{draw_card, fill_hand, return_to_deck};
-use crate::effects::{Tile, all_tiles, damage_base, find_targets, find_unit, forward, on_board, opponent, spawn_unit};
+use crate::effects::{
+    Tile, all_tiles, damage_base, deal_damage, find_targets, find_unit, forward, give_strength, on_board, opponent,
+    pick_random, spawn_unit,
+};
 use crate::frontline::{frontline, placement_tiles};
 use crate::state::{COLS, GameState, MANA_CAP, PastMove, TILE_COUNT};
 
-fn movement_order(player: usize) -> [Tile; TILE_COUNT] {
+pub fn movement_order(player: usize) -> [Tile; TILE_COUNT] {
     // Front row first, then left to right
     let mut order = all_tiles();
     if player == 1 {
@@ -35,65 +38,182 @@ fn start_turn(state: &mut GameState, cards: &[Card]) {
 
 /// Abilities like Pillars of Doom's happen at the start of their owner's turn, before anything moves
 fn run_turn_start_abilities(state: &mut GameState, cards: &[Card], player: usize) {
+    let first_new_id = state.next_unit_id;
     for (row, col) in movement_order(player) {
         if state.winner.is_some() {
             return;
         }
         if let Some(unit) = state.board.get(row, col) {
-            if unit.owner == player && !unit.disabled {
-                run_ability(state, cards, Trigger::TurnStart, unit.card, player, row, col);
+            // A new Temple of Life waits until next turn
+            if unit.owner == player && unit.can_use_ability() && unit.unit_id < first_new_id {
+                run_ability(state, cards, Trigger::TurnStart, unit.card, player, row, col, None);
             }
         }
     }
 }
 
 fn move_units(state: &mut GameState, cards: &[Card], player: usize) {
-    // Only units already on the board when movement starts get to move. Units spawned along the way wait.
-    let mut movers = Vec::new();
+    let first_new_id = state.next_unit_id;
+    let mut moved_sideways = Vec::new();
     for (row, col) in movement_order(player) {
-        if let Some(unit) = state.board.get(row, col) {
-            if unit.owner == player && cards[unit.card].card_type != CardType::Structure {
-                movers.push((row, col, unit.unit_id));
-            }
-        }
-    }
-
-    for (row, col, unit_id) in movers {
         if state.winner.is_some() {
             return;
         }
-        // Skip units that died before their turn to move
-        if !state.board.has_unit(row, col, unit_id) {
+        let Some(unit) = state.board.get(row, col) else {
+            continue;
+        };
+        if unit.owner != player || cards[unit.card].card_type == CardType::Structure {
             continue;
         }
-        let unit = state.board.unit_mut(row, col);
-        if unit.vitalized {
-            unit.strength += 1;
+        // Units spawned along the way wait until next turn, except Project PH03-NIX, which comes back as itself
+        let respawned = cards[unit.card].spawn == Some(unit.card);
+        if unit.unit_id >= first_new_id && !respawned {
+            continue;
         }
-        move_forward(state, cards, row, col);
+        // A confused unit can end up on a tile that comes later in the order
+        if moved_sideways.contains(&unit.unit_id) {
+            continue;
+        }
+        if unit.vitalized {
+            give_strength(state, row, col, 1);
+        }
+        if unit.poisoned {
+            deal_damage(state, row, col, 1);
+            resolve_deaths(state, cards);
+            run_survive_abilities(state, cards);
+            if state.winner.is_some() || !state.board.has_unit(row, col, unit.unit_id) {
+                continue;
+            }
+        }
+        let steps = 1 + take_extra_movement(state, row, col);
+        if unit.frozen {
+            miss_move(state, row, col);
+            continue;
+        }
+        let (mut new_row, mut new_col) = (row, col);
+        for _ in 0..steps {
+            if !prepare_to_move(state, cards, new_row, new_col, false) {
+                break;
+            }
+            match take_step(state, cards, new_row, new_col, false) {
+                Some(tile) => (new_row, new_col) = tile,
+                None => break,
+            }
+        }
+        if new_row == row && new_col != col {
+            moved_sideways.push(unit.unit_id);
+        }
     }
 }
 
-fn move_forward(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
+/// The extra steps a unit was given. They only last for one move.
+fn take_extra_movement(state: &mut GameState, row: i32, col: i32) -> i32 {
+    std::mem::take(&mut state.board.unit_mut(row, col).extra_movement) as i32
+}
+
+/// A frozen unit stays where it is and thaws. That uses up its confusion too.
+fn miss_move(state: &mut GameState, row: i32, col: i32) {
+    let unit = state.board.unit_mut(row, col);
+    unit.frozen = false;
+    unit.confused = false;
+}
+
+/// Where a unit goes next, or None if it's blocked or frozen. An enemy on that tile gets attacked, and so does the
+/// enemy base when the tile is off the board. Only units that were just played can attack to the side.
+fn next_tile(state: &GameState, row: i32, col: i32, just_played: bool) -> Option<Tile> {
     let unit = state.board.get(row, col).unwrap();
-    let next_row = row + forward(unit.owner);
-
-    if !on_board(next_row, col) {
-        attack_base(state, cards, row, col);
-        return;
+    if unit.frozen {
+        return None;
     }
-
-    match state.board.get(next_row, col) {
-        None => move_unit(state, row, col, next_row, col),
-        Some(target) => {
-            if target.owner != unit.owner {
-                fight(state, cards, row, col, next_row, col);
+    let player = unit.owner;
+    let front = (row + forward(player), col);
+    if !on_board(front.0, front.1) || is_enemy(state, front.0, front.1, player) {
+        return Some(front);
+    }
+    if just_played {
+        for side in [inward(col), outward(col)] {
+            if is_enemy(state, row, side, player) {
+                return Some((row, side));
             }
         }
     }
+    if state.board.get(front.0, front.1).is_none() { Some(front) } else { None }
 }
 
-/// Returns true if the attacker won and moved onto the defender's tile
+/// Left or right at random, or the only way there is at the edge of the board
+fn random_side(state: &mut GameState, row: i32, col: i32) -> Option<Tile> {
+    let mut sides = vec![(row, col - 1), (row, col + 1)];
+    sides.retain(|&(row, col)| on_board(row, col));
+    pick_random(&mut state.rng, &sides)
+}
+
+/// Move or attack once. Returns the unit's new tile, or None if it can't go any further.
+fn take_step(state: &mut GameState, cards: &[Card], row: i32, col: i32, just_played: bool) -> Option<Tile> {
+    let unit = state.board.unit_mut(row, col);
+    let (next_row, next_col) = if unit.confused && !unit.frozen {
+        // One step uses up the confusion. A confused unit attacks anything in its way, even its own side.
+        unit.confused = false;
+        random_side(state, row, col)?
+    } else {
+        next_tile(state, row, col, just_played)?
+    };
+    if !on_board(next_row, next_col) {
+        attack_base(state, cards, row, col);
+        return None;
+    }
+    if state.board.get(next_row, next_col).is_none() {
+        move_unit(state, row, col, next_row, next_col);
+        return Some((next_row, next_col));
+    }
+    if attack(state, cards, row, col, next_row, next_col) { Some((next_row, next_col)) } else { None }
+}
+
+/// Use a unit's "before moving" ability. Returns true if the unit can still move afterwards.
+fn prepare_to_move(state: &mut GameState, cards: &[Card], row: i32, col: i32, just_played: bool) -> bool {
+    let unit = state.board.get(row, col).unwrap();
+    // Confused units always have somewhere to go
+    let blocked = !unit.confused && next_tile(state, row, col, just_played).is_none();
+    if unit.frozen || blocked {
+        return false;
+    }
+    run_unit_ability(state, cards, Trigger::BeforeMove, row, col, None);
+    if state.winner.is_some() || !state.board.has_unit(row, col, unit.unit_id) {
+        return false;
+    }
+    if state.board.get(row, col).unwrap().frozen {
+        // The ability froze the unit itself, like Erratic Neglects' can
+        miss_move(state, row, col);
+        return false;
+    }
+    true
+}
+
+/// Attack the unit or structure on another tile. Returns true if the attacker won and moved there.
+fn attack(state: &mut GameState, cards: &[Card], row: i32, col: i32, target_row: i32, target_col: i32) -> bool {
+    let attacker = state.board.get(row, col).unwrap();
+    let defender = state.board.get(target_row, target_col).unwrap();
+
+    run_unit_ability(state, cards, Trigger::BeforeAttack, row, col, Some((target_row, target_col)));
+    if state.winner.is_some() || !state.board.has_unit(row, col, attacker.unit_id) {
+        return false;
+    }
+    if !state.board.has_unit(target_row, target_col, defender.unit_id) {
+        // The ability already killed the defender, so there's nothing left to fight
+        if state.board.get(target_row, target_col).is_some() {
+            return false;
+        }
+        move_unit(state, row, col, target_row, target_col);
+        return true;
+    }
+
+    let moved = fight(state, cards, row, col, target_row, target_col);
+    if let Some((row, col)) = find_unit(state, attacker.unit_id) {
+        run_unit_ability(state, cards, Trigger::AfterAttack, row, col, None);
+    }
+    moved && state.board.has_unit(target_row, target_col, attacker.unit_id)
+}
+
+/// Both sides lose strength until one is gone. Returns true if the attacker won and moved onto the defender's tile.
 fn fight(state: &mut GameState, cards: &[Card], row: i32, col: i32, target_row: i32, target_col: i32) -> bool {
     let attacker = state.board.get(row, col).unwrap();
     let defender = state.board.get(target_row, target_col).unwrap();
@@ -126,8 +246,13 @@ fn fight(state: &mut GameState, cards: &[Card], row: i32, col: i32, target_row: 
 }
 
 fn attack_base(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
-    let unit = state.board.get(row, col).unwrap();
-    damage_base(state, opponent(unit.owner), unit.strength);
+    let attacker = state.board.get(row, col).unwrap();
+    run_unit_ability(state, cards, Trigger::BeforeAttack, row, col, None);
+    if state.winner.is_some() || !state.board.has_unit(row, col, attacker.unit_id) {
+        return;
+    }
+    let strength = state.board.get(row, col).unwrap().strength;
+    damage_base(state, opponent(attacker.owner), strength);
     remove_dead(state, cards, row, col);
 }
 
@@ -143,13 +268,13 @@ fn remove_dead(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
         state.frontline_mark = Some(frontline(state, unit.owner));
     }
     state.board.remove(row, col);
-    if !unit.disabled {
-        run_ability(state, cards, Trigger::Death, unit.card, unit.owner, row, col);
+    if unit.can_use_ability() {
+        run_ability(state, cards, Trigger::Death, unit.card, unit.owner, row, col, None);
     }
 }
 
 /// Remove everything an ability brought down to 0 strength
-fn resolve_deaths(state: &mut GameState, cards: &[Card]) {
+pub fn resolve_deaths(state: &mut GameState, cards: &[Card]) {
     let mut dying = Vec::new();
     for (row, col) in all_tiles() {
         if let Some(unit) = state.board.get(row, col) {
@@ -175,14 +300,30 @@ fn run_ability(
     player: usize,
     row: i32,
     col: i32,
+    attacked: Option<Tile>,
 ) {
     let card = &cards[card_index];
-    if state.winner.is_some() || card.ability.map(Ability::trigger) != Some(trigger) {
+    if state.winner.is_some() || card.trigger() != Some(trigger) {
         return;
     }
-    use_ability(state, cards, card, player, row, col, 0);
+    use_ability(state, cards, card, player, row, col, 0, attacked);
     resolve_deaths(state, cards);
     run_survive_abilities(state, cards);
+}
+
+/// The same for a unit that's on the board, unless it has lost its ability
+fn run_unit_ability(
+    state: &mut GameState,
+    cards: &[Card],
+    trigger: Trigger,
+    row: i32,
+    col: i32,
+    attacked: Option<Tile>,
+) {
+    let unit = state.board.get(row, col).unwrap();
+    if unit.can_use_ability() {
+        run_ability(state, cards, trigger, unit.card, unit.owner, row, col, attacked);
+    }
 }
 
 /// Units that took damage and lived use their "after surviving damage" ability, like Bucks of Wasteland
@@ -192,9 +333,9 @@ fn run_survive_abilities(state: &mut GameState, cards: &[Card]) {
         if let Some((row, col)) = find_unit(state, unit_id) {
             let unit = state.board.get(row, col).unwrap();
             let card = &cards[unit.card];
-            let survives = unit.strength > 0 && !unit.disabled;
-            if survives && card.ability.map(Ability::trigger) == Some(Trigger::Survive) {
-                use_ability(state, cards, card, unit.owner, row, col, damage);
+            let survives = unit.strength > 0 && unit.can_use_ability();
+            if survives && card.trigger() == Some(Trigger::Survive) {
+                use_ability(state, cards, card, unit.owner, row, col, damage, None);
                 resolve_deaths(state, cards);
             }
         }
@@ -220,35 +361,13 @@ fn is_enemy(state: &GameState, row: i32, col: i32, player: usize) -> bool {
 }
 
 fn initial_movement(state: &mut GameState, cards: &[Card], mut row: i32, mut col: i32, steps: i32) {
-    let player = state.board.get(row, col).unwrap().owner;
+    if steps == 0 || !prepare_to_move(state, cards, row, col, true) {
+        return;
+    }
     for _ in 0..steps {
-        let next_row = row + forward(player);
-
-        if !on_board(next_row, col) {
-            attack_base(state, cards, row, col);
-            return;
-        }
-
-        if is_enemy(state, next_row, col, player) {
-            if !fight(state, cards, row, col, next_row, col) {
-                return;
-            }
-            row = next_row;
-        } else if is_enemy(state, row, inward(col), player) {
-            if !fight(state, cards, row, col, row, inward(col)) {
-                return;
-            }
-            col = inward(col);
-        } else if is_enemy(state, row, outward(col), player) {
-            if !fight(state, cards, row, col, row, outward(col)) {
-                return;
-            }
-            col = outward(col);
-        } else if state.board.get(next_row, col).is_none() {
-            move_unit(state, row, col, next_row, col);
-            row = next_row;
-        } else {
-            return;
+        match take_step(state, cards, row, col, true) {
+            Some(tile) => (row, col) = tile,
+            None => return,
         }
     }
 }
@@ -294,7 +413,7 @@ fn play_card(state: &mut GameState, cards: &[Card], card_index: usize, tile: Opt
     // Spells without a target ignore the tile
     let (row, col) = tile.unwrap_or((0, 0));
     if card.card_type == CardType::Spell {
-        run_ability(state, cards, Trigger::Spell, card_index, player_index, row, col);
+        run_ability(state, cards, Trigger::Spell, card_index, player_index, row, col, None);
     } else {
         place_card(state, cards, card_index, row, col);
     }
@@ -312,10 +431,10 @@ fn place_card(state: &mut GameState, cards: &[Card], card_index: usize, row: i32
     let player = state.current_player;
     let unit_id = spawn_unit(state, player, card_index, row, col, card.strength);
 
-    run_ability(state, cards, Trigger::Play, card_index, player, row, col);
+    run_ability(state, cards, Trigger::Play, card_index, player, row, col, None);
     if card.card_type == CardType::Unit && state.board.has_unit(row, col, unit_id) && state.winner.is_none() {
-        let extra_movement = state.board.get(row, col).unwrap().extra_movement;
-        initial_movement(state, cards, row, col, card.movement + extra_movement);
+        let steps = card.movement + take_extra_movement(state, row, col);
+        initial_movement(state, cards, row, col, steps);
     }
 }
 

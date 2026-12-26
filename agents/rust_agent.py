@@ -6,16 +6,12 @@ from threading import Lock
 
 from agents.mcts_agent import EXPLORATION
 from engine.belief import public_history
-from engine.cards import load_cards
 from engine.effects import opponent
 from engine.rules import find_action
-from engine.setup import DATA_FOLDER, load_deck
+from engine.setup import DATA_FOLDER
 
 REPO = Path(__file__).parent.parent
 PROGRAM = REPO / "rust" / "target" / "release" / "agent"
-
-# Starter deck abilities that are only in the Python engine
-NOT_IN_RUST = ["conflicted_drakes", "felflares", "personal_servers", "execution", "call_for_aid"]
 
 # Greedy playouts are only in the Python ISMCTS
 PLAYOUTS_IN_RUST = ["random", "smart"]
@@ -141,11 +137,3 @@ def visible_position(state, player):
         "units": units,
         "players": players,
     }
-
-
-def rust_can_play(deck_name):
-    cards = load_cards(DATA_FOLDER / "cards.json")
-    for card_id in load_deck(DATA_FOLDER / "decks" / f"{deck_name}.json", cards):
-        if cards[card_id].ability_id in NOT_IN_RUST:
-            return False
-    return True

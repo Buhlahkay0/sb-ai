@@ -11,7 +11,7 @@ from pathlib import Path
 from agents.mcts_agent import EXPLORATION
 from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
-from agents.rust_agent import PLAYOUTS_IN_RUST, RUST_AGENTS, rust_can_play
+from agents.rust_agent import PLAYOUTS_IN_RUST, RUST_AGENTS
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
 
@@ -308,7 +308,6 @@ def parse_args(argv=None):
     # Each game in its own process already uses a core, so a move can't start more processes too
     if args.jobs > 1 and args.cores > 1:
         parser.error("use --cores 1 with --jobs above 1")
-    uses_rust = args.agent_a in RUST_AGENTS or args.agent_b in RUST_AGENTS
     for side in ["a", "b"]:
         agent = getattr(args, f"agent_{side}")
         chance = side_value(args, "greedy_chance", side)
@@ -317,9 +316,6 @@ def parse_args(argv=None):
         cutoff = side_value(args, "cutoff", side)
         if cutoff is not None and cutoff < 0:
             parser.error("--cutoff must be 0 or more")
-        deck = side_value(args, "deck", side)
-        if uses_rust and not rust_can_play(deck):
-            parser.error(f"the Rust agent can't play the {deck} deck yet, so add --deck swarm")
         trees = side_value(args, "trees", side)
         if trees is not None and trees < 1:
             parser.error("--trees must be at least 1")

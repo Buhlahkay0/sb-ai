@@ -1,17 +1,24 @@
 //! The toolbox that card abilities are built from: finding tiles and targets, and changing units.
-use crate::cards::{Card, CardType};
+use crate::cards::{Card, CardType, UnitType};
 use crate::rng::Rng;
 use crate::state::{COLS, GameState, ROWS, TILE_COUNT, Unit};
 
 pub type Tile = (i32, i32);
 
-/// What an ability can hit. Enemy and Any include structures.
+/// What an ability can hit. Enemy, Friendly and Any include structures.
+/// A card that says "enemy" means the enemy base too, but the base isn't on a tile, so abilities check it themselves.
 #[derive(Clone, Copy)]
 pub enum Kind {
     Enemy,
     EnemyUnit,
+    EnemyStructure,
+    Friendly,
     FriendlyUnit,
+    FriendlyStructure,
     Unit,
+    Structure,
+    PoisonedUnit,
+    FrozenUnit,
     Any,
 }
 
@@ -20,8 +27,10 @@ impl Kind {
         match name {
             "enemy" => Kind::Enemy,
             "enemy_unit" => Kind::EnemyUnit,
+            "friendly" => Kind::Friendly,
             "friendly_unit" => Kind::FriendlyUnit,
             "unit" => Kind::Unit,
+            "poisoned_unit" => Kind::PoisonedUnit,
             "any" => Kind::Any,
             _ => panic!("unknown target kind: {name}"),
         }
@@ -75,14 +84,95 @@ pub fn bordering_tiles(row: i32, col: i32) -> Vec<Tile> {
     tiles
 }
 
+pub fn tiles_in_row(row: i32) -> Vec<Tile> {
+    (0..COLS).map(|col| (row, col)).collect()
+}
+
+/// Every tile that surrounds at least one of these, listed once each
+pub fn tiles_around_any(centers: &[Tile]) -> Vec<Tile> {
+    let mut tiles = all_tiles().to_vec();
+    tiles.retain(|tile| centers.iter().any(|&(row, col)| surrounding_tiles(row, col).contains(tile)));
+    tiles
+}
+
+/// Every tile in the column ahead, from this player's point of view, nearest first
+pub fn tiles_in_front(player: usize, row: i32, col: i32) -> Vec<Tile> {
+    tiles_in_column(row, col, forward(player))
+}
+
+/// Every tile in the column back towards this player's base, nearest first
+pub fn tiles_behind(player: usize, row: i32, col: i32) -> Vec<Tile> {
+    tiles_in_column(row, col, -forward(player))
+}
+
+fn tiles_in_column(row: i32, col: i32, step: i32) -> Vec<Tile> {
+    let mut tiles = Vec::new();
+    let mut next_row = row + step;
+    while on_board(next_row, col) {
+        tiles.push((next_row, col));
+        next_row += step;
+    }
+    tiles
+}
+
+pub fn is_empty(state: &GameState, row: i32, col: i32) -> bool {
+    state.board.get(row, col).is_none()
+}
+
+/// Whether the unit on this tile is a Dragon, a Hero and so on
+pub fn has_type(state: &GameState, cards: &[Card], row: i32, col: i32, unit_type: UnitType) -> bool {
+    let unit = state.board.get(row, col).unwrap();
+    cards[unit.card].unit_types.contains(&unit_type)
+}
+
+/// A unit's first type, like Dragon for a Dragon Hero
+pub fn main_type(state: &GameState, cards: &[Card], row: i32, col: i32) -> Option<UnitType> {
+    let unit = state.board.get(row, col).unwrap();
+    cards[unit.card].unit_types.first().copied()
+}
+
+pub fn is_temple(state: &GameState, cards: &[Card], row: i32, col: i32) -> bool {
+    cards[state.board.get(row, col).unwrap().card].temple
+}
+
+/// Each type these units have, listed once
+pub fn unique_types(state: &GameState, cards: &[Card], units: &[Tile]) -> Vec<UnitType> {
+    let mut types = Vec::new();
+    for &(row, col) in units {
+        for &unit_type in &cards[state.board.get(row, col).unwrap().card].unit_types {
+            if !types.contains(&unit_type) {
+                types.push(unit_type);
+            }
+        }
+    }
+    types
+}
+
+/// The same, but without Hero, Elder and Ancient
+pub fn primary_types(state: &GameState, cards: &[Card], units: &[Tile]) -> Vec<UnitType> {
+    let mut types = unique_types(state, cards, units);
+    types.retain(|unit_type| unit_type.is_primary());
+    types
+}
+
+pub fn strength_at(state: &GameState, row: i32, col: i32) -> i32 {
+    state.board.get(row, col).unwrap().strength
+}
+
 fn matches(unit: Unit, cards: &[Card], player: usize, kind: Kind) -> bool {
     let friendly = unit.owner == player;
     let structure = cards[unit.card].card_type == CardType::Structure;
     match kind {
         Kind::Enemy => !friendly,
         Kind::EnemyUnit => !friendly && !structure,
+        Kind::EnemyStructure => !friendly && structure,
+        Kind::Friendly => friendly,
         Kind::FriendlyUnit => friendly && !structure,
+        Kind::FriendlyStructure => friendly && structure,
         Kind::Unit => !structure,
+        Kind::Structure => structure,
+        Kind::PoisonedUnit => unit.poisoned,
+        Kind::FrozenUnit => unit.frozen,
         Kind::Any => true,
     }
 }
@@ -118,7 +208,18 @@ pub fn find_unit(state: &GameState, unit_id: u32) -> Option<Tile> {
 pub fn spawn_unit(state: &mut GameState, player: usize, card: usize, row: i32, col: i32, strength: i32) -> u32 {
     let unit_id = state.next_unit_id;
     state.next_unit_id += 1;
-    let unit = Unit { owner: player, card, strength, unit_id, vitalized: false, disabled: false, extra_movement: 0 };
+    let unit = Unit {
+        owner: player,
+        card,
+        strength,
+        unit_id,
+        vitalized: false,
+        poisoned: false,
+        frozen: false,
+        confused: false,
+        disabled: false,
+        extra_movement: 0,
+    };
     state.board.place(row, col, unit);
     unit_id
 }
@@ -131,6 +232,113 @@ pub fn deal_damage(state: &mut GameState, row: i32, col: i32, amount: i32) {
     if damage > 0 {
         state.damaged.push((unit.unit_id, damage));
     }
+}
+
+pub fn give_strength(state: &mut GameState, row: i32, col: i32, amount: i32) {
+    state.board.unit_mut(row, col).strength += amount;
+}
+
+/// Unlike damage, this doesn't set off "after surviving damage" abilities
+pub fn lose_strength(state: &mut GameState, row: i32, col: i32, amount: i32) {
+    let unit = state.board.unit_mut(row, col);
+    unit.strength = (unit.strength - amount).max(0);
+}
+
+/// This isn't damage either. The rules remove the unit once the ability finishes.
+pub fn destroy(state: &mut GameState, row: i32, col: i32) {
+    state.board.unit_mut(row, col).strength = 0;
+}
+
+/// The unit gains 1 strength before each move. This cures poison.
+pub fn vitalize(state: &mut GameState, row: i32, col: i32) {
+    let unit = state.board.unit_mut(row, col);
+    unit.vitalized = true;
+    unit.poisoned = false;
+}
+
+/// The unit takes 1 damage before each move. This takes away vitality.
+pub fn poison(state: &mut GameState, row: i32, col: i32) {
+    let unit = state.board.unit_mut(row, col);
+    unit.poisoned = true;
+    unit.vitalized = false;
+}
+
+pub fn freeze(state: &mut GameState, row: i32, col: i32) {
+    state.board.unit_mut(row, col).frozen = true;
+}
+
+pub fn is_frozen(state: &GameState, row: i32, col: i32) -> bool {
+    state.board.get(row, col).unwrap().frozen
+}
+
+pub fn confuse(state: &mut GameState, row: i32, col: i32) {
+    state.board.unit_mut(row, col).confused = true;
+}
+
+pub fn is_confused(state: &GameState, row: i32, col: i32) -> bool {
+    state.board.get(row, col).unwrap().confused
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Status {
+    Poison,
+    Vitality,
+    Freeze,
+    Confusion,
+    Disable,
+}
+
+pub const ALL_STATUSES: [Status; 5] =
+    [Status::Poison, Status::Vitality, Status::Freeze, Status::Confusion, Status::Disable];
+
+pub fn give_status(state: &mut GameState, row: i32, col: i32, status: Status) {
+    match status {
+        Status::Poison => poison(state, row, col),
+        Status::Vitality => vitalize(state, row, col),
+        Status::Freeze => freeze(state, row, col),
+        Status::Confusion => confuse(state, row, col),
+        Status::Disable => disable(state, row, col),
+    }
+}
+
+/// Returns true if the unit had this status
+pub fn remove_status(state: &mut GameState, row: i32, col: i32, status: Status) -> bool {
+    let unit = state.board.unit_mut(row, col);
+    let flag = match status {
+        Status::Poison => &mut unit.poisoned,
+        Status::Vitality => &mut unit.vitalized,
+        Status::Freeze => &mut unit.frozen,
+        Status::Confusion => &mut unit.confused,
+        Status::Disable => &mut unit.disabled,
+    };
+    let had_it = *flag;
+    *flag = false;
+    had_it
+}
+
+/// Extra steps for the next move the unit makes
+pub fn give_speed(state: &mut GameState, row: i32, col: i32, amount: i32) {
+    state.board.unit_mut(row, col).extra_movement += amount as i8;
+}
+
+/// Take away a unit's ability
+pub fn disable(state: &mut GameState, row: i32, col: i32) {
+    state.board.unit_mut(row, col).disabled = true;
+}
+
+/// This can take a player above their maximum mana until the turn ends
+pub fn gain_mana(state: &mut GameState, player: usize, amount: i32) {
+    state.players[player].mana += amount;
+}
+
+pub fn lose_mana(state: &mut GameState, player: usize, amount: i32) {
+    let player = &mut state.players[player];
+    player.mana = (player.mana - amount).max(0);
+}
+
+/// This can take a base above the health it started with
+pub fn strengthen_base(state: &mut GameState, player: usize, amount: i32) {
+    state.players[player].base_health += amount;
 }
 
 /// Damage a player's base. A base at 0 loses the game.

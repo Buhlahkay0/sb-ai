@@ -9,7 +9,6 @@ from types import SimpleNamespace
 import pytest
 
 from agents.ismcts_agent import ISMCTSAgent
-from agents.rust_agent import NOT_IN_RUST
 from engine.belief import determinize
 from engine.cards import load_cards
 from engine.draw import setup_deck
@@ -34,16 +33,6 @@ def cargo_path():
     if found is None and (Path.home() / ".cargo" / "bin" / "cargo").exists():
         found = str(Path.home() / ".cargo" / "bin" / "cargo")
     return found
-
-
-def rust_cards():
-    """The cards the Rust engine can play so far."""
-    cards = load_cards(CARD_FILE)
-    ported = {}
-    for card_id in cards:
-        if cards[card_id].ability_id not in NOT_IN_RUST:
-            ported[card_id] = cards[card_id]
-    return ported
 
 
 def pick_deck(seed, cards, rng):
@@ -260,7 +249,7 @@ def same_luck(monkeypatch):
 
 @pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
 def test_rust_replays_python_games_exactly():
-    cards = rust_cards()
+    cards = load_cards(CARD_FILE)
     games = []
     expected = []
     for seed in range(GAMES):
@@ -277,7 +266,7 @@ def test_rust_replays_python_games_exactly():
 
 @pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
 def test_rust_search_votes_exactly_like_python(same_luck):
-    cards = rust_cards()
+    cards = load_cards(CARD_FILE)
     games = []
     expected = []
     for seed, moves in search_positions(cards):

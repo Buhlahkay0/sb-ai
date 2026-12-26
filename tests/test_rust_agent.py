@@ -9,12 +9,11 @@ import agents.mcts_agent
 import agents.rust_agent
 from agents.ismcts_agent import ISMCTSAgent
 from agents.registry import make_agent
-from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, SharedTreeRustAgent, rust_can_play, visible_position
+from agents.rust_agent import PLAYOUTS_IN_RUST, RustAgent, SharedTreeRustAgent, visible_position
 from engine.frontline import frontline, frontline_from_board
 from engine.rules import apply_action, legal_actions
 from engine.setup import new_game
 from harness.tournament import agent_settings, describe, parse_args, play_game
-from server import app
 from tests.test_rust_engine import (
     REPO,
     SEARCH_ITERATIONS,
@@ -302,8 +301,10 @@ def test_hidden_cards_are_never_sent():
 
 @needs_rust
 def test_a_card_rust_does_not_know_gives_a_clear_error_and_the_next_game_still_works():
-    with pytest.raises(RuntimeError, match="can't do the ability"):
-        RustAgent(iterations=10).choose_action(new_game(1, "starter"))
+    state = new_game(1, "swarm")
+    state.deck_lists[0][0] = "made_up_card"
+    with pytest.raises(RuntimeError, match="made_up_card is missing"):
+        RustAgent(iterations=10).choose_action(state)
     RustAgent(iterations=10).choose_action(new_game(1, "swarm"))
 
 
@@ -314,17 +315,13 @@ def test_a_missing_build_says_how_to_build_it(monkeypatch, tmp_path):
         RustAgent(iterations=10).choose_action(new_game(1, "swarm"))
 
 
-def test_only_decks_rust_knows_are_allowed():
-    assert rust_can_play("swarm")
-    assert not rust_can_play("starter")
-    with pytest.raises(SystemExit):
-        parse_args(["rust", "greedy"])
-    parse_args(["rust", "greedy", "--deck", "swarm"])
-
-    settings = {"mode": "human_vs_ai", "opponent": "rust", "decks": ["starter", "swarm"]}
-    response = app.test_client().post("/api/games", json=settings)
-    assert response.status_code == 400
-    assert "starter" in response.json["error"]
+@needs_rust
+@pytest.mark.parametrize("deck", ["starter", "swarm"])
+def test_plays_whole_games_with_both_decks(deck):
+    players = [RustAgent(seed=1, iterations=50), RustAgent(seed=2, iterations=50, playout_policy="smart")]
+    state = new_game(3, deck)
+    while state.winner is None:
+        apply_action(state, players[state.current_player].choose_action(state))
 
 
 def test_tournaments_refuse_playouts_rust_does_not_have(capsys):
@@ -348,13 +345,8 @@ def test_tournaments_set_the_number_of_trees(capsys):
         parse_args(["rust", "rust", "--deck", "swarm", "--trees", "0"])
 
 
-def test_the_shared_tree_follows_the_same_rules_as_the_other_rust_agent():
-    with pytest.raises(SystemExit):
-        parse_args(["rust_shared", "greedy"])
+def test_the_shared_tree_is_always_one_tree():
     with pytest.raises(SystemExit):
         parse_args(["rust_shared", "rust", "--deck", "swarm", "--trees", "6"])
     parse_args(["rust_shared", "rust", "--deck", "swarm", "--trees-b", "6"])
     assert agent_settings(make_agent("rust_shared", 0, workers=6))["trees"] == 1
-
-    settings = {"mode": "human_vs_ai", "opponent": "rust_shared", "decks": ["starter", "swarm"]}
-    assert app.test_client().post("/api/games", json=settings).status_code == 400

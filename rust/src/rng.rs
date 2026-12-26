@@ -1,5 +1,3 @@
-use crate::effects::Tile;
-
 /// SplitMix64, a well-known random number generator. It counts up by a fixed amount and scrambles the bits.
 /// The same seed always gives the same numbers. The tests have a Python copy, so both engines can get the same luck.
 #[derive(Clone)]
@@ -36,9 +34,12 @@ impl Rng {
         }
     }
 
-    /// Pick this many different tiles
-    pub fn sample(&mut self, tiles: &[Tile], count: usize) -> Vec<Tile> {
-        let mut left = tiles.to_vec();
+    /// Pick this many different items, or all of them if there aren't enough
+    pub fn sample<T: Copy>(&mut self, items: &[T], count: usize) -> Vec<T> {
+        let mut left = items.to_vec();
+        if count >= left.len() {
+            return left;
+        }
         let mut picked = Vec::new();
         for _ in 0..count {
             let position = self.below(left.len());

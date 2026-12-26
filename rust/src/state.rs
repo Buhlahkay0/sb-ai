@@ -16,8 +16,21 @@ pub struct Unit {
     pub strength: i32,
     pub unit_id: u32,
     pub vitalized: bool,
+    pub poisoned: bool,
+    /// Can't move or use its ability until it has missed a move
+    pub frozen: bool,
+    /// Its next step goes sideways instead of forward
+    pub confused: bool,
+    /// Has lost its ability for good
     pub disabled: bool,
-    pub extra_movement: i32,
+    /// An i8 keeps units at 32 bytes. The AI copies the board all the time, so bigger ones slow it down.
+    pub extra_movement: i8,
+}
+
+impl Unit {
+    pub fn can_use_ability(&self) -> bool {
+        !self.disabled && !self.frozen
+    }
 }
 
 /// Row 0 is player 2's back row and row 4 is player 1's back row.

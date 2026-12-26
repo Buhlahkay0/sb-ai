@@ -1,18 +1,20 @@
 //! Checks that cards from all_cards.json get the right numbers and abilities at every level
+mod common;
+
 use std::fs;
 
 use serde_json::Value;
 
+use common::{CARD_FILE, PLAIN, holding, load, play, strength_at, units_of};
 use stormbound::actions::Action;
-use stormbound::cards::{Card, load_cards};
+use stormbound::cards::load_cards;
 use stormbound::draw::setup_deck;
-use stormbound::effects::{Tile, all_tiles, spawn_unit};
+use stormbound::effects::spawn_unit;
 use stormbound::ismcts::{Budget, IsmctsAgent};
 use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
-use stormbound::state::{GameState, Unit};
+use stormbound::state::GameState;
 
-const CARD_FILE: &str = "../data/all_cards.json";
 const SWARM: [&str; 12] = [
     "green_prototypes",
     "doppelbocks",
@@ -27,35 +29,6 @@ const SWARM: [&str; 12] = [
     "pillars_of_doom",
     "bucks_of_wasteland",
 ];
-/// A plain unit with no ability, for abilities to hit
-const PLAIN: usize = 1;
-
-fn load(card_ids: &[String]) -> Vec<Card> {
-    load_cards(CARD_FILE, card_ids)
-}
-
-/// A game where player 0 has plenty of mana and holds one card. That card is number 0, and PLAIN is number 1.
-fn holding(name: &str, level: usize, seed: u64) -> (GameState, Vec<Card>) {
-    let cards = load(&[format!("{name}:{level}"), "gifted_recruits:1".to_string()]);
-    let mut state = GameState::new(0, Rng::new(seed));
-    state.players[0].mana = 20;
-    state.players[0].hand = vec![0];
-    (state, cards)
-}
-
-fn play(state: &mut GameState, cards: &[Card], tile: Option<Tile>) {
-    apply_action(state, cards, Action::Play { card: 0, tile });
-}
-
-fn strength_at(state: &GameState, row: i32, col: i32) -> i32 {
-    state.board.get(row, col).map_or(0, |unit| unit.strength)
-}
-
-fn units_of(state: &GameState, player: usize) -> Vec<Unit> {
-    let units = all_tiles().into_iter().filter_map(|(row, col)| state.board.get(row, col));
-    units.filter(|unit| unit.owner == player).collect()
-}
-
 #[test]
 fn numbers_change_with_the_level() {
     for (level, strength) in [(1, 1), (2, 2), (3, 2), (4, 2), (5, 3)] {
@@ -73,7 +46,7 @@ fn ability_numbers_match_the_card_text() {
     for (name, card) in data.as_object().unwrap() {
         for level in 0..5 {
             let text = at(&card["ability"], level);
-            for field in ["amount", "second_amount", "target_max_strength"] {
+            for field in ["amount", "second_amount", "third_amount", "target_max_strength"] {
                 let number = at(&card[field], level);
                 if !number.is_null() {
                     let number = number.to_string().replace('"', "");
@@ -236,9 +209,11 @@ fn whole_games_work_at_every_level() {
 }
 
 #[test]
-#[should_panic(expected = "can't do felflares's ability yet")]
+#[should_panic(expected = "can't do made_up_card's ability yet")]
 fn refuses_a_card_whose_ability_is_not_written() {
-    load(&["felflares:5".to_string()]);
+    let path = std::env::temp_dir().join("made_up_card.json");
+    fs::write(&path, r#"{"made_up_card": {"type": "unit", "cost": 1, "ability": "On play, do a dance"}}"#).unwrap();
+    load_cards(path.to_str().unwrap(), &["made_up_card:5".to_string()]);
 }
 
 #[test]

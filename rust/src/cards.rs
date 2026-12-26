@@ -2,7 +2,7 @@ use std::fs;
 
 use serde_json::Value;
 
-use crate::abilities::Ability;
+use crate::abilities::{Ability, Trigger, find_ability};
 use crate::effects::Kind;
 use crate::rng::Rng;
 
@@ -11,6 +11,55 @@ pub enum CardType {
     Unit,
     Structure,
     Spell,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum UnitType {
+    Ancient,
+    Construct,
+    Dragon,
+    Dwarf,
+    Elder,
+    Feline,
+    Frostling,
+    Hero,
+    Knight,
+    Pirate,
+    Primal,
+    Raven,
+    Rodent,
+    Satyr,
+    Toad,
+    Undead,
+}
+
+impl UnitType {
+    /// Hero, Elder and Ancient are extra types that go on top of a primary one, like a Dragon Hero
+    pub fn is_primary(self) -> bool {
+        !matches!(self, UnitType::Hero | UnitType::Elder | UnitType::Ancient)
+    }
+
+    fn from_name(name: &str) -> UnitType {
+        match name {
+            "Ancient" => UnitType::Ancient,
+            "Construct" => UnitType::Construct,
+            "Dragon" => UnitType::Dragon,
+            "Dwarf" => UnitType::Dwarf,
+            "Elder" => UnitType::Elder,
+            "Feline" => UnitType::Feline,
+            "Frostling" => UnitType::Frostling,
+            "Hero" => UnitType::Hero,
+            "Knight" => UnitType::Knight,
+            "Pirate" => UnitType::Pirate,
+            "Primal" => UnitType::Primal,
+            "Raven" => UnitType::Raven,
+            "Rodent" => UnitType::Rodent,
+            "Satyr" => UnitType::Satyr,
+            "Toad" => UnitType::Toad,
+            "Undead" => UnitType::Undead,
+            _ => panic!("unknown unit type: {name}"),
+        }
+    }
 }
 
 /// How strong an ability is. Most are one number, but some are random, like the 1-2 strength Satyr from a level 3
@@ -34,6 +83,10 @@ pub struct Card {
     /// Includes the level if it has one, like "doppelbocks:3"
     pub card_id: String,
     pub card_type: CardType,
+    /// Some units have more than one, like Doctor Mia, who is a Rodent and a Hero
+    pub unit_types: Vec<UnitType>,
+    /// Temples are structures that some cards treat differently
+    pub temple: bool,
     pub cost: i32,
     pub strength: i32,
     pub movement: i32,
@@ -41,12 +94,21 @@ pub struct Card {
     pub amount: Amount,
     /// For abilities with two numbers, like the damage Broken Truce does to its own base
     pub second_amount: Amount,
+    /// Only a couple of cards need this many
+    pub third_amount: Amount,
     /// What a spell can target. None means no target.
     pub target: Option<Kind>,
     /// The strongest thing a spell can target, like 18 for Broken Truce. None means no limit.
     pub target_max_strength: Option<i32>,
     /// The card this one spawns, if any
     pub spawn: Option<usize>,
+}
+
+impl Card {
+    /// When the card uses its ability, or None if it doesn't have one
+    pub fn trigger(&self) -> Option<Trigger> {
+        self.ability.map(|ability| ability.trigger)
+    }
 }
 
 /// Load the cards a game needs, and any cards they spawn. Everywhere else, a card is its position in this list,
@@ -57,13 +119,16 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
     let text = fs::read_to_string(path).expect("could not read the card file");
     let data: Value = serde_json::from_str(&text).expect("the card file is not valid JSON");
 
+    // The list grows as it goes, because a spawned card can spawn cards too
     let mut all_ids = card_ids.to_vec();
-    for card_id in card_ids {
-        if let Some(spawn) = data[split_level(card_id).0]["spawn"].as_str() {
-            if !all_ids.contains(&spawn.to_string()) {
-                all_ids.push(spawn.to_string());
+    let mut next = 0;
+    while next < all_ids.len() {
+        if let Some(spawn) = spawn_id(&data, &all_ids[next]) {
+            if !all_ids.contains(&spawn) {
+                all_ids.push(spawn);
             }
         }
+        next += 1;
     }
 
     let mut cards = Vec::new();
@@ -83,18 +148,40 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
         cards.push(Card {
             card_id: card_id.clone(),
             card_type,
+            unit_types: unit_types(&info["unit_type"]),
+            temple: name.starts_with("temple_of_"),
             cost: number(&info["cost"]),
             strength: number(at_level("strength")),
             movement: number(&info["movement"]),
-            ability: info["ability_id"].as_str().map(Ability::from_name),
+            ability: info["ability_id"].as_str().map(find_ability),
             amount: amount(at_level("amount")),
             second_amount: amount(at_level("second_amount")),
+            third_amount: amount(at_level("third_amount")),
             target: info["target"].as_str().map(Kind::from_name),
             target_max_strength: at_level("target_max_strength").as_i64().map(|limit| limit as i32),
-            spawn: all_ids.iter().position(|id| info["spawn"] == *id),
+            spawn: spawn_id(&data, card_id).and_then(|spawn| all_ids.iter().position(|id| *id == spawn)),
         });
     }
     cards
+}
+
+/// The card this one spawns. It has the same level as this card, unless it's a token or the file gives it a level.
+fn spawn_id(data: &Value, card_id: &str) -> Option<String> {
+    let (name, level) = split_level(card_id);
+    let spawn = data[name]["spawn"].as_str()?;
+    match level {
+        Some(level) if !spawn.contains(':') && data[spawn]["token"].is_null() => Some(format!("{spawn}:{level}")),
+        _ => Some(spawn.to_string()),
+    }
+}
+
+/// One name, a list of names, or nothing at all for spells and structures
+fn unit_types(value: &Value) -> Vec<UnitType> {
+    match value {
+        Value::String(name) => vec![UnitType::from_name(name)],
+        Value::Array(names) => names.iter().map(|name| UnitType::from_name(name.as_str().unwrap())).collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// "doppelbocks:3" is Doppelbocks at level 3

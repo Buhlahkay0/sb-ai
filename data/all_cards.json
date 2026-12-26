@@ -9,7 +9,8 @@
         "cost": 1,
         "strength": [1, 2, 3, 4, 5],
         "movement": 0,
-        "ability": "Before moving, get a random status effect"
+        "ability": "Before moving, get a random status effect",
+        "ability_id": "erratic_neglects"
     },
     "green_prototypes": {
         "name": "Green Prototypes",
@@ -59,7 +60,10 @@
             "Randomly spawn a Knight with 3 strength",
             "Randomly spawn a Knight with 4 strength",
             "Randomly spawn a Knight with 5 strength"
-        ]
+        ],
+        "ability_id": "summon_militia",
+        "amount": [1, 2, 3, 4, 5],
+        "spawn": "token_knights"
     },
     "catnips_charm": {
         "name": "Catnip's Charm",
@@ -74,7 +78,10 @@
             "Confuse a target unit and give 3 strength to the weakest friendly feline",
             "Confuse a target unit and give 4 strength to the weakest friendly feline",
             "Confuse a target unit and give 5 strength to the weakest friendly feline"
-        ]
+        ],
+        "ability_id": "catnips_charm",
+        "amount": [1, 2, 3, 4, 5],
+        "target": "unit"
     },
     "fragmented_essences": {
         "name": "Fragmented Essences",
@@ -105,6 +112,7 @@
         "type": "unit",
         "faction": "Neutral",
         "rarity": "Rare",
+        "unit_type": "Primal",
         "cost": 2,
         "strength": [1, 1, 2, 3, 4],
         "movement": 1,
@@ -114,7 +122,9 @@
             "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 4 additional damage to it",
             "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 6 additional damage to it",
             "Before attacking a unit, if there is a friendly unit with the same primary type as the attacked unit, deal 7 additional damage to it"
-        ]
+        ],
+        "ability_id": "insightful_whisperers",
+        "amount": [1, 3, 4, 6, 7]
     },
     "lawless_herd": {
         "name": "Lawless Herd",
@@ -158,7 +168,9 @@
             "Deal 4 damage to non-temple structures, then deal 4 damage to surrounding enemy units and structures",
             "Deal 5 damage to non-temple structures, then deal 5 damage to surrounding enemy units and structures",
             "Deal 6 damage to non-temple structures, then deal 6 damage to surrounding enemy units and structures"
-        ]
+        ],
+        "ability_id": "quakefall_of_the_skies",
+        "amount": [2, 3, 4, 5, 6]
     },
     "spare_dragonling": {
         "name": "Spare Dragonling",
@@ -176,7 +188,9 @@
             "On death, give 5 strength to a random friendly Dragon",
             "On death, give 6 strength to a random friendly Dragon",
             "On death, give 7 strength to a random friendly Dragon"
-        ]
+        ],
+        "ability_id": "spare_dragonling",
+        "amount": [3, 4, 5, 6, 7]
     },
     "sparkly_kitties": {
         "name": "Sparkly Kitties",
@@ -188,7 +202,9 @@
         "cost": 2,
         "strength": [1, 2, 3, 4, 5],
         "movement": 0,
-        "ability": "On play, confuse itself and one other friendly unit, then gain 2 speed"
+        "ability": "On play, confuse itself and one other friendly unit, then gain 2 speed",
+        "ability_id": "sparkly_kitties",
+        "amount": 2
     },
     "sweetcap_kittens": {
         "name": "Sweetcap Kittens",
@@ -200,7 +216,8 @@
         "cost": 2,
         "strength": [1, 2, 3, 4, 5],
         "movement": 0,
-        "ability": "On play, confuse enemy units in front"
+        "ability": "On play, confuse enemy units in front",
+        "ability_id": "sweetcap_kittens"
     },
     "timber_alchemists": {
         "name": "Timber Alchemists",
@@ -218,7 +235,9 @@
             "Before moving, steal all status effects from all friendly units and gain 2 strength for each unique status effect received",
             "Before moving, steal all status effects from all friendly units and gain 3 strength for each unique status effect received",
             "Before moving, steal all status effects from all friendly units and gain 3 strength for each unique status effect received"
-        ]
+        ],
+        "ability_id": "timber_alchemists",
+        "amount": [1, 2, 2, 3, 3]
     },
     "wild_saberpaws": {
         "name": "Wild Saberpaws",
@@ -258,7 +277,8 @@
         "cost": 3,
         "strength": [4, 5, 6, 7, 8],
         "movement": 0,
-        "ability": "On play, gain speed equal to the amount of enemy units in front"
+        "ability": "On play, gain speed equal to the amount of enemy units in front",
+        "ability_id": "bigthrust_tigers"
     },
     "boomstick_officers": {
         "name": "Boomstick Officers",
@@ -276,7 +296,9 @@
             "On play, deal 4 damage to the closest enemy behind",
             "On play, deal 5 damage to the closest enemy behind",
             "On play, deal 6 damage to the closest enemy behind"
-        ]
+        ],
+        "ability_id": "boomstick_officers",
+        "amount": [2, 3, 4, 5, 6]
     },
     "brothers_in_arms": {
         "name": "Brothers in Arms",
@@ -294,7 +316,10 @@
             "On play, spawn a 2 strength Knight on the tile behind",
             "On play, spawn a 3 strength Knight on the tile behind",
             "On play, spawn a 3 strength Knight on the tile behind"
-        ]
+        ],
+        "ability_id": "brothers_in_arms",
+        "amount": [1, 2, 2, 3, 3],
+        "spawn": "token_knights"
     },
     "chateau_de_cardboard": {
         "name": "Chateau de Cardboard",
@@ -310,7 +335,8 @@
             "At the start of your turn, confuse the 1 most forward enemy units",
             "At the start of your turn, confuse the 1 most forward enemy units",
             "At the start of your turn, confuse the 1 most forward enemy units"
-        ]
+        ],
+        "ability_id": "chateau_de_cardboard"
     },
     "collector_mirz": {
         "name": "Collector Mirz",
@@ -343,7 +369,10 @@
             "Reduce the strength of a target enemy unit to 3",
             "Reduce the strength of a target enemy unit to 2",
             "Reduce the strength of a target enemy unit to 1"
-        ]
+        ],
+        "ability_id": "confinement",
+        "amount": [5, 4, 3, 2, 1],
+        "target": "enemy_unit"
     },
     "conflicted_drakes": {
         "name": "Conflicted Drakes",
@@ -361,7 +390,9 @@
             "On play, deal 3 damage to non-Dragon units in front",
             "On play, deal 3 damage to non-Dragon units in front",
             "On play, deal 4 damage to non-Dragon units in front"
-        ]
+        ],
+        "ability_id": "conflicted_drakes",
+        "amount": [2, 2, 3, 3, 4]
     },
     "demotivating_strike": {
         "name": "Demotivating Strike",
@@ -391,7 +422,8 @@
         "cost": 3,
         "strength": [3, 4, 5, 6, 7],
         "movement": 0,
-        "ability": "On play, confuse as many enemies as there are friendly units"
+        "ability": "On play, confuse as many enemies as there are friendly units",
+        "ability_id": "excited_mousers"
     },
     "felflares": {
         "name": "Felflares",
@@ -409,7 +441,9 @@
             "On play, deal 6 damage to a random surrounding enemy",
             "On play, deal 7 damage to a random surrounding enemy",
             "On play, deal 8 damage to a random surrounding enemy"
-        ]
+        ],
+        "ability_id": "felflares",
+        "amount": [4, 5, 6, 7, 8]
     },
     "final_sacrifice": {
         "name": "Final Sacrifice",
@@ -490,7 +524,9 @@
             "Randomly deal 4 damage to one unit of each primary unit type",
             "Randomly deal 5 damage to one unit of each primary unit type",
             "Randomly deal 6 damage to one unit of each primary unit type"
-        ]
+        ],
+        "ability_id": "hunters_vengeance",
+        "amount": [2, 3, 4, 5, 6]
     },
     "lost_psyches": {
         "name": "Lost Psyches",
@@ -520,7 +556,9 @@
             "On play, give 3 strength to another random friendly unit",
             "On play, give 4 strength to another random friendly unit",
             "On play, give 5 strength to another random friendly unit"
-        ]
+        ],
+        "ability_id": "personal_servers",
+        "amount": [3, 3, 3, 4, 5]
     },
     "potion_of_growth": {
         "name": "Potion of Growth",
@@ -535,7 +573,10 @@
             "Give 6 strength to a target friendly unit and vitalize it",
             "Give 7 strength to a target friendly unit and vitalize it",
             "Give 8 strength to a target friendly unit and vitalize it"
-        ]
+        ],
+        "ability_id": "potion_of_growth",
+        "amount": [4, 5, 6, 7, 8],
+        "target": "friendly_unit"
     },
     "snowmasons": {
         "name": "Snowmasons",
@@ -553,7 +594,9 @@
             "On death, give 5 strength spread randomly among surrounding friendly units",
             "On death, give 6 strength spread randomly among surrounding friendly units",
             "On death, give 8 strength spread randomly among surrounding friendly units"
-        ]
+        ],
+        "ability_id": "snowmasons",
+        "amount": [3, 4, 5, 6, 8]
     },
     "stream_of_consciousness": {
         "name": "Stream of Consciousness",
@@ -596,7 +639,9 @@
             "At the start of your turn, remove 1 strength from the stronger base and give it to the weaker one",
             "At the start of your turn, remove 2 strength from the stronger base and give it to the weaker one",
             "At the start of your turn, remove 2 strength from the stronger base and give it to the weaker one"
-        ]
+        ],
+        "ability_id": "temple_of_the_heart",
+        "amount": [1, 1, 1, 2, 2]
     },
     "temple_of_the_mind": {
         "name": "Temple of the Mind",
@@ -618,7 +663,8 @@
         "cost": 3,
         "strength": [4, 5, 6, 7, 8],
         "movement": 0,
-        "ability": "After surviving damage, deal as much damage as taken spread randomly among enemy units"
+        "ability": "After surviving damage, deal as much damage as taken spread randomly among enemy units",
+        "ability_id": "trekking_aldermen"
     },
     "unhealthy_hysteria": {
         "name": "Unhealthy Hysteria",
@@ -669,7 +715,9 @@
             "On death, destroy the weakest enemy unit with 3 or less strength",
             "On death, destroy the weakest enemy unit with 4 or less strength",
             "On death, destroy the weakest enemy unit with 5 or less strength"
-        ]
+        ],
+        "ability_id": "vindictive_wretches",
+        "amount": [1, 2, 3, 4, 5]
     },
     "westwind_sailors": {
         "name": "Westwind Sailors",
@@ -698,7 +746,9 @@
             "On play, destroy surrounding units with 2 or less strength",
             "On play, destroy surrounding units with 3 or less strength",
             "On play, destroy surrounding units with 4 or less strength"
-        ]
+        ],
+        "ability_id": "wetland_deceivers",
+        "amount": [1, 1, 2, 3, 4]
     },
     "wrinkled_foretopmen": {
         "name": "Wrinkled Foretopmen",
@@ -758,7 +808,9 @@
             "Before attacking a non-Dragon unit, deal 3 damage to other enemies with the same unit type",
             "Before attacking a non-Dragon unit, deal 3 damage to other enemies with the same unit type",
             "Before attacking a non-Dragon unit, deal 4 damage to other enemies with the same unit type"
-        ]
+        ],
+        "ability_id": "beasts_of_terror",
+        "amount": [2, 2, 3, 3, 4]
     },
     "big_sisters_of_growth": {
         "name": "Big Sisters of Growth",
@@ -776,7 +828,9 @@
             "Before moving, vitalize itself then give 3 strength to weaker friendly units",
             "Before moving, vitalize itself then give 4 strength to weaker friendly units",
             "Before moving, vitalize itself then give 4 strength to weaker friendly units"
-        ]
+        ],
+        "ability_id": "big_sisters_of_growth",
+        "amount": [1, 2, 3, 4, 4]
     },
     "bounded_daemons": {
         "name": "Bounded Daemons",
@@ -794,7 +848,10 @@
             "Before moving, spawn a unit with 3 strength on both sides",
             "Before moving, spawn a unit with 3 strength on both sides",
             "Before moving, spawn a unit with 4 strength on both sides"
-        ]
+        ],
+        "ability_id": "bounded_daemons",
+        "amount": [2, 2, 3, 3, 4],
+        "spawn": "token_ancients"
     },
     "cabin_girls": {
         "name": "Cabin Girls",
@@ -849,7 +906,10 @@
             "On play, spawn 4 strength Knights in front of surrounding enemy units",
             "On play, spawn 5 strength Knights in front of surrounding enemy units",
             "On play, spawn 6 strength Knights in front of surrounding enemy units"
-        ]
+        ],
+        "ability_id": "edrik_the_fierce",
+        "amount": [2, 3, 4, 5, 6],
+        "spawn": "token_knights"
     },
     "emerald_towers": {
         "name": "Emerald Towers",
@@ -865,7 +925,9 @@
             "At the start of your turn, give 4 strength to friendly units in front",
             "At the start of your turn, give 5 strength to friendly units in front",
             "At the start of your turn, give 6 strength to friendly units in front"
-        ]
+        ],
+        "ability_id": "emerald_towers",
+        "amount": [2, 3, 4, 5, 6]
     },
     "execution": {
         "name": "Execution",
@@ -880,7 +942,10 @@
             "Deal 7 damage to a target enemy unit or structure",
             "Deal 8 damage to a target enemy unit or structure",
             "Deal 9 damage to a target enemy unit or structure"
-        ]
+        ],
+        "ability_id": "execution",
+        "amount": [5, 6, 7, 8, 9],
+        "target": "enemy"
     },
     "flooding_the_gates": {
         "name": "Flooding the Gates",
@@ -895,7 +960,9 @@
             "Deal 7 damage to enemy units bordering your base",
             "Deal 8 damage to enemy units bordering your base",
             "Deal 10 damage to enemy units bordering your base"
-        ]
+        ],
+        "ability_id": "flooding_the_gates",
+        "amount": [5, 6, 7, 8, 10]
     },
     "froglet_strays": {
         "name": "Froglet Strays",
@@ -907,7 +974,9 @@
         "cost": 4,
         "strength": [4, 5, 6, 7, 8],
         "movement": 1,
-        "ability": "On play, gain 2 strength for every surrounding enemy unit"
+        "ability": "On play, gain 2 strength for every surrounding enemy unit",
+        "ability_id": "froglet_strays",
+        "amount": 2
     },
     "goldgrubbers": {
         "name": "Goldgrubbers",
@@ -937,7 +1006,8 @@
         "cost": 4,
         "strength": [3, 4, 5, 6, 7],
         "movement": 1,
-        "ability": "Before moving, destroy the weakest unit from the player who has most units on the board"
+        "ability": "Before moving, destroy the weakest unit from the player who has most units on the board",
+        "ability_id": "gray_the_balancer"
     },
     "greenwood_ancients": {
         "name": "Greenwood Ancients",
@@ -955,7 +1025,9 @@
             "After surviving damage, gain 3 strength for each stronger enemy unit",
             "After surviving damage, gain 3 strength for each stronger enemy unit",
             "After surviving damage, gain 4 strength for each stronger enemy unit"
-        ]
+        ],
+        "ability_id": "greenwood_ancients",
+        "amount": [2, 2, 3, 3, 4]
     },
     "guardi_the_lightbringer": {
         "name": "Guardi the Lightbringer",
@@ -991,7 +1063,10 @@
             "After attacking, spawn a 5 strength Undead on the tile behind",
             "After attacking, spawn a 6 strength Undead on the tile behind",
             "After attacking, spawn a 7 strength Undead on the tile behind"
-        ]
+        ],
+        "ability_id": "lich_summoners",
+        "amount": [3, 4, 5, 6, 7],
+        "spawn": "token_undead"
     },
     "lunatic_lunas": {
         "name": "Lunatic Lunas",
@@ -1033,7 +1108,9 @@
             "Before attacking a confused unit, deal 6 damage to all enemies surrounding it",
             "Before attacking a confused unit, deal 7 damage to all enemies surrounding it",
             "Before attacking a confused unit, deal 8 damage to all enemies surrounding it"
-        ]
+        ],
+        "ability_id": "melodious_sisters",
+        "amount": [4, 5, 6, 7, 8]
     },
     "minion_launchers": {
         "name": "Minion Launchers",
@@ -1051,7 +1128,9 @@
             "On play, deal 2 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front",
             "On play, deal 3 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front",
             "On play, deal 3 damage to a random friendly non-Hero unit on the side, then deal the same damage to the first enemy in front"
-        ]
+        ],
+        "ability_id": "minion_launchers",
+        "amount": [1, 2, 2, 3, 3]
     },
     "noble_vigilantes": {
         "name": "Noble Vigilantes",
@@ -1063,7 +1142,8 @@
         "cost": 4,
         "strength": [2, 3, 4, 5, 6],
         "movement": 1,
-        "ability": "Before attacking a unit or structure, deal damage to it equal to the strength of the weakest friendly unit"
+        "ability": "Before attacking a unit or structure, deal damage to it equal to the strength of the weakest friendly unit",
+        "ability_id": "noble_vigilantes"
     },
     "origin_preservers": {
         "name": "Origin Preservers",
@@ -1136,7 +1216,9 @@
             "On play, deal 6 damage to surrounding enemy structures",
             "On play, deal 7 damage to surrounding enemy structures",
             "On play, deal 8 damage to surrounding enemy structures"
-        ]
+        ],
+        "ability_id": "siegebreakers",
+        "amount": [4, 5, 6, 7, 8]
     },
     "slyboots": {
         "name": "Slyboots",
@@ -1184,7 +1266,9 @@
             "Before moving, disable the ability of 2 surrounding enemy units",
             "Before moving, disable the ability of 3 surrounding enemy units",
             "Before moving, disable the ability of 4 surrounding enemy units"
-        ]
+        ],
+        "ability_id": "stoic_protectors",
+        "amount": [1, 2, 2, 3, 4]
     },
     "terrific_slayers": {
         "name": "Terrific Slayers",
@@ -1202,7 +1286,9 @@
             "Before attacking a Dragon, deal 7 additional damage",
             "Before attacking a Dragon, deal 8 additional damage",
             "Before attacking a Dragon, deal 10 additional damage"
-        ]
+        ],
+        "ability_id": "terrific_slayers",
+        "amount": [5, 6, 7, 8, 10]
     },
     "trusty_shepherds": {
         "name": "Trusty Shepherds",
@@ -1214,7 +1300,10 @@
         "cost": 4,
         "strength": [3, 4, 5, 6, 7],
         "movement": 0,
-        "ability": "On play, gain 2 strength for up to 4 other friendly units on board"
+        "ability": "On play, gain 2 strength for up to 4 other friendly units on board",
+        "ability_id": "trusty_shepherds",
+        "amount": 2,
+        "second_amount": 4
     },
     "warfront_runners": {
         "name": "Warfront Runners",
@@ -1243,7 +1332,10 @@
             "On death, destroy all enemy units and structures in front with 5 strength or less strength. Spawn 5 strength Ravens on tiles behind",
             "On death, destroy all enemy units and structures in front with 6 strength or less strength. Spawn 6 strength Ravens on tiles behind",
             "On death, destroy all enemy units and structures in front with 7 strength or less strength. Spawn 7 strength Ravens on tiles behind"
-        ]
+        ],
+        "ability_id": "avian_stalkers",
+        "amount": [3, 4, 5, 6, 7],
+        "spawn": "token_ravens"
     },
     "bladestorm": {
         "name": "Bladestorm",
@@ -1289,7 +1381,10 @@
             "After surviving damage, deal 4 damage to a random surrounding non-dragon unit. If that unit dies, spawn 4 strength dragon on its tile",
             "After surviving damage, deal 5 damage to a random surrounding non-dragon unit. If that unit dies, spawn 5 strength dragon on its tile",
             "After surviving damage, deal 6 damage to a random surrounding non-dragon unit. If that unit dies, spawn 6 strength dragon on its tile"
-        ]
+        ],
+        "ability_id": "divine_reptiles",
+        "amount": [2, 3, 4, 5, 6],
+        "spawn": "token_dragons"
     },
     "enraged_cowards": {
         "name": "Enraged Cowards",
@@ -1307,7 +1402,9 @@
             "On play, gain 2 strength for each friendly unique unit type on board.",
             "On play, gain 2 strength for each friendly unique unit type on board.",
             "On play, gain 2 strength for each friendly unique unit type on board."
-        ]
+        ],
+        "ability_id": "enraged_cowards",
+        "amount": [1, 1, 2, 2, 2]
     },
     "exotic_smugglers": {
         "name": "Exotic Smugglers",
@@ -1348,7 +1445,9 @@
             "After attacking, confuse all enemy units with up to 6 strength",
             "After attacking, confuse all enemy units with up to 7 strength",
             "After attacking, confuse all enemy units with up to 9 strength"
-        ]
+        ],
+        "ability_id": "fluffy_badboxers",
+        "amount": [4, 5, 6, 7, 9]
     },
     "harvesters_of_souls": {
         "name": "Harvesters of Souls",
@@ -1420,7 +1519,9 @@
         "cost": 5,
         "strength": [2, 3, 4, 5, 6],
         "movement": 2,
-        "ability": "When played with no surrounding friendly units, gain 3 strength"
+        "ability": "When played with no surrounding friendly units, gain 3 strength",
+        "ability_id": "leafpatters",
+        "amount": 3
     },
     "powder_tower": {
         "name": "Powder Tower",
@@ -1436,7 +1537,9 @@
             "At the start of your turn, explode and deal 3 damage to enemies",
             "At the start of your turn, explode and deal 3 damage to enemies",
             "At the start of your turn, explode and deal 4 damage to enemies"
-        ]
+        ],
+        "ability_id": "powder_tower",
+        "amount": [2, 2, 3, 3, 4]
     },
     "retired_commanders": {
         "name": "Retired Commanders",
@@ -1454,7 +1557,11 @@
             "After surviving damage, spawn a 3 strength Knight bordering up to 3 other friendly Knights",
             "After surviving damage, spawn a 4 strength Knight bordering up to 4 other friendly Knights",
             "After surviving damage, spawn a 5 strength Knight bordering up to 4 other friendly Knights"
-        ]
+        ],
+        "ability_id": "retired_commanders",
+        "amount": [1, 2, 3, 4, 5],
+        "second_amount": [3, 3, 3, 4, 4],
+        "spawn": "token_knights"
     },
     "treasurous_bosuns": {
         "name": "Treasurous Bosuns",
@@ -1482,7 +1589,9 @@
             "At the start of your turn, deal 7 damage to the most forward enemy unit or structure",
             "At the start of your turn, deal 8 damage to the most forward enemy unit or structure",
             "At the start of your turn, deal 9 damage to the most forward enemy unit or structure"
-        ]
+        ],
+        "ability_id": "trueshot_post",
+        "amount": [4, 5, 7, 8, 9]
     },
     "ubass_the_hunter": {
         "name": "Ubass the Hunter",
@@ -1500,7 +1609,9 @@
             "On play, deal 2 damage to a random enemy for each unique surrounding primary unit type",
             "On play, deal 2 damage to a random enemy for each unique surrounding primary unit type",
             "On play, deal 2 damage to a random enemy for each unique surrounding primary unit type"
-        ]
+        ],
+        "ability_id": "ubass_the_hunter",
+        "amount": [1, 1, 2, 2, 2]
     },
     "ultrasonics": {
         "name": "Ultrasonics",
@@ -1529,7 +1640,9 @@
             "When played with at least 3 surrounding enemies, deal 5 damage to them",
             "When played with at least 3 surrounding enemies, deal 6 damage to them",
             "When played with at least 3 surrounding enemies, deal 7 damage to them"
-        ]
+        ],
+        "ability_id": "voidsurgers",
+        "amount": [3, 4, 5, 6, 7]
     },
     "archdruid_earyn": {
         "name": "Archdruid Earyn",
@@ -1559,7 +1672,9 @@
         "cost": 6,
         "strength": [7, 8, 10, 12, 14],
         "movement": 0,
-        "ability": "After surviving damage, spawn an Elder with the same strength on a random bordering tile"
+        "ability": "After surviving damage, spawn an Elder with the same strength on a random bordering tile",
+        "ability_id": "beards_of_crowglyph",
+        "spawn": "token_elders"
     },
     "dangerous_suitors": {
         "name": "Dangerous Suitors",
@@ -1577,7 +1692,9 @@
             "On play, gain 3 strength for every other Dragon",
             "On play, gain 3 strength for every other Dragon",
             "On play, gain 4 strength for every other Dragon"
-        ]
+        ],
+        "ability_id": "dangerous_suitors",
+        "amount": [2, 2, 3, 3, 4]
     },
     "hearthguards": {
         "name": "Hearthguards",
@@ -1595,7 +1712,9 @@
             "When played bordering a friendly structure or base, gain 5 strength",
             "When played bordering a friendly structure or base, gain 6 strength",
             "When played bordering a friendly structure or base, gain 7 strength"
-        ]
+        ],
+        "ability_id": "hearthguards",
+        "amount": [3, 4, 5, 6, 7]
     },
     "kindreds_grace": {
         "name": "Kindred's Grace",
@@ -1610,7 +1729,11 @@
             "Give 8 strength to a target friendly unit and 4 strength to other units of the same unit type",
             "Give 10 strength to a target friendly unit and 5 strength to other units of the same unit type",
             "Give 12 strength to a target friendly unit and 6 strength to other units of the same unit type"
-        ]
+        ],
+        "ability_id": "kindreds_grace",
+        "amount": [7, 8, 8, 10, 12],
+        "second_amount": [2, 3, 4, 5, 6],
+        "target": "friendly_unit"
     },
     "lucky_charmers": {
         "name": "Lucky Charmers",
@@ -1646,7 +1769,10 @@
             "When played bordering a friendly Dragon, spawn 2 strength Dragons on tiles bordering either",
             "When played bordering a friendly Dragon, spawn 2 strength Dragons on tiles bordering either",
             "When played bordering a friendly Dragon, spawn 3 strength Dragons on tiles bordering either"
-        ]
+        ],
+        "ability_id": "ludic_matriarchs",
+        "amount": [1, 1, 2, 2, 3],
+        "spawn": "token_dragons"
     },
     "needle_blast": {
         "name": "Needle Blast",
@@ -1661,7 +1787,10 @@
             "Deal 3 damage to 3 random enemies",
             "Deal 3 damage to 4 random enemies",
             "Deal 4 damage to 4 random enemies"
-        ]
+        ],
+        "ability_id": "needle_blast",
+        "amount": [2, 2, 3, 3, 4],
+        "second_amount": [2, 3, 3, 4, 4]
     },
     "prime_oracle_bragda": {
         "name": "Prime Oracle Bragda",
@@ -1679,7 +1808,9 @@
             "After surviving damage, increase the strength of up to 4 weaker friendly units to match her own",
             "After surviving damage, increase the strength of up to 4 weaker friendly units to match her own",
             "After surviving damage, increase the strength of up to 4 weaker friendly units to match her own"
-        ]
+        ],
+        "ability_id": "prime_oracle_bragda",
+        "amount": [3, 3, 4, 4, 4]
     },
     "seasick_bouncers": {
         "name": "Seasick Bouncers",
@@ -1720,7 +1851,9 @@
         "cost": 6,
         "strength": [6, 7, 8, 10, 12],
         "movement": 1,
-        "ability": "After attacking, deal damage equal to its remaining strength to 2 surrounding enemy units and structures."
+        "ability": "After attacking, deal damage equal to its remaining strength to 2 surrounding enemy units and structures.",
+        "ability_id": "snowdrifts",
+        "amount": 2
     },
     "tegor_the_vengeful": {
         "name": "Tegor the Vengeful",
@@ -1738,7 +1871,12 @@
             "On death, do a random effect: give 8 strength, deal 7 damage or spawn a 6 strength unit",
             "On death, do a random effect: give 10 strength, deal 8 damage or spawn a 7 strength unit",
             "On death, do a random effect: give 12 strength, deal 10 damage or spawn a 8 strength unit"
-        ]
+        ],
+        "ability_id": "tegor_the_vengeful",
+        "amount": [6, 7, 8, 10, 12],
+        "second_amount": [5, 6, 7, 8, 10],
+        "third_amount": [4, 5, 6, 7, 8],
+        "spawn": "token_dragons"
     },
     "terrifying_behemoths": {
         "name": "Terrifying Behemoths",
@@ -1756,7 +1894,9 @@
             "On play, reduce strength of surrounding enemy units by up to 2 for each friendly unique unit type on board",
             "On play, reduce strength of surrounding enemy units by up to 2 for each friendly unique unit type on board",
             "On play, reduce strength of surrounding enemy units by up to 2 for each friendly unique unit type on board"
-        ]
+        ],
+        "ability_id": "terrifying_behemoths",
+        "amount": [1, 1, 2, 2, 2]
     },
     "twilight_prowlers": {
         "name": "Twilight Prowlers",
@@ -1768,7 +1908,9 @@
         "cost": 6,
         "strength": [7, 8, 10, 12, 15],
         "movement": 0,
-        "ability": "When played bordering your base, gain 3 speed"
+        "ability": "When played bordering your base, gain 3 speed",
+        "ability_id": "twilight_prowlers",
+        "amount": 3
     },
     "victors_of_the_melee": {
         "name": "Victors of the Melee",
@@ -1786,7 +1928,9 @@
             "Before attacking, deal 3 damage to surrounding enemy units and structures",
             "Before attacking, deal 4 damage to surrounding enemy units and structures",
             "Before attacking, deal 5 damage to surrounding enemy units and structures"
-        ]
+        ],
+        "ability_id": "victors_of_the_melee",
+        "amount": [1, 2, 3, 4, 5]
     },
     "aged_duskbringers": {
         "name": "Aged Duskbringers",
@@ -1804,7 +1948,9 @@
             "After surviving damage, randomly give 7 strength to another friendly unit",
             "After surviving damage, randomly give 9 strength to another friendly unit",
             "After surviving damage, randomly give 10 strength to another friendly unit"
-        ]
+        ],
+        "ability_id": "aged_duskbringers",
+        "amount": [5, 6, 7, 9, 10]
     },
     "call_for_aid": {
         "name": "Call for Aid",
@@ -1819,7 +1965,11 @@
             "Spawn 6 strength units on tiles bordering a target friendly unit",
             "Spawn 8 strength units on tiles bordering a target friendly unit",
             "Spawn 9 strength units on tiles bordering a target friendly unit"
-        ]
+        ],
+        "ability_id": "call_for_aid",
+        "amount": [4, 5, 6, 8, 9],
+        "target": "friendly_unit",
+        "spawn": "token_knights"
     },
     "joust_champions": {
         "name": "Joust Champions",
@@ -1837,7 +1987,9 @@
             "Before attacking a unit or structure, deal 4 additional damage to it",
             "Before attacking a unit or structure, deal 5 additional damage to it",
             "Before attacking a unit or structure, deal 6 additional damage to it"
-        ]
+        ],
+        "ability_id": "joust_champions",
+        "amount": [2, 3, 4, 5, 6]
     },
     "salty_outcasts": {
         "name": "Salty Outcasts",
@@ -1866,7 +2018,9 @@
             "On play, gain 4 strength for every enemy unit",
             "On play, gain 4 strength for every enemy unit",
             "On play, gain 5 strength for every enemy unit"
-        ]
+        ],
+        "ability_id": "sharpfist_exiles",
+        "amount": [3, 3, 4, 4, 5]
     },
     "veterans_of_war": {
         "name": "Veterans of War",
@@ -1895,7 +2049,11 @@
             "Before moving, spawn 3 units with 3 strength on random surrounding tiles",
             "Before moving, spawn 4 units with 3 strength on random surrounding tiles",
             "Before moving, spawn 4 units with 4 strength on random surrounding tiles"
-        ]
+        ],
+        "ability_id": "celestial_summoners",
+        "amount": [2, 2, 3, 3, 4],
+        "second_amount": [3, 3, 3, 4, 4],
+        "spawn": "token_ancients"
     },
     "crazy_bombers": {
         "name": "Crazy Bombers",
@@ -1913,7 +2071,9 @@
             "On play, deal 10 damage spread randomly among surrounding enemies",
             "On play, deal 12 damage spread randomly among surrounding enemies",
             "On play, deal 15 damage spread randomly among surrounding enemies"
-        ]
+        ],
+        "ability_id": "crazy_bombers",
+        "amount": [7, 8, 10, 12, 15]
     },
     "eternal_ethereals": {
         "name": "Eternal Ethereals",
@@ -1942,7 +2102,10 @@
             "When played bordering a friendly Temple structure or base, spawn 7 strength Knights on its bordering tiles",
             "When played bordering a friendly Temple structure or base, spawn 8 strength Knights on its bordering tiles",
             "When played bordering a friendly Temple structure or base, spawn 9 strength Knights on its bordering tiles"
-        ]
+        ],
+        "ability_id": "temple_guardians",
+        "amount": [5, 6, 7, 8, 9],
+        "spawn": "token_knights"
     },
     "siren_of_the_seas": {
         "name": "Siren of the Seas",
@@ -1954,7 +2117,9 @@
         "cost": 9,
         "strength": [6, 7, 8, 9, 10],
         "movement": 3,
-        "ability": "Before attacking a unit, reduce its strength to 2"
+        "ability": "Before attacking a unit, reduce its strength to 2",
+        "ability_id": "siren_of_the_seas",
+        "amount": 2
     },
     "frosthexers": {
         "name": "Frosthexers",
@@ -1966,7 +2131,8 @@
         "cost": 2,
         "strength": [1, 2, 3, 4, 5],
         "movement": 0,
-        "ability": "On play, freeze bordering enemy units"
+        "ability": "On play, freeze bordering enemy units",
+        "ability_id": "frosthexers"
     },
     "iceflakes": {
         "name": "Iceflakes",
@@ -1978,7 +2144,8 @@
         "cost": 2,
         "strength": [4, 5, 6, 7, 8],
         "movement": 0,
-        "ability": "On play, freeze itself"
+        "ability": "On play, freeze itself",
+        "ability_id": "iceflakes"
     },
     "icicle_burst": {
         "name": "Icicle Burst",
@@ -1993,7 +2160,11 @@
             "Freeze a target enemy unit. If it is already frozen, deal 8 damage to it instead. If target dies, gain 1 mana",
             "Freeze a target enemy unit. If it is already frozen, deal 10 damage to it instead. If target dies, gain 1 mana",
             "Freeze a target enemy unit. If it is already frozen, deal 12 damage to it instead. If target dies, gain 1 mana"
-        ]
+        ],
+        "ability_id": "icicle_burst",
+        "amount": [6, 7, 8, 10, 12],
+        "second_amount": 1,
+        "target": "enemy_unit"
     },
     "frozen_core": {
         "name": "Frozen Core",
@@ -2018,7 +2189,10 @@
             "Deal 5 damage to frozen enemy units, and freeze enemy units with 6 or less strength",
             "Deal 6 damage to frozen enemy units, and freeze enemy units with 7 or less strength",
             "Deal 7 damage to frozen enemy units, and freeze enemy units with 9 or less strength"
-        ]
+        ],
+        "ability_id": "midwinter_chaos",
+        "amount": [3, 4, 5, 6, 7],
+        "second_amount": [4, 5, 6, 7, 9]
     },
     "orgone_leechers": {
         "name": "Orgone Leechers",
@@ -2030,7 +2204,10 @@
         "cost": 3,
         "strength": [6, 7, 8, 9, 11],
         "movement": 1,
-        "ability": "Before moving, lose 3 mana and freeze an enemy in the tile in front. Decrease the loss by 2 for each other friendly Ancient and Frostling"
+        "ability": "Before moving, lose 3 mana and freeze an enemy in the tile in front. Decrease the loss by 2 for each other friendly Ancient and Frostling",
+        "ability_id": "orgone_leechers",
+        "amount": 3,
+        "second_amount": 2
     },
     "temple_of_life": {
         "name": "Temple of Life",
@@ -2046,7 +2223,11 @@
             "At the start of your turn, vitalize 2 friendly units, then spawn a 2 strength copy of itself on the tile behind or in front",
             "At the start of your turn, vitalize 2 friendly units, then spawn a 3 strength copy of itself on the tile behind or in front",
             "At the start of your turn, vitalize 2 friendly units, then spawn a 4 strength copy of itself on the tile behind or in front"
-        ]
+        ],
+        "ability_id": "temple_of_life",
+        "amount": [1, 1, 2, 2, 2],
+        "second_amount": [1, 1, 2, 3, 4],
+        "spawn": "temple_of_life"
     },
     "the_hearth": {
         "name": "The Hearth",
@@ -2062,7 +2243,9 @@
             "At the start of your turn, give 3 strength to another friendly unit or structure",
             "At the start of your turn, give 4 strength to another friendly unit or structure",
             "At the start of your turn, give 5 strength to another friendly unit or structure"
-        ]
+        ],
+        "ability_id": "the_hearth",
+        "amount": [2, 3, 3, 4, 5]
     },
     "wisp_cloud": {
         "name": "Wisp Cloud",
@@ -2080,7 +2263,9 @@
             "Before attacking a frozen enemy, deal 6 damage to surrounding frozen enemies",
             "Before attacking a frozen enemy, deal 7 damage to surrounding frozen enemies",
             "Before attacking a frozen enemy, deal 8 damage to surrounding frozen enemies"
-        ]
+        ],
+        "ability_id": "wisp_cloud",
+        "amount": [4, 5, 6, 7, 8]
     },
     "yowling_weavers": {
         "name": "Yowling Weavers",
@@ -2092,7 +2277,8 @@
         "cost": 3,
         "strength": [4, 5, 6, 7, 8],
         "movement": 1,
-        "ability": "Before attacking, randomly destroy a friendly non-Dragon unit"
+        "ability": "Before attacking, randomly destroy a friendly non-Dragon unit",
+        "ability_id": "yowling_weavers"
     },
     "blizzard_bombs": {
         "name": "Blizzard Bombs",
@@ -2104,7 +2290,8 @@
         "cost": 4,
         "strength": [4, 5, 6, 7, 8],
         "movement": 1,
-        "ability": "On death, freeze surrounding units"
+        "ability": "On death, freeze surrounding units",
+        "ability_id": "blizzard_bombs"
     },
     "glacier_palace": {
         "name": "Glacier Palace",
@@ -2114,7 +2301,8 @@
         "rarity": "Rare",
         "cost": 4,
         "strength": [4, 5, 6, 7, 8],
-        "ability": "At the start of your turn, freeze the most forward enemy unit"
+        "ability": "At the start of your turn, freeze the most forward enemy unit",
+        "ability_id": "glacier_palace"
     },
     "moments_peace": {
         "name": "Moment's Peace",
@@ -2129,7 +2317,10 @@
             "Give 6 strength to a target friendly unit or structure. Freeze surrounding enemy units",
             "Give 7 strength to a target friendly unit or structure. Freeze surrounding enemy units",
             "Give 8 strength to a target friendly unit or structure. Freeze surrounding enemy units"
-        ]
+        ],
+        "ability_id": "moments_peace",
+        "amount": [4, 5, 6, 7, 8],
+        "target": "friendly"
     },
     "mystwives": {
         "name": "Mystwives",
@@ -2147,7 +2338,9 @@
             "When played bordering a stronger friendly unit, gain 6 strength",
             "When played bordering a stronger friendly unit, gain 7 strength",
             "When played bordering a stronger friendly unit, gain 8 strength"
-        ]
+        ],
+        "ability_id": "mystwives",
+        "amount": [4, 5, 6, 7, 8]
     },
     "rimelings": {
         "name": "Rimelings",
@@ -2177,7 +2370,10 @@
             "On play, deal 6 damage to frozen units in front. Gain 4 mana for each unit destroyed",
             "On play, deal 7 damage to frozen units in front. Gain 4 mana for each unit destroyed",
             "On play, deal 8 damage to frozen units in front. Gain 4 mana for each unit destroyed"
-        ]
+        ],
+        "ability_id": "spellbinder_zhevana",
+        "amount": [4, 5, 6, 7, 8],
+        "second_amount": 4
     },
     "underground_spring": {
         "name": "Underground Spring",
@@ -2193,7 +2389,9 @@
             "At the start of your turn, remove 2 strength from itself and give it to your base",
             "At the start of your turn, remove 2 strength from itself and give it to your base",
             "At the start of your turn, remove 2 strength from itself and give it to your base"
-        ]
+        ],
+        "ability_id": "underground_spring",
+        "amount": [1, "1-2", 2, 2, 2]
     },
     "blessed_with_brawn": {
         "name": "Blessed with Brawn",
@@ -2208,7 +2406,11 @@
             "Give 10 strength to a target friendly unit or structure with 7 or less strength",
             "Give 12 strength to a target friendly unit or structure with 8 or less strength",
             "Give 15 strength to a target friendly unit or structure with 10 or less strength"
-        ]
+        ],
+        "ability_id": "blessed_with_brawn",
+        "amount": [6, 8, 10, 12, 15],
+        "target": "friendly",
+        "target_max_strength": [5, 6, 7, 8, 10]
     },
     "broken_earth_drakes": {
         "name": "Broken Earth Drakes",
@@ -2226,7 +2428,9 @@
             "On death, deal 4 damage to non-Dragon units",
             "On death, deal 5 damage to non-Dragon units",
             "On death, deal 6 damage to non-Dragon units"
-        ]
+        ],
+        "ability_id": "broken_earth_drakes",
+        "amount": [2, 3, 4, 5, 6]
     },
     "chilled_stonedames": {
         "name": "Chilled Stonedames",
@@ -2238,7 +2442,8 @@
         "cost": 5,
         "strength": [6, 7, 8, 9, 10],
         "movement": 1,
-        "ability": "After surviving damage, destroy enemy units in front"
+        "ability": "After surviving damage, destroy enemy units in front",
+        "ability_id": "chilled_stonedames"
     },
     "crystalshields": {
         "name": "Crystalshields",
@@ -2274,7 +2479,10 @@
             "On play, build a 7 strength Fort on a random bordering tile",
             "On play, build a 8 strength Fort on a random bordering tile",
             "On play, build a 9 strength Fort on a random bordering tile"
-        ]
+        ],
+        "ability_id": "rockworkers",
+        "amount": [5, 6, 7, 8, 9],
+        "spawn": "fort_of_ebonrock:1"
     },
     "dawnsparks": {
         "name": "Dawnsparks",
@@ -2356,7 +2564,9 @@
             "After surviving damage, gain 4 strength",
             "After surviving damage, gain 5 strength",
             "After surviving damage, gain 6 strength"
-        ]
+        ],
+        "ability_id": "earthfathers",
+        "amount": [2, 3, 4, 5, 6]
     },
     "fleshmenders": {
         "name": "Fleshmenders",
@@ -2374,7 +2584,9 @@
             "On play, give 8 strength to a random bordering friendly unit or structure",
             "On play, give 10 strength to a random bordering friendly unit or structure",
             "On play, give 12 strength to a random bordering friendly unit or structure"
-        ]
+        ],
+        "ability_id": "fleshmenders",
+        "amount": [6, 7, 8, 10, 12]
     },
     "wolfcloaks": {
         "name": "Wolfcloaks",
@@ -2386,7 +2598,9 @@
         "cost": 7,
         "strength": [9, 10, 11, 12, 14],
         "movement": 2,
-        "ability": "On play, lose 1 strength for every other friendly unit"
+        "ability": "On play, lose 1 strength for every other friendly unit",
+        "ability_id": "wolfcloaks",
+        "amount": 1
     },
     "chillbeards": {
         "name": "Chillbeards",
@@ -2404,7 +2618,9 @@
             "Before attacking a unit or structure, gain 6 strength",
             "Before attacking a unit or structure, gain 7 strength",
             "Before attacking a unit or structure, gain 8 strength"
-        ]
+        ],
+        "ability_id": "chillbeards",
+        "amount": [4, 5, 6, 7, 8]
     },
     "sleetstompers": {
         "name": "Sleetstompers",
@@ -2448,7 +2664,9 @@
             "When played bordering your base, give it 4 strength",
             "When played bordering your base, give it 4 strength",
             "When played bordering your base, give it 5 strength"
-        ]
+        ],
+        "ability_id": "olf_the_hammer",
+        "amount": [3, 3, 4, 4, 5]
     },
     "destructobots": {
         "name": "Destructobots",
@@ -2460,7 +2678,9 @@
         "cost": 2,
         "strength": [2, 3, 4, 5, 6],
         "movement": 1,
-        "ability": "On play, deal 2 damage to another friendly unit or structure"
+        "ability": "On play, deal 2 damage to another friendly unit or structure",
+        "ability_id": "destructobots",
+        "amount": 2
     },
     "ozone_purifiers": {
         "name": "Ozone Purifiers",
@@ -2482,7 +2702,9 @@
         "rarity": "Common",
         "cost": 2,
         "strength": [5, 6, 7, 8, 9],
-        "ability": "At the start of your turn, deal 3 damage to itself"
+        "ability": "At the start of your turn, deal 3 damage to itself",
+        "ability_id": "unstable_build",
+        "amount": 3
     },
     "cheesy_lurers": {
         "name": "Cheesy Lurers",
@@ -2533,7 +2755,9 @@
             "Give 5 strength to friendly units surrounding a friendly structure",
             "Give 6 strength to friendly units surrounding a friendly structure",
             "Give 7 strength to friendly units surrounding a friendly structure"
-        ]
+        ],
+        "ability_id": "fortification_tonic",
+        "amount": [3, 4, 5, 6, 7]
     },
     "function_wilds": {
         "name": "Function Wilds",
@@ -2551,7 +2775,9 @@
             "On play, vitalize itself and 2 surrounding friendly units",
             "On play, vitalize itself and 2 surrounding friendly units",
             "On play, vitalize itself and 2 surrounding friendly units"
-        ]
+        ],
+        "ability_id": "function_wilds",
+        "amount": [1, 1, 2, 2, 2]
     },
     "greengale_serpents": {
         "name": "Greengale Serpents",
@@ -2569,7 +2795,9 @@
             "Before attacking a unit, give 2 strength to itself and a surrounding friendly Dragon",
             "Before attacking a unit, give 2 strength to itself and a surrounding friendly Dragon",
             "Before attacking a unit, give 2 strength to itself and a surrounding friendly Dragon"
-        ]
+        ],
+        "ability_id": "greengale_serpents",
+        "amount": [1, 1, 2, 2, 2]
     },
     "linked_golems": {
         "name": "Linked Golems",
@@ -2587,7 +2815,9 @@
             "When played bordering a friendly Construct, both gain 2 strength",
             "When played bordering a friendly Construct, both gain 3 strength",
             "When played bordering a friendly Construct, both gain 4 strength"
-        ]
+        ],
+        "ability_id": "linked_golems",
+        "amount": [1, 2, 2, 3, 4]
     },
     "sound_drivers": {
         "name": "Sound Drivers",
@@ -2631,7 +2861,9 @@
             "At the start of your turn, give 3 strength to surrounding friendly Constructs",
             "At the start of your turn, give 4 strength to surrounding friendly Constructs",
             "At the start of your turn, give 5 strength to surrounding friendly Constructs"
-        ]
+        ],
+        "ability_id": "upgrade_point",
+        "amount": [2, 2, 3, 4, 5]
     },
     "absorbing_varmints": {
         "name": "Absorbing Varmints",
@@ -2664,7 +2896,10 @@
             "Give 5 strength to a target friendly unit and a random friendly unit surrounding it",
             "Give 6 strength to a target friendly unit and a random friendly unit surrounding it",
             "Give 7 strength to a target friendly unit and a random friendly unit surrounding it"
-        ]
+        ],
+        "ability_id": "boosting_elixir",
+        "amount": [3, 4, 5, 6, 7],
+        "target": "friendly_unit"
     },
     "eloth_the_ignited": {
         "name": "Eloth the Ignited",
@@ -2700,7 +2935,10 @@
             "When dying bordering the enemy base, randomly spawn a 9 strength Dragon at the enemy base",
             "When dying bordering the enemy base, randomly spawn a 11 strength Dragon at the enemy base",
             "When dying bordering the enemy base, randomly spawn a 13 strength Dragon at the enemy base"
-        ]
+        ],
+        "ability_id": "embers_of_chaos",
+        "amount": [6, 7, 9, 11, 13],
+        "spawn": "token_dragons"
     },
     "finite_loopers": {
         "name": "Finite Loopers",
@@ -2718,7 +2956,10 @@
             "On death, spawn a 3 strength Construct on a random bordering tile",
             "On death, spawn a 3 strength Construct on a random bordering tile",
             "On death, spawn a 4 strength Construct on a random bordering tile"
-        ]
+        ],
+        "ability_id": "finite_loopers",
+        "amount": [1, 2, 3, 3, 4],
+        "spawn": "token_constructs"
     },
     "flaming_stream": {
         "name": "Flaming Stream",
@@ -2751,7 +2992,9 @@
             "On play, gain 3 strength for each friendly structure on the board",
             "On play, gain 4 strength for each friendly structure on the board",
             "On play, gain 4 strength for each friendly structure on the board"
-        ]
+        ],
+        "ability_id": "frontline_engineers",
+        "amount": [2, 2, 3, 4, 4]
     },
     "mech_workshop": {
         "name": "Mech Workshop",
@@ -2767,7 +3010,10 @@
             "At the start of your turn, spawn a 4 strength Construct on the tile in front",
             "At the start of your turn, spawn a 5 strength Construct on the tile in front",
             "At the start of your turn, spawn a 6 strength Construct on the tile in front"
-        ]
+        ],
+        "ability_id": "mech_workshop",
+        "amount": [2, 3, 4, 5, 6],
+        "spawn": "token_constructs"
     },
     "original_blueprints": {
         "name": "Original Blueprints",
@@ -2785,7 +3031,9 @@
             "Before moving, give 2 strength to a random surrounding friendly unit",
             "Before moving, give 2 strength to a random surrounding friendly unit",
             "Before moving, give 3 strength to a random surrounding friendly unit"
-        ]
+        ],
+        "ability_id": "original_blueprints",
+        "amount": [1, 1, 2, 2, 3]
     },
     "overchargers": {
         "name": "Overchargers",
@@ -2803,7 +3051,9 @@
             "On play, deal 2 damage to the first enemy in front",
             "On play, deal 2 damage to the first enemy in front",
             "On play, deal 3 damage to the first enemy in front"
-        ]
+        ],
+        "ability_id": "overchargers",
+        "amount": [1, 1, 2, 2, 3]
     },
     "scrapped_planners": {
         "name": "Scrapped Planners",
@@ -2821,7 +3071,9 @@
             "After surviving damage, set strength to 4",
             "After surviving damage, set strength to 5",
             "After surviving damage, set strength to 6"
-        ]
+        ],
+        "ability_id": "scrapped_planners",
+        "amount": [2, 3, 4, 5, 6]
     },
     "siege_assembly": {
         "name": "Siege Assembly",
@@ -2837,7 +3089,9 @@
             "At the start of your turn, deal 3 damage to the first enemy in front",
             "At the start of your turn, deal 4 damage to the first enemy in front",
             "At the start of your turn, deal 5 damage to the first enemy in front"
-        ]
+        ],
+        "ability_id": "siege_assembly",
+        "amount": [2, 2, 3, 4, 5]
     },
     "windmakers": {
         "name": "Windmakers",
@@ -2884,7 +3138,9 @@
             "On death, deal 6 damage spread randomly among bordering enemies",
             "On death, deal 7 damage spread randomly among bordering enemies",
             "On death, deal 8 damage spread randomly among bordering enemies"
-        ]
+        ],
+        "ability_id": "chaotic_pupil",
+        "amount": [4, 5, 6, 7, 8]
     },
     "debug_loggers": {
         "name": "Debug Loggers",
@@ -2902,7 +3158,9 @@
             "After attacking, give 2 strength to itself and a random surrounding friendly unit",
             "After attacking, give 3 strength to itself and a random surrounding friendly unit",
             "After attacking, give 4 strength to itself and a random surrounding friendly unit"
-        ]
+        ],
+        "ability_id": "debug_loggers",
+        "amount": [1, 1, 2, 3, 4]
     },
     "project_ph03_nix": {
         "name": "Project PH03-NIX",
@@ -2920,7 +3178,10 @@
             "When dying not bordering any base, randomly respawn at your base with 7 strength",
             "When dying not bordering any base, randomly respawn at your base with 8 strength",
             "When dying not bordering any base, randomly respawn at your base with 10 strength"
-        ]
+        ],
+        "ability_id": "project_ph03_nix",
+        "amount": [5, 6, 7, 8, 10],
+        "spawn": "project_ph03_nix"
     },
     "armed_schemers": {
         "name": "Armed Schemers",
@@ -2956,7 +3217,9 @@
             "After surviving damage, deal up to 3 of its remaining strength as damage to the first enemy in front",
             "After surviving damage, deal up to 4 of its remaining strength as damage to the first enemy in front",
             "After surviving damage, deal up to 5 of its remaining strength as damage to the first enemy in front"
-        ]
+        ],
+        "ability_id": "booming_professors",
+        "amount": [2, 2, 3, 4, 5]
     },
     "delegators": {
         "name": "Delegators",
@@ -2985,7 +3248,10 @@
             "On play, build a 6 strength workshop on the tile behind, which spawns 4 strength Constructs each turn",
             "On play, build a 7 strength workshop on the tile behind, which spawns 5 strength Constructs each turn",
             "On play, build a 8 strength workshop on the tile behind, which spawns 6 strength Constructs each turn"
-        ]
+        ],
+        "ability_id": "mechanical_workers",
+        "amount": [5, 5, 6, 7, 8],
+        "spawn": "mech_workshop"
     },
     "operators": {
         "name": "Operators",
@@ -3011,7 +3277,9 @@
             "Give 3 strength to poisoned units and vitalize them",
             "Give 4 strength to poisoned units and vitalize them",
             "Give 5 strength to poisoned units and vitalize them"
-        ]
+        ],
+        "ability_id": "soap_cleanse",
+        "amount": [1, 2, 3, 4, 5]
     },
     "brood_sages": {
         "name": "Brood Sages",
@@ -3029,7 +3297,11 @@
             "On play, spawn a 1 strength Toad on 3 tiles surrounding it for each surrounding poisoned unit",
             "On play, spawn a 1 strength Toad on 4 tiles surrounding it for each surrounding poisoned unit",
             "On play, spawn a 1 strength Toad on 4 tiles surrounding it for each surrounding poisoned unit"
-        ]
+        ],
+        "ability_id": "brood_sages",
+        "amount": 1,
+        "second_amount": [2, 2, 3, 4, 4],
+        "spawn": "token_toads"
     },
     "copperskin_ranger": {
         "name": "Copperskin Ranger",
@@ -3047,7 +3319,9 @@
             "On play, poison 2 random enemy units",
             "On play, poison 2 random enemy units",
             "On play, poison 3 random enemy units"
-        ]
+        ],
+        "ability_id": "copperskin_ranger",
+        "amount": [1, 1, 2, 2, 3]
     },
     "dubious_hags": {
         "name": "Dubious Hags",
@@ -3059,7 +3333,10 @@
         "cost": 2,
         "strength": [2, 3, 4, 5, 6],
         "movement": 1,
-        "ability": "On death, spawn a 1 strength enemy Raven on a random bordering tile"
+        "ability": "On death, spawn a 1 strength enemy Raven on a random bordering tile",
+        "ability_id": "dubious_hags",
+        "amount": 1,
+        "spawn": "token_ravens"
     },
     "toxic_sacrifice": {
         "name": "Toxic Sacrifice",
@@ -3074,7 +3351,10 @@
             "Destroy a target friendly unit. Deal 4 damage to surrounding units and poison them",
             "Destroy a target friendly unit. Deal 5 damage to surrounding units and poison them",
             "Destroy a target friendly unit. Deal 6 damage to surrounding units and poison them"
-        ]
+        ],
+        "ability_id": "toxic_sacrifice",
+        "amount": [2, 3, 4, 5, 6],
+        "target": "friendly_unit"
     },
     "acid_greenhorns": {
         "name": "Acid Greenhorns",
@@ -3092,7 +3372,9 @@
             "On play, poison itself and 4 surrounding units",
             "On play, poison itself and 5 surrounding units",
             "On play, poison itself and 6 surrounding units"
-        ]
+        ],
+        "ability_id": "acid_greenhorns",
+        "amount": [2, 3, 4, 5, 6]
     },
     "crimson_sentry": {
         "name": "Crimson Sentry",
@@ -3110,7 +3392,9 @@
             "On death, deal 3 damage to bordering units and poison them",
             "On death, deal 4 damage to bordering units and poison them",
             "On death, deal 5 damage to bordering units and poison them"
-        ]
+        ],
+        "ability_id": "crimson_sentry",
+        "amount": [1, 2, 3, 4, 5]
     },
     "faithless_prophets": {
         "name": "Faithless Prophets",
@@ -3145,7 +3429,8 @@
         "cost": 3,
         "strength": [3, 4, 5, 6, 7],
         "movement": 1,
-        "ability": "On play, poison itself"
+        "ability": "On play, poison itself",
+        "ability_id": "heliotroopers"
     },
     "limelimbs": {
         "name": "Limelimbs",
@@ -3172,7 +3457,9 @@
             "At the start of your turn, drain 1-2 strength from the strongest enemy unit",
             "At the start of your turn, drain 2 strength from the strongest enemy unit",
             "At the start of your turn, drain 2 strength from the strongest enemy unit"
-        ]
+        ],
+        "ability_id": "obelisk_of_souls",
+        "amount": [1, 1, "1-2", 2, 2]
     },
     "rain_of_frogs": {
         "name": "Rain of Frogs",
@@ -3187,7 +3474,11 @@
             "Spawn a 1 strength Toad on 5 random tiles",
             "Spawn a 1 strength Toad on 6 random tiles",
             "Spawn a 1 strength Toad on 7 random tiles"
-        ]
+        ],
+        "ability_id": "rain_of_frogs",
+        "amount": 1,
+        "second_amount": [3, 4, 5, 6, 7],
+        "spawn": "token_toads"
     },
     "temple_of_time": {
         "name": "Temple of Time",
@@ -3221,7 +3512,9 @@
             "When played bordering a friendly Dragon, deal 4 damage to the strongest enemy unit",
             "When played bordering a friendly Dragon, deal 6 damage to the strongest enemy unit",
             "When played bordering a friendly Dragon, deal 8 damage to the strongest enemy unit"
-        ]
+        ],
+        "ability_id": "wandering_wyrms",
+        "amount": [2, 3, 4, 6, 8]
     },
     "azure_hatcher": {
         "name": "Azure Hatcher",
@@ -3239,7 +3532,11 @@
             "On death, spawn 1 strength Toads on 4 random surrounding tiles",
             "On death, spawn 1 strength Toads on 5 random surrounding tiles",
             "On death, spawn 1 strength Toads on 6 random surrounding tiles"
-        ]
+        ],
+        "ability_id": "azure_hatcher",
+        "amount": 1,
+        "second_amount": [2, 3, 4, 5, 6],
+        "spawn": "token_toads"
     },
     "clerics_with_cords": {
         "name": "Clerics with Cords",
@@ -3272,7 +3569,11 @@
             "Deal 8 damage to a target poisoned unit. If that kills it, spawn a 8 strength Raven there",
             "Deal 9 damage to a target poisoned unit. If that kills it, spawn a 9 strength Raven there",
             "Deal 11 damage to a target poisoned unit. If that kills it, spawn a 11 strength Raven there"
-        ]
+        ],
+        "ability_id": "marked_as_prey",
+        "amount": [6, 7, 8, 9, 11],
+        "target": "poisoned_unit",
+        "spawn": "token_ravens"
     },
     "tode_the_elevated": {
         "name": "Tode the Elevated",
@@ -3306,7 +3607,9 @@
             "At the start of your turn, poison 2 random enemy units",
             "At the start of your turn, poison 3 random enemy units",
             "At the start of your turn, poison 4 random enemy units"
-        ]
+        ],
+        "ability_id": "venomfall_spire",
+        "amount": [1, 1, 2, 3, 4]
     },
     "witches_of_the_wild": {
         "name": "Witches of the Wild",
@@ -3324,7 +3627,9 @@
             "On play, drain 2 strength from bordering units",
             "On play, drain 2 strength from bordering units",
             "On play, drain 3 strength from bordering units"
-        ]
+        ],
+        "ability_id": "witches_of_the_wild",
+        "amount": [1, 1, 2, 2, 3]
     },
     "amberhides": {
         "name": "Amberhides",
@@ -3342,7 +3647,9 @@
             "On play, drain 6 strength from the strongest surrounding poisoned unit",
             "On play, drain 7 strength from the strongest surrounding poisoned unit",
             "On play, drain 8 strength from the strongest surrounding poisoned unit"
-        ]
+        ],
+        "ability_id": "amberhides",
+        "amount": [4, 5, 6, 7, 8]
     },
     "anointed_saviors": {
         "name": "Anointed Saviors",
@@ -3378,7 +3685,9 @@
             "Before attacking a stronger unit, drain 3 strength from it",
             "Before attacking a stronger unit, drain 4 strength from it",
             "Before attacking a stronger unit, drain 5 strength from it"
-        ]
+        ],
+        "ability_id": "feral_shamans",
+        "amount": [2, 3, 3, 4, 5]
     },
     "obsidian_butchers": {
         "name": "Obsidian Butchers",
@@ -3390,7 +3699,9 @@
         "cost": 5,
         "strength": [2, 3, 4, 5, 6],
         "movement": 2,
-        "ability": "On play, drain the strength from 1 strength units"
+        "ability": "On play, drain the strength from 1 strength units",
+        "ability_id": "obsidian_butchers",
+        "amount": 1
     },
     "plague_monarchs": {
         "name": "Plague Monarchs",
@@ -3408,7 +3719,9 @@
             "Before moving, make friendly Ancients and Toads drain 2 strength from a surrounding enemy poisoned unit",
             "Before moving, make friendly Ancients and Toads drain 3 strength from a surrounding enemy poisoned unit",
             "Before moving, make friendly Ancients and Toads drain 3 strength from a surrounding enemy poisoned unit"
-        ]
+        ],
+        "ability_id": "plague_monarchs",
+        "amount": [1, 2, 2, 3, 3]
     },
     "soulcrushers": {
         "name": "Soulcrushers",
@@ -3420,7 +3733,8 @@
         "cost": 5,
         "strength": [5, 6, 7, 8, 10],
         "movement": 1,
-        "ability": "Before attacking a weaker unit, destroy it"
+        "ability": "Before attacking a weaker unit, destroy it",
+        "ability_id": "soulcrushers"
     },
     "sunbeam_serpents": {
         "name": "Sunbeam Serpents",
@@ -3432,7 +3746,8 @@
         "cost": 5,
         "strength": [3, 4, 5, 6, 7],
         "movement": 1,
-        "ability": "On play, gain the strength of the strongest friendly Dragon"
+        "ability": "On play, gain the strength of the strongest friendly Dragon",
+        "ability_id": "sunbeam_serpents"
     },
     "blood_ministers": {
         "name": "Blood Ministers",
@@ -3501,7 +3816,9 @@
             "After surviving damage, drain up to 2 of the damage received from the enemy base",
             "After surviving damage, drain up to 2 of the damage received from the enemy base",
             "After surviving damage, drain up to 2 of the damage received from the enemy base"
-        ]
+        ],
+        "ability_id": "hairy_chestnuts",
+        "amount": [1, 1, 2, 2, 2]
     },
     "untamed_cultists": {
         "name": "Untamed Cultists",
@@ -3530,7 +3847,10 @@
             "On play, destroy units with the lowest strength and spawn 7 strength Ravens there",
             "On play, destroy units with the lowest strength and spawn 8 strength Ravens there",
             "On play, destroy units with the lowest strength and spawn 10 strength Ravens there"
-        ]
+        ],
+        "ability_id": "high_priestess_klaxi",
+        "amount": [5, 6, 7, 8, 10],
+        "spawn": "token_ravens"
     },
     "doppelbocks": {
         "name": "Doppelbocks",
@@ -3569,7 +3889,9 @@
             "On death, deal 2 damage to your base",
             "On death, deal 2 damage to your base",
             "On death, deal 3 damage to your base"
-        ]
+        ],
+        "ability_id": "restless_goats",
+        "amount": [1, 1, 2, 2, 3]
     },
     "counselor_ahmi": {
         "name": "Counselor Ahmi",
@@ -3597,7 +3919,10 @@
             "At the start of your turn, spawn 2 strength Undead on both sides",
             "At the start of your turn, spawn 3 strength Undead on both sides",
             "At the start of your turn, spawn 3 strength Undead on both sides"
-        ]
+        ],
+        "ability_id": "cursed_cemetery",
+        "amount": [1, 2, 2, 3, 3],
+        "spawn": "token_undead"
     },
     "diehards": {
         "name": "Diehards",
@@ -3633,7 +3958,10 @@
             "On death, randomly spawn a 6 strength Dragon on a tile bordering a friendly Dragon",
             "On death, randomly spawn a 7 strength Dragon on a tile bordering a friendly Dragon",
             "On death, randomly spawn a 8 strength Dragon on a tile bordering a friendly Dragon"
-        ]
+        ],
+        "ability_id": "dreadful_keepers",
+        "amount": [3, 4, 6, 7, 8],
+        "spawn": "token_dragons"
     },
     "faun_companions": {
         "name": "Faun Companions",
@@ -3651,7 +3979,9 @@
             "On play, give 4 strength to a random bordering friendly Satyr",
             "On play, give 5 strength to a random bordering friendly Satyr",
             "On play, give 6 strength to a random bordering friendly Satyr"
-        ]
+        ],
+        "ability_id": "faun_companions",
+        "amount": [3, 4, 4, 5, 6]
     },
     "head_start": {
         "name": "Head Start",
@@ -3666,7 +3996,10 @@
             "Spawn a 7 strength Satyr on a random tile in your furthest row",
             "Spawn a 8 strength Satyr on a random tile in your furthest row",
             "Spawn a 9 strength Satyr on a random tile in your furthest row"
-        ]
+        ],
+        "ability_id": "head_start",
+        "amount": [5, 6, 7, 8, 9],
+        "spawn": "token_satyrs"
     },
     "mindless_horde": {
         "name": "Mindless Horde",
@@ -3693,7 +4026,9 @@
             "At the start of your turn, give 2 strength to friendly Satyrs",
             "At the start of your turn, give 2 strength to friendly Satyrs",
             "At the start of your turn, give 3 strength to friendly Satyrs"
-        ]
+        ],
+        "ability_id": "moonlit_aerie",
+        "amount": [1, 1, 2, 2, 3]
     },
     "shady_ghoul": {
         "name": "Shady Ghoul",
@@ -3732,7 +4067,9 @@
             "On play, gain 3 strength for each bordering friendly Satyr",
             "On play, gain 3 strength for each bordering friendly Satyr",
             "On play, gain 3 strength for each bordering friendly Satyr"
-        ]
+        ],
+        "ability_id": "swarmcallers",
+        "amount": [2, 2, 3, 3, 3]
     },
     "temple_of_focus": {
         "name": "Temple of Focus",
@@ -3742,7 +4079,9 @@
         "rarity": "Epic",
         "cost": 3,
         "strength": [3, 4, 5, 6, 7],
-        "ability": "At the start of your turn, deconfuse and give 1 additional move to friendly units in front"
+        "ability": "At the start of your turn, deconfuse and give 1 additional move to friendly units in front",
+        "ability_id": "temple_of_focus",
+        "amount": 1
     },
     "broken_truce": {
         "name": "Broken Truce",
@@ -3780,7 +4119,9 @@
             "Before attacking a structure or base, deal 4 additional damage to it",
             "Before attacking a structure or base, deal 5 additional damage to it",
             "Before attacking a structure or base, deal 6 additional damage to it"
-        ]
+        ],
+        "ability_id": "devastators",
+        "amount": [3, 3, 4, 5, 6]
     },
     "draconic_roamers": {
         "name": "Draconic Roamers",
@@ -3792,7 +4133,10 @@
         "cost": 4,
         "strength": [1, 2, 3, 4, 5],
         "movement": 2,
-        "ability": "Before attacking a unit, spawn a 2 strength Dragon on a random tile bordering that unit"
+        "ability": "Before attacking a unit, spawn a 2 strength Dragon on a random tile bordering that unit",
+        "ability_id": "draconic_roamers",
+        "amount": 2,
+        "spawn": "token_dragons"
     },
     "gathering_troupe": {
         "name": "Gathering Troupe",
@@ -3810,7 +4154,10 @@
             "Before moving, spawn a 3 strength Satyr on a random tile bordering your base",
             "Before moving, spawn a 4 strength Satyr on a random tile bordering your base",
             "Before moving, spawn a 5 strength Satyr on a random tile bordering your base"
-        ]
+        ],
+        "ability_id": "gathering_troupe",
+        "amount": [1, 2, 3, 4, 5],
+        "spawn": "token_satyrs"
     },
     "mischiefs": {
         "name": "Mischiefs",
@@ -3848,7 +4195,9 @@
             "On play, give 2 strength to surrounding friendly units",
             "On play, give 2 strength to surrounding friendly units",
             "On play, give 3 strength to surrounding friendly units"
-        ]
+        ],
+        "ability_id": "pan_heralds",
+        "amount": [1, 1, 2, 2, 3]
     },
     "petrified_fossils": {
         "name": "Petrified Fossils",
@@ -3872,7 +4221,9 @@
         "cost": 4,
         "strength": [2, 3, 4, 5, 6],
         "movement": 3,
-        "ability": "Before attacking, deal 2 damage to your base"
+        "ability": "Before attacking, deal 2 damage to your base",
+        "ability_id": "reckless_rushers",
+        "amount": 2
     },
     "dark_harvest": {
         "name": "Dark Harvest",
@@ -3887,7 +4238,9 @@
             "Deal 4 damage to enemies surrounding a friendly unit",
             "Deal 5 damage to enemies surrounding a friendly unit",
             "Deal 6 damage to enemies surrounding a friendly unit"
-        ]
+        ],
+        "ability_id": "dark_harvest",
+        "amount": [2, 3, 4, 5, 6]
     },
     "dreadfauns": {
         "name": "Dreadfauns",
@@ -3905,7 +4258,11 @@
             "On play, spawn 2 Satyrs with 4 strength on random bordering tiles",
             "On play, spawn 2 Satyrs with 4 strength on random bordering tiles",
             "On play, spawn 2 Satyrs with 5 strength on random bordering tiles"
-        ]
+        ],
+        "ability_id": "dreadfauns",
+        "amount": [2, 3, 4, 4, 5],
+        "second_amount": 2,
+        "spawn": "token_satyrs"
     },
     "forgotten_souls": {
         "name": "Forgotten Souls",
@@ -4001,7 +4358,10 @@
             "Before moving deal 1 damage to 2 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base",
             "Before moving deal 2 damage to 3 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base",
             "Before moving deal 2 damage to 3 other friendly Ancient and Undead units, then deal the same amount of damage to the enemy base"
-        ]
+        ],
+        "ability_id": "martyr_spongers",
+        "amount": [1, 1, 1, 2, 2],
+        "second_amount": [1, 2, 2, 3, 3]
     },
     "obliterators": {
         "name": "Obliterators",
@@ -4048,7 +4408,9 @@
             "Before attacking a unit or structure, deal 1 damage to the enemy base",
             "Before attacking a unit or structure, deal 2 damage to the enemy base",
             "Before attacking a unit or structure, deal 2 damage to the enemy base"
-        ]
+        ],
+        "ability_id": "vindicators",
+        "amount": [1, 1, 1, 2, 2]
     },
     "heralds_hymn": {
         "name": "Herald's Hymn",

@@ -79,6 +79,10 @@ fn read_state(position: &Value, cards: &[Card]) -> GameState {
                 strength: number(&unit["strength"]),
                 unit_id: unit["id"].as_u64().unwrap() as u32,
                 vitalized: unit["vitalized"].as_bool().unwrap(),
+                // The Python engine doesn't have these three
+                poisoned: false,
+                frozen: false,
+                confused: false,
                 disabled: unit["disabled"].as_bool().unwrap(),
                 extra_movement: 0,
             },
