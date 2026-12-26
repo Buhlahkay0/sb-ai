@@ -5,6 +5,7 @@ pub mod cards;
 pub mod depth;
 pub mod draw;
 pub mod effects;
+pub mod events;
 pub mod frontline;
 pub mod ismcts;
 pub mod json;

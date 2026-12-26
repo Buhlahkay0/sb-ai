@@ -11,7 +11,7 @@ use stormbound::draw::{DeckCard, setup_deck};
 use stormbound::effects::Tile;
 use stormbound::frontline::frontline;
 use stormbound::ismcts::{Budget, IsmctsAgent};
-use stormbound::json::{card_list, describe_action, describe_votes, find_card};
+use stormbound::json::{card_list, describe_action, describe_events, describe_votes, find_card};
 use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
 use stormbound::state::{COLS, GameState, ROWS};
@@ -38,6 +38,10 @@ fn replay(game: &Value, cards: &[Card]) -> Vec<Value> {
         setup_deck(&mut state, player, &card_list(&game["decks"][player], cards));
     }
 
+    if game["record_events"] == true {
+        state.events = Some(Vec::new());
+    }
+
     let mut guess_rng = Rng::new(game["guess_seed"].as_u64().unwrap());
     let mut states = vec![describe(&state, cards)];
     for step in game["steps"].as_array().unwrap() {
@@ -52,6 +56,9 @@ fn replay(game: &Value, cards: &[Card]) -> Vec<Value> {
         };
         apply_action(&mut state, cards, action);
         let mut description = describe(&state, cards);
+        if state.events.is_some() {
+            description["events"] = describe_events(&state.take_events(), cards);
+        }
         if let Some(player) = step["guess_for"].as_u64() {
             description["guess"] = describe_guess(&state, player as usize, &mut guess_rng, cards);
         }

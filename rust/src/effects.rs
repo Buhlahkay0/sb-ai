@@ -1,5 +1,6 @@
 //! The toolbox that card abilities are built from: finding tiles and targets, and changing units.
 use crate::cards::{Card, CardType, UnitType};
+use crate::events::EventKind;
 use crate::rng::Rng;
 use crate::state::{COLS, GameState, ROWS, TILE_COUNT, Unit};
 
@@ -204,8 +205,13 @@ pub fn find_unit(state: &GameState, unit_id: u32) -> Option<Tile> {
     all_tiles().into_iter().find(|&(row, col)| state.board.has_unit(row, col, unit_id))
 }
 
-/// Put a new unit on the board and return its ID. This alone doesn't move it or use its on-play ability.
-pub fn spawn_unit(state: &mut GameState, player: usize, card: usize, row: i32, col: i32, strength: i32) -> u32 {
+/// Put a new unit on the board without playing a card. Spawned units don't move or use on-play abilities.
+pub fn spawn_unit(state: &mut GameState, player: usize, card: usize, row: i32, col: i32, strength: i32) {
+    let unit = add_unit(state, player, card, row, col, strength);
+    state.record(EventKind::Spawn { unit, at: (row, col) });
+}
+
+pub fn add_unit(state: &mut GameState, player: usize, card: usize, row: i32, col: i32, strength: i32) -> Unit {
     let unit_id = state.next_unit_id;
     state.next_unit_id += 1;
     let unit = Unit {
@@ -221,7 +227,7 @@ pub fn spawn_unit(state: &mut GameState, player: usize, card: usize, row: i32, c
         extra_movement: 0,
     };
     state.board.place(row, col, unit);
-    unit_id
+    unit
 }
 
 /// Lower a unit's strength. The rules remove anything left at 0 once the ability finishes.
@@ -230,23 +236,38 @@ pub fn deal_damage(state: &mut GameState, row: i32, col: i32, amount: i32) {
     let damage = amount.min(unit.strength);
     unit.strength -= damage;
     if damage > 0 {
+        let unit = *unit;
         state.damaged.push((unit.unit_id, damage));
+        state.record(EventKind::Damage { unit, at: (row, col), amount: damage });
     }
 }
 
 pub fn give_strength(state: &mut GameState, row: i32, col: i32, amount: i32) {
-    state.board.unit_mut(row, col).strength += amount;
+    let unit = state.board.unit_mut(row, col);
+    unit.strength += amount;
+    if amount > 0 {
+        let unit = *unit;
+        state.record(EventKind::Strengthen { unit, at: (row, col), amount });
+    }
 }
 
 /// Unlike damage, this doesn't set off "after surviving damage" abilities
 pub fn lose_strength(state: &mut GameState, row: i32, col: i32, amount: i32) {
     let unit = state.board.unit_mut(row, col);
-    unit.strength = (unit.strength - amount).max(0);
+    let lost = amount.min(unit.strength);
+    unit.strength -= lost;
+    if lost > 0 {
+        let unit = *unit;
+        state.record(EventKind::LoseStrength { unit, at: (row, col), amount: lost });
+    }
 }
 
 /// This isn't damage either. The rules remove the unit once the ability finishes.
 pub fn destroy(state: &mut GameState, row: i32, col: i32) {
-    state.board.unit_mut(row, col).strength = 0;
+    let unit = state.board.unit_mut(row, col);
+    unit.strength = 0;
+    let unit = *unit;
+    state.record(EventKind::Destroy { unit, at: (row, col) });
 }
 
 /// The unit gains 1 strength before each move. This cures poison.
@@ -254,6 +275,7 @@ pub fn vitalize(state: &mut GameState, row: i32, col: i32) {
     let unit = state.board.unit_mut(row, col);
     unit.vitalized = true;
     unit.poisoned = false;
+    record_status(state, row, col, Status::Vitality);
 }
 
 /// The unit takes 1 damage before each move. This takes away vitality.
@@ -261,10 +283,12 @@ pub fn poison(state: &mut GameState, row: i32, col: i32) {
     let unit = state.board.unit_mut(row, col);
     unit.poisoned = true;
     unit.vitalized = false;
+    record_status(state, row, col, Status::Poison);
 }
 
 pub fn freeze(state: &mut GameState, row: i32, col: i32) {
     state.board.unit_mut(row, col).frozen = true;
+    record_status(state, row, col, Status::Freeze);
 }
 
 pub fn is_frozen(state: &GameState, row: i32, col: i32) -> bool {
@@ -273,6 +297,7 @@ pub fn is_frozen(state: &GameState, row: i32, col: i32) -> bool {
 
 pub fn confuse(state: &mut GameState, row: i32, col: i32) {
     state.board.unit_mut(row, col).confused = true;
+    record_status(state, row, col, Status::Confusion);
 }
 
 pub fn is_confused(state: &GameState, row: i32, col: i32) -> bool {
@@ -290,6 +315,11 @@ pub enum Status {
 
 pub const ALL_STATUSES: [Status; 5] =
     [Status::Poison, Status::Vitality, Status::Freeze, Status::Confusion, Status::Disable];
+
+fn record_status(state: &mut GameState, row: i32, col: i32, status: Status) {
+    let unit = state.board.get(row, col).unwrap();
+    state.record(EventKind::GiveStatus { unit, at: (row, col), status });
+}
 
 pub fn give_status(state: &mut GameState, row: i32, col: i32, status: Status) {
     match status {
@@ -313,36 +343,63 @@ pub fn remove_status(state: &mut GameState, row: i32, col: i32, status: Status) 
     };
     let had_it = *flag;
     *flag = false;
+    if had_it {
+        let unit = *unit;
+        state.record(EventKind::LoseStatus { unit, at: (row, col), status });
+    }
     had_it
 }
 
 /// Extra steps for the next move the unit makes
 pub fn give_speed(state: &mut GameState, row: i32, col: i32, amount: i32) {
-    state.board.unit_mut(row, col).extra_movement += amount as i8;
+    let unit = state.board.unit_mut(row, col);
+    unit.extra_movement += amount as i8;
+    let unit = *unit;
+    state.record(EventKind::Speed { unit, at: (row, col), amount });
 }
 
 /// Take away a unit's ability
 pub fn disable(state: &mut GameState, row: i32, col: i32) {
     state.board.unit_mut(row, col).disabled = true;
+    record_status(state, row, col, Status::Disable);
 }
 
 /// This can take a player above their maximum mana until the turn ends
 pub fn gain_mana(state: &mut GameState, player: usize, amount: i32) {
     state.players[player].mana += amount;
+    state.record(EventKind::GainMana { player, amount });
 }
 
 pub fn lose_mana(state: &mut GameState, player: usize, amount: i32) {
-    let player = &mut state.players[player];
-    player.mana = (player.mana - amount).max(0);
+    let lost = amount.min(state.players[player].mana);
+    state.players[player].mana -= lost;
+    if lost > 0 {
+        state.record(EventKind::LoseMana { player, amount: lost });
+    }
 }
 
 /// This can take a base above the health it started with
 pub fn strengthen_base(state: &mut GameState, player: usize, amount: i32) {
     state.players[player].base_health += amount;
+    if amount > 0 {
+        state.record(EventKind::BaseStrengthen { player, amount });
+    }
 }
 
-/// Damage a player's base. A base at 0 loses the game.
-pub fn damage_base(state: &mut GameState, player: usize, amount: i32) {
+/// Damage a player's base with an ability. The cause is the player whose card did it.
+pub fn damage_base(state: &mut GameState, player: usize, amount: i32, cause: usize) {
+    let already_over = state.winner.is_some();
+    lower_base(state, player, amount);
+    if amount > 0 {
+        state.record(EventKind::BaseDamage { player: cause, target_player: player, amount });
+    }
+    if let (Some(winner), false) = (state.winner, already_over) {
+        state.record(EventKind::GameOver { player: winner });
+    }
+}
+
+/// A base at 0 loses the game
+pub fn lower_base(state: &mut GameState, player: usize, amount: i32) {
     let base = &mut state.players[player];
     base.base_health = (base.base_health - amount).max(0);
     if base.base_health == 0 && state.winner.is_none() {

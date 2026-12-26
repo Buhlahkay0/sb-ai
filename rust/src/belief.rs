@@ -8,6 +8,7 @@ use crate::state::{GameState, PastMove};
 pub fn determinize(state: &GameState, player: usize, rng: &mut Rng) -> GameState {
     let mut world = state.clone();
     world.rng = Rng::new(rng.below(1 << 32) as u64);
+    world.events = None;
 
     world.players[player].deck = guess_own_deck(state, player, rng);
 

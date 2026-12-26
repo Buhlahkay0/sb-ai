@@ -20,6 +20,8 @@ from engine.state import GameState
 GAMES = 300
 # Copying a game is slow in Python, so only guess the hidden cards after every fifth action
 GUESS_EVERY = 5
+# Every event holds a copy of the board, so only record them in every fifth game
+EVENTS_EVERY = 5
 MAX_TURNS = 60
 SEARCHES = 12
 SEARCH_ITERATIONS = 200
@@ -136,6 +138,21 @@ def describe(state):
     }
 
 
+def describe_events(events):
+    """Python's events, with the two differences Rust's have."""
+    if events[0]["kind"] == "cast" and events[0]["card_id"] == "broken_truce":
+        # Python counts destroying a unit as damage
+        events[1]["kind"] = "destroy"
+        del events[1]["amount"]
+    for event in events:
+        for row in event["board"]:
+            for unit in row:
+                if unit is not None:
+                    # Python doesn't have these statuses
+                    unit.update({"poisoned": False, "frozen": False, "confused": False})
+    return events
+
+
 def describe_action(action):
     return [action.kind, action.card_id, action.row, action.col]
 
@@ -164,10 +181,14 @@ def record_game(seed, cards):
     state, game = start_game(seed, cards)
     rng = random.Random(seed)
     guess_rng = RustRandom(game["guess_seed"])
+    state.record_events = seed % EVENTS_EVERY == 0
+    game["record_events"] = state.record_events
     states = [describe(state)]
     while state.winner is None and state.turn <= MAX_TURNS:
         play_random_move(state, game, rng)
         description = describe(state)
+        if state.record_events:
+            description["events"] = describe_events(state.events)
         if len(states) % GUESS_EVERY == 0:
             # Take turns guessing from each player's side
             guess_for = len(states) % 2

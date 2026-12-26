@@ -254,7 +254,7 @@ fn damage_attacked(state: &mut GameState, _cards: &[Card], this: Use) {
 }
 
 fn damage_enemy_base(state: &mut GameState, _cards: &[Card], this: Use) {
-    damage_base(state, opponent(this.player), this.amount);
+    damage_base(state, opponent(this.player), this.amount, this.player);
 }
 
 /// The enemy base is behind everything else in the column, so it's hit when nothing is in the way
@@ -262,12 +262,12 @@ fn damage_first_enemy_in_front(state: &mut GameState, cards: &[Card], this: Use)
     let in_front = tiles_in_front(this.player, this.row, this.col);
     match find_targets(state, cards, this.player, Kind::Enemy, &in_front).first() {
         Some(&(row, col)) => deal_damage(state, row, col, this.amount),
-        None => damage_base(state, opponent(this.player), this.amount),
+        None => damage_base(state, opponent(this.player), this.amount, this.player),
     }
 }
 
 fn damage_own_base(state: &mut GameState, _cards: &[Card], this: Use) {
-    damage_base(state, this.player, this.amount);
+    damage_base(state, this.player, this.amount, this.player);
 }
 
 fn gain_strength(state: &mut GameState, _cards: &[Card], this: Use) {
@@ -420,7 +420,7 @@ fn enemies_and_base(state: &GameState, cards: &[Card], this: &Use) -> Vec<Option
 fn damage_enemy(state: &mut GameState, this: &Use, enemy: Option<Tile>, amount: i32) {
     match enemy {
         Some((row, col)) => deal_damage(state, row, col, amount),
-        None => damage_base(state, opponent(this.player), amount),
+        None => damage_base(state, opponent(this.player), amount, this.player),
     }
 }
 
@@ -436,7 +436,7 @@ fn damage_enemies_around(state: &mut GameState, cards: &[Card], this: &Use, cent
     damage_all(state, &enemies, this.amount);
     let enemy = opponent(this.player);
     if centers.iter().any(|&(row, _)| row == baseline(enemy)) {
-        damage_base(state, enemy, this.amount);
+        damage_base(state, enemy, this.amount, this.player);
     }
 }
 
@@ -661,7 +661,7 @@ fn broken_truce(state: &mut GameState, cards: &[Card], this: Use) {
     destroy(state, this.row, this.col);
     let around = find_targets(state, cards, this.player, Kind::Any, &surrounding_tiles(this.row, this.col));
     spread_damage_on_tiles(state, &this, &around, this.amount - target_strength);
-    damage_base(state, this.player, this.second_amount);
+    damage_base(state, this.player, this.second_amount, this.player);
 }
 
 /// The Toads go around each poisoned unit. Levels 1 and 2 spawn 2 of them on the 4 tiles bordering it, and higher
@@ -972,7 +972,7 @@ fn greenwood_ancients(state: &mut GameState, cards: &[Card], this: Use) {
 fn hairy_chestnuts(state: &mut GameState, _cards: &[Card], this: Use) {
     let enemy = opponent(this.player);
     let drained = this.amount.min(this.damage).min(state.players[enemy].base_health);
-    damage_base(state, enemy, drained);
+    damage_base(state, enemy, drained, this.player);
     gain(state, &this, drained);
 }
 
@@ -1087,7 +1087,7 @@ fn martyr_spongers(state: &mut GameState, cards: &[Card], this: Use) {
         total += this.amount.min(strength_at(state, row, col));
         deal_damage(state, row, col, this.amount);
     }
-    damage_base(state, opponent(this.player), total);
+    damage_base(state, opponent(this.player), total, this.player);
 }
 
 /// The damage goes around the confused unit and doesn't hit the unit itself
@@ -1210,7 +1210,7 @@ fn potion_of_growth(state: &mut GameState, _cards: &[Card], this: Use) {
 fn powder_tower(state: &mut GameState, cards: &[Card], this: Use) {
     let enemies = find_targets(state, cards, this.player, Kind::Enemy, &all_tiles());
     damage_all(state, &enemies, this.amount);
-    damage_base(state, opponent(this.player), this.amount);
+    damage_base(state, opponent(this.player), this.amount, this.player);
     destroy(state, this.row, this.col);
 }
 
@@ -1263,7 +1263,11 @@ fn retired_commanders(state: &mut GameState, cards: &[Card], this: Use) {
 
 fn scrapped_planners(state: &mut GameState, _cards: &[Card], this: Use) {
     let change = this.amount - strength_at(state, this.row, this.col);
-    gain(state, &this, change);
+    if change > 0 {
+        gain(state, &this, change);
+    } else {
+        lose_strength(state, this.row, this.col, -change);
+    }
 }
 
 fn sharpfist_exiles(state: &mut GameState, cards: &[Card], this: Use) {
@@ -1423,7 +1427,7 @@ fn temple_of_the_heart(state: &mut GameState, _cards: &[Card], this: Use) {
     if health[0] != health[1] {
         let stronger = if health[0] > health[1] { 0 } else { 1 };
         let moved = this.amount.min(health[stronger] - 1);
-        damage_base(state, stronger, moved);
+        damage_base(state, stronger, moved, this.player);
         strengthen_base(state, opponent(stronger), moved);
     }
 }

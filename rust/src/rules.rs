@@ -3,9 +3,10 @@ use crate::actions::Action;
 use crate::cards::{Card, CardType};
 use crate::draw::{draw_card, fill_hand, return_to_deck};
 use crate::effects::{
-    Tile, all_tiles, damage_base, deal_damage, find_targets, find_unit, forward, give_strength, on_board, opponent,
-    pick_random, spawn_unit,
+    Status, Tile, add_unit, all_tiles, deal_damage, find_targets, find_unit, forward, give_strength, lower_base,
+    on_board, opponent, pick_random, remove_status,
 };
+use crate::events::EventKind;
 use crate::frontline::{frontline, placement_tiles};
 use crate::state::{COLS, GameState, MANA_CAP, PastMove, TILE_COUNT};
 
@@ -19,6 +20,7 @@ pub fn movement_order(player: usize) -> [Tile; TILE_COUNT] {
 }
 
 pub fn end_turn(state: &mut GameState, cards: &[Card]) {
+    state.record(EventKind::EndTurn { player: state.current_player });
     state.frontline_mark = None;
     fill_hand(state, state.current_player);
     let player = &mut state.players[state.current_player];
@@ -32,6 +34,7 @@ fn start_turn(state: &mut GameState, cards: &[Card]) {
     let player = &mut state.players[state.current_player];
     player.mana = player.max_mana;
     player.cycled_this_turn = false;
+    state.record(EventKind::TurnStart { player: state.current_player });
     run_turn_start_abilities(state, cards, state.current_player);
     move_units(state, cards, state.current_player);
 }
@@ -113,9 +116,8 @@ fn take_extra_movement(state: &mut GameState, row: i32, col: i32) -> i32 {
 
 /// A frozen unit stays where it is and thaws. That uses up its confusion too.
 fn miss_move(state: &mut GameState, row: i32, col: i32) {
-    let unit = state.board.unit_mut(row, col);
-    unit.frozen = false;
-    unit.confused = false;
+    state.board.unit_mut(row, col).confused = false;
+    remove_status(state, row, col, Status::Freeze);
 }
 
 /// Where a unit goes next, or None if it's blocked or frozen. An enemy on that tile gets attacked, and so does the
@@ -221,6 +223,7 @@ fn fight(state: &mut GameState, cards: &[Card], row: i32, col: i32, target_row: 
     let damage = attacker.strength.min(defender.strength);
     state.board.unit_mut(row, col).strength -= damage;
     state.board.unit_mut(target_row, target_col).strength -= damage;
+    state.record(EventKind::Attack { attacker, from: (row, col), defender, to: (target_row, target_col), damage });
 
     // Defenders resolve first. Their on-death ability might already remove the attacker, so check it's still there.
     if defender.strength == damage {
@@ -251,15 +254,22 @@ fn attack_base(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
     if state.winner.is_some() || !state.board.has_unit(row, col, attacker.unit_id) {
         return;
     }
-    let strength = state.board.get(row, col).unwrap().strength;
-    damage_base(state, opponent(attacker.owner), strength);
+    let unit = state.board.get(row, col).unwrap();
+    let target_player = opponent(unit.owner);
+    lower_base(state, target_player, unit.strength);
+    state.record(EventKind::BaseHit { unit, from: (row, col), target_player, damage: unit.strength });
+    let won = state.winner.is_some();
     remove_dead(state, cards, row, col);
+    if won {
+        state.record(EventKind::GameOver { player: unit.owner });
+    }
 }
 
 fn move_unit(state: &mut GameState, row: i32, col: i32, next_row: i32, next_col: i32) {
     let unit = state.board.get(row, col).unwrap();
     state.board.remove(row, col);
     state.board.place(next_row, next_col, unit);
+    state.record(EventKind::Move { unit, from: (row, col), to: (next_row, next_col) });
 }
 
 fn remove_dead(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
@@ -268,6 +278,7 @@ fn remove_dead(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
         state.frontline_mark = Some(frontline(state, unit.owner));
     }
     state.board.remove(row, col);
+    state.record(EventKind::Die { unit, at: (row, col) });
     if unit.can_use_ability() {
         run_ability(state, cards, Trigger::Death, unit.card, unit.owner, row, col, None);
     }
@@ -413,6 +424,7 @@ fn play_card(state: &mut GameState, cards: &[Card], card_index: usize, tile: Opt
     // Spells without a target ignore the tile
     let (row, col) = tile.unwrap_or((0, 0));
     if card.card_type == CardType::Spell {
+        state.record(EventKind::Cast { player: player_index, card: card_index, at: tile });
         run_ability(state, cards, Trigger::Spell, card_index, player_index, row, col, None);
     } else {
         place_card(state, cards, card_index, row, col);
@@ -429,10 +441,11 @@ fn remove_from_hand(state: &mut GameState, player_index: usize, card: usize) {
 fn place_card(state: &mut GameState, cards: &[Card], card_index: usize, row: i32, col: i32) {
     let card = &cards[card_index];
     let player = state.current_player;
-    let unit_id = spawn_unit(state, player, card_index, row, col, card.strength);
+    let unit = add_unit(state, player, card_index, row, col, card.strength);
+    state.record(EventKind::Place { unit, at: (row, col) });
 
     run_ability(state, cards, Trigger::Play, card_index, player, row, col, None);
-    if card.card_type == CardType::Unit && state.board.has_unit(row, col, unit_id) && state.winner.is_none() {
+    if card.card_type == CardType::Unit && state.board.has_unit(row, col, unit.unit_id) && state.winner.is_none() {
         let steps = card.movement + take_extra_movement(state, row, col);
         initial_movement(state, cards, row, col, steps);
     }
@@ -448,6 +461,7 @@ fn cycle(state: &mut GameState, card: usize) {
     return_to_deck(state, player_index, card);
     state.players[player_index].history.push(PastMove::Cycle(card));
     state.players[player_index].cycled_this_turn = true;
+    state.record(EventKind::Cycle { player: player_index, card });
 }
 
 pub fn legal_actions(state: &GameState, cards: &[Card]) -> Vec<Action> {

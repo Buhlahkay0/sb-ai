@@ -1,4 +1,5 @@
 use crate::draw::DeckCard;
+use crate::events::Event;
 use crate::rng::Rng;
 
 pub const ROWS: i32 = 5;
@@ -128,6 +129,8 @@ pub struct GameState {
     pub frontline_mark: Option<i32>,
     /// The ID of each unit that took damage and the amount, waiting for "after surviving damage" abilities
     pub damaged: Vec<(u32, i32)>,
+    /// What has happened, for the web page. None means events are off.
+    pub events: Option<Vec<Event>>,
 }
 
 impl GameState {
@@ -144,6 +147,7 @@ impl GameState {
             next_unit_id: 1,
             frontline_mark: None,
             damaged: Vec::new(),
+            events: None,
         }
     }
 }
