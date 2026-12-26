@@ -198,7 +198,7 @@ fn new_player(name: &Value, seed: u64, setup: &Value) -> Player {
     match name.as_str() {
         None => Player::Human,
         Some("random") => Player::Random(Rng::new(seed)),
-        Some("ISMCTS") => {
+        Some("rust") => {
             let mut agent = IsmctsAgent::new(seed, Budget::Seconds(setup["think_time"].as_f64().unwrap()));
             agent.exploration = setup["exploration"].as_f64().unwrap();
             agent.playout = Playout::from_name(setup["playout"].as_str().unwrap());

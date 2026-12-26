@@ -156,14 +156,14 @@ def test_ai_cycles_are_hidden_from_the_human():
 def test_agents_endpoint_lists_the_ai_types():
     client = app.test_client()
     names = client.get("/api/agents").get_json()["agents"]
-    assert names == ["ISMCTS", "random"]
+    assert names == ["rust", "random"]
 
 
 def test_spectator_can_pick_both_players():
     client = app.test_client()
-    settings = {"mode": "ai_vs_ai", "players": ["ISMCTS", "random"], "think_time": 0.05}
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "random"], "think_time": 0.05}
     data = client.post("/api/games", json=settings).get_json()
-    assert data["agents"] == ["ISMCTS", "random"]
+    assert data["agents"] == ["rust", "random"]
     result = client.post(f"/api/games/{data['game_id']}/step").get_json()
     assert len(result["events"]) >= 1
 
@@ -176,7 +176,7 @@ def test_unknown_ai_is_rejected():
 
 def test_bad_thinking_time_is_rejected():
     client = app.test_client()
-    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "ISMCTS", "think_time": -1})
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "rust", "think_time": -1})
     assert response.status_code == 400
 
 
@@ -218,7 +218,7 @@ def test_first_player_is_random_and_gets_three_mana():
     assert firsts == {0, 1}
 
 
-@pytest.mark.parametrize("opponent", ["ISMCTS", "random"])
+@pytest.mark.parametrize("opponent", ["rust", "random"])
 def test_whole_games_against_the_ai(opponent):
     """Play random legal moves to the end. The last event always has to match the final board."""
     client = app.test_client()
@@ -258,7 +258,7 @@ def test_ai_games_do_not_take_moves_from_a_person():
 
 def test_the_ai_gets_the_chosen_settings():
     client = app.test_client()
-    settings = {"mode": "ai_vs_ai", "players": ["ISMCTS", "ISMCTS"], "think_time": 0.1, "workers": 2}
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "think_time": 0.1, "workers": 2}
     setup = games[client.post("/api/games", json=settings).get_json()["game_id"]].setup
     assert (setup["think_time"], setup["cores"]) == (0.1, 2)
     assert (setup["playout"], setup["exploration"]) == ("smart", 0.35)

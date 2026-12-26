@@ -24,8 +24,8 @@ export default function App() {
 
   // Which AI plays each seat, chosen on the menu
   const [agentNames, setAgentNames] = useState([])
-  const [opponent, setOpponent] = useState('ISMCTS')
-  const [playerOne, setPlayerOne] = useState('ISMCTS')
+  const [opponent, setOpponent] = useState('rust')
+  const [playerOne, setPlayerOne] = useState('rust')
   const [playerTwo, setPlayerTwo] = useState('random')
   const [thinkTime, setThinkTime] = useState(1)
   const [cores, setCores] = useState(6)

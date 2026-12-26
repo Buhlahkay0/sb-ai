@@ -8,7 +8,7 @@ from agents.rust_program import PROGRAMS, RustProgram
 from engine.cards import load_cards
 from engine.setup import DATA_FOLDER, deck_names, load_deck
 
-AGENTS = ["ISMCTS", "random"]
+AGENTS = ["rust", "random"]
 DEFAULT_DECK = "starter"
 DEFAULT_THINK_TIME = 1.0
 MAX_THINK_TIME = 120
