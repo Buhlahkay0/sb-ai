@@ -1,24 +1,24 @@
 import itertools
-import json
 import random
 
 from flask import Flask, jsonify, request
 
-from agents.rust_agent import DEFAULT_EXPLORATION, DEFAULT_PLAYOUT
-from agents.rust_program import PROGRAMS, RustProgram
-from engine.setup import DATA_FOLDER, DECK_SIZE, deck_names
+from agents.registry import make_agent
+from agents.rust_game import (
+    DEFAULT_BASE_HEALTH,
+    DEFAULT_LEVEL,
+    MAX_BASE_HEALTH,
+    MAX_LEVEL,
+    RUST_AGENTS,
+    RustGame,
+)
+from engine.setup import deck_names
 
-AGENTS = ["rust", "random"]
 DEFAULT_DECK = "starter"
 DEFAULT_THINK_TIME = 1.0
 MAX_THINK_TIME = 120
 DEFAULT_WORKERS = 6
 MAX_WORKERS = 16
-DEFAULT_BASE_HEALTH = 20
-MAX_BASE_HEALTH = 100
-DEFAULT_LEVEL = 5
-MAX_LEVEL = 5
-CARD_FILE = DATA_FOLDER / "all_cards.json"
 # Every game is its own Rust program, so the oldest one closes when there are more than this
 MAX_GAMES = 10
 PORT = 5050
@@ -28,38 +28,15 @@ games = {}
 game_numbers = itertools.count(1)
 
 
-class Game:
-    """The Rust program holds the game and picks the AI's moves. This starts it and passes messages along."""
+class WebGame:
+    """What the page needs to know about a game. The Rust program holds the game itself and picks the AI's moves."""
 
-    def __init__(self, mode, seed, agent_names, think_time, first_player, decks, card_level, base_health, workers):
-        """agent_names and decks have one entry per seat. An agent name of None means the human."""
-        deck_lists = [load_deck(deck, card_level) for deck in decks]
+    def __init__(self, mode, seed, agent_names, decks, game):
         self.mode = mode
         self.seed = seed
         self.agent_names = agent_names
         self.decks = decks
-        self.program = RustProgram(PROGRAMS / "game")
-
-        if first_player is None:
-            first_player = random.Random(seed).randrange(2)
-        self.setup = {
-            "card_file": str(CARD_FILE),
-            "seed": seed,
-            "first_player": first_player,
-            "decks": deck_lists,
-            "base_health": base_health,
-            "agents": agent_names,
-            "think_time": think_time,
-            "cores": workers,
-            "playout": DEFAULT_PLAYOUT,
-            "exploration": DEFAULT_EXPLORATION,
-        }
-
-    def start(self):
-        return self.program.ask(self.setup)
-
-    def ask(self, request_name, **details):
-        return self.program.ask({"request": request_name, **details})
+        self.game = game
 
 
 def web_deck_names():
@@ -67,39 +44,22 @@ def web_deck_names():
     return [name for name in deck_names() if name != "test"]
 
 
-def load_deck(deck, card_level):
-    """The deck's cards with their levels, like "doppelbocks:3". Cards that don't say get the level from the page."""
-    with open(CARD_FILE) as file:
-        cards = json.load(file)
-    with open(DATA_FOLDER / "decks" / f"{deck}.json") as file:
-        card_ids = json.load(file)["cards"]
-    if len(card_ids) != DECK_SIZE:
-        raise ValueError(f"The {deck} deck has {len(card_ids)} cards, but it needs {DECK_SIZE}")
-
-    with_levels = []
-    for card_id in card_ids:
-        name, colon, level = card_id.partition(":")
-        if colon == "":
-            level = str(card_level)
-        if name not in cards or cards[name].get("token"):
-            raise ValueError(f"The {deck} deck has an unknown card: {name}")
-        if level not in ["1", "2", "3", "4", "5"]:
-            raise ValueError(f"The {deck} deck needs a level from 1 to {MAX_LEVEL} for {name}, not {level}")
-        if "ability" in cards[name] and "ability_id" not in cards[name]:
-            raise ValueError(f"The {deck} deck has {cards[name]['name']}, which isn't in the Rust engine yet")
-        with_levels.append(f"{name}:{level}")
-    return with_levels
+def new_agent(name, think_time, workers):
+    """A name of None means the human."""
+    if name is None:
+        return None
+    return make_agent(name, 0, seconds=think_time, workers=workers)
 
 
-def reply(game_id, game, answer):
+def reply(game_id, web_game, answer):
     if "error" in answer:
         return error(answer["error"], 400)
     return jsonify({
         "game_id": game_id,
-        "mode": game.mode,
-        "seed": game.seed,
-        "agents": game.agent_names,
-        "decks": game.decks,
+        "mode": web_game.mode,
+        "seed": web_game.seed,
+        "agents": web_game.agent_names,
+        "decks": web_game.decks,
         "state": answer["state"],
         "events": answer["events"],
     })
@@ -116,7 +76,7 @@ def rust_problem(problem):
 
 @app.get("/api/agents")
 def list_agents():
-    return jsonify({"agents": AGENTS})
+    return jsonify({"agents": RUST_AGENTS})
 
 
 @app.get("/api/decks")
@@ -136,7 +96,7 @@ def create_game():
         return error("Unknown game mode", 400)
 
     for name in agent_names:
-        if name is not None and name not in AGENTS:
+        if name is not None and name not in RUST_AGENTS:
             return error(f"Unknown AI: {name}", 400)
 
     think_time = body.get("think_time", DEFAULT_THINK_TIME)
@@ -168,45 +128,47 @@ def create_game():
         if deck not in web_deck_names():
             return error(f"Unknown deck: {deck}", 400)
 
-    game_id = str(next(game_numbers))
+    seed = random.randrange(1000000)
+    agents = [new_agent(name, think_time, workers) for name in agent_names]
     try:
-        game = Game(mode, random.randrange(1000000), agent_names, think_time, first_player, decks, card_level,
-                    base_health, workers)
+        rust_game = RustGame(seed, agents, decks, card_level, base_health, first_player)
     except ValueError as problem:
         return error(str(problem), 400)
-    games[game_id] = game
+    game_id = str(next(game_numbers))
+    web_game = WebGame(mode, seed, agent_names, decks, rust_game)
+    games[game_id] = web_game
     if len(games) > MAX_GAMES:
         oldest = next(iter(games))
-        games.pop(oldest).program.stop()
-    return reply(game_id, game, game.start())
+        games.pop(oldest).game.stop()
+    return reply(game_id, web_game, web_game.game.start())
 
 
 @app.get("/api/games/<game_id>")
 def get_game(game_id):
-    game = games.get(game_id)
-    if game is None:
+    web_game = games.get(game_id)
+    if web_game is None:
         return error("No such game", 404)
-    return reply(game_id, game, game.ask("look"))
+    return reply(game_id, web_game, web_game.game.ask("look"))
 
 
 @app.post("/api/games/<game_id>/action")
 def take_action(game_id):
-    game = games.get(game_id)
-    if game is None:
+    web_game = games.get(game_id)
+    if web_game is None:
         return error("No such game", 404)
 
     body = request.json
-    answer = game.ask("act", kind=body.get("kind"), card_id=body.get("card_id"), row=body.get("row"),
-                      col=body.get("col"))
-    return reply(game_id, game, answer)
+    answer = web_game.game.ask("act", kind=body.get("kind"), card_id=body.get("card_id"), row=body.get("row"),
+                               col=body.get("col"))
+    return reply(game_id, web_game, answer)
 
 
 @app.post("/api/games/<game_id>/step")
 def step_game(game_id):
-    game = games.get(game_id)
-    if game is None:
+    web_game = games.get(game_id)
+    if web_game is None:
         return error("No such game", 404)
-    return reply(game_id, game, game.ask("step"))
+    return reply(game_id, web_game, web_game.game.ask("step"))
 
 
 if __name__ == "__main__":

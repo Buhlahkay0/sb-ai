@@ -31,3 +31,5 @@ class RustProgram:
 
     def stop(self):
         self.process.kill()
+        with self.lock:
+            self.process.communicate()  # Closes its pipes, because the computer only allows so many open at once

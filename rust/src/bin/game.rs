@@ -1,6 +1,6 @@
-//! Runs one game for the web page. server.py starts one of these for each game and passes messages along.
+//! Runs one game for the web page or a tournament. agents/rust_game.py starts one of these for each game.
 //! The first line it reads sets up the game, and each line after that is a request. It answers every line with a line
-//! of JSON: what the page should show, or an error if the request isn't allowed.
+//! of JSON: what the page should show, the result of a tournament game, or an error if the request isn't allowed.
 use std::io;
 
 use serde_json::{Map, Value, json};
@@ -9,9 +9,8 @@ use stormbound::cards::{Card, load_cards};
 use stormbound::draw::setup_deck;
 use stormbound::events::{Event, EventKind};
 use stormbound::frontline::frontline;
-use stormbound::ismcts::{Budget, IsmctsAgent};
-use stormbound::json::{card_list, describe_action, describe_board, describe_card, describe_events};
-use stormbound::playouts::Playout;
+use stormbound::ismcts::IsmctsAgent;
+use stormbound::json::{card_list, describe_action, describe_board, describe_card, describe_events, read_agent};
 use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
 use stormbound::state::GameState;
@@ -69,7 +68,7 @@ impl Game {
             state.players[seat].base_health = base_health;
             setup_deck(&mut state, seat, &card_list(&setup["decks"][seat], &cards));
             // The game itself uses the first seed
-            players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64, setup));
+            players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64));
         }
         let human = players.iter().position(|player| matches!(player, Player::Human));
         Game { state, cards, players, base_health, human }
@@ -93,6 +92,12 @@ impl Game {
                     self.play_ai_move();
                 }
             }
+            Some("finish") => {
+                if self.human.is_some() {
+                    return Err("Only AI vs AI games can be played to the end");
+                }
+                return Ok(self.finish(request["max_turns"].as_i64().unwrap() as i32));
+            }
             Some("act") => {
                 if self.human != Some(self.state.current_player) {
                     return Err("It's not your turn");
@@ -106,6 +111,16 @@ impl Game {
             _ => return Err("Unknown request"),
         }
         Ok(self.describe())
+    }
+
+    /// Play the rest of a tournament game. If it passes max_turns it stops with no winner, so a stuck game can't go on
+    /// forever.
+    fn finish(&mut self, max_turns: i32) -> Value {
+        self.state.events = None;
+        while self.state.winner.is_none() && self.state.turn <= max_turns {
+            self.play_ai_move();
+        }
+        json!({ "winner": self.state.winner, "turns": self.state.turn })
     }
 
     /// Play until it's the human's turn or the game is over
@@ -197,19 +212,12 @@ impl Game {
     }
 }
 
-/// A seat without an AI's name is the human's
-fn new_player(name: &Value, seed: u64, setup: &Value) -> Player {
-    match name.as_str() {
+/// A seat without an AI is the human's
+fn new_player(agent: &Value, seed: u64) -> Player {
+    match agent["name"].as_str() {
         None => Player::Human,
         Some("random") => Player::Random(Rng::new(seed)),
-        Some("rust") => {
-            let mut agent = IsmctsAgent::new(seed, Budget::Seconds(setup["think_time"].as_f64().unwrap()));
-            agent.exploration = setup["exploration"].as_f64().unwrap();
-            agent.playout = Playout::from_name(setup["playout"].as_str().unwrap());
-            agent.cores = setup["cores"].as_u64().unwrap() as usize;
-            agent.shared = true;
-            Player::Search(agent)
-        }
+        Some("rust") => Player::Search(read_agent(agent, seed)),
         Some(name) => panic!("unknown AI: {name}"),
     }
 }

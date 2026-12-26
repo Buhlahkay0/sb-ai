@@ -27,12 +27,12 @@ can set levels for its cards:
 }
 ```
 
-Here Doppelbocks is always level 3, and Gifted Recruits uses the card level picked in the menu. The Python engine only
-has the cards in `data/cards.json`, so decks with other cards don't work in the tournament.
+Here Doppelbocks is always level 3, and Gifted Recruits uses the card level picked in the menu. The same decks work in
+the tournament, where `--card-level` sets the level.
 
 ## Speed switches
 
-Both can be turned off on their own. These are for the tournament, and the web game only uses Rust.
+The first two are for the older AIs, which are only in Python. Both can be turned off on their own.
 
 **PyPy** (about 2x faster once warmed up). Use `.venv-pypy/bin/python` instead of `.venv/bin/python`. Nothing in the
 code changes. To set PyPy up again:
@@ -52,11 +52,18 @@ All the cores grow one tree together, with smart playouts and C = 0.35. It needs
 
 Plays agent A against agent B (`random`, `greedy`, `mcts`, `ismcts`, `cheater` or `rust`), swapping seats each game. `--help` lists every option.
 
+Matches between `rust` and `random` are played by the Rust engine, the same one the web game uses, so they can use every
+finished card. The other AIs only exist in Python, so their matches use the Python engine. It only has the cards in
+`data/cards.json`, which are the Starter cards at level 1 and the Swarm cards at level 5.
+
 ```bash
+.venv/bin/python -m harness.tournament rust rust --games 100 --iterations 43200 --exploration-b 1.4 --deck swarm --jobs 6 --out results.csv
 .venv/bin/python -m harness.tournament mcts mcts --games 100 --worlds 12 --iterations-a 2000 --iterations-b 4000 --deck swarm --jobs 6 --out results.csv
 ```
 
 - `--iterations`, `--seconds`, `--worlds` and `--deck` set both agents. Add `-a` or `-b` to set just one.
+- `--card-level` (default 5) is for cards that don't have a level in the deck file, and `--base-health` (default 20) is
+  what both bases start with. Both are the same for each side, and only work in the Rust engine.
 - `--jobs 6` plays 6 games at once, with the same results as one at a time. It needs `--cores 1`.
 - `--out` adds the match's results as a row in a CSV file.
 - `--playout`, `--greedy-chance`, `--cutoff` and `--exploration` change how `ismcts` searches (also with `-a` or `-b`).

@@ -48,15 +48,21 @@ class RustAgent:
         """The chosen move and every move's votes. Measuring the depth adds how far ahead the search looked."""
         position = visible_position(state, state.current_player)
         position["seed"] = seed
-        position["seconds"] = self.seconds
-        position["iterations"] = self.iterations
-        position["exploration"] = self.exploration
-        position["playout"] = self.playout_policy
-        position["trees"] = self.tree_count()
-        position["cores"] = self.workers
-        position["shared_tree"] = self.trees is None
         position["measure_depth"] = measure_depth
+        position.update(self.settings())
         return ask_rust(position)
+
+    def settings(self):
+        """How to search, with the names the Rust programs use."""
+        return {
+            "seconds": self.seconds,
+            "iterations": self.iterations,
+            "exploration": self.exploration,
+            "playout": self.playout_policy,
+            "trees": self.tree_count(),
+            "cores": self.workers,
+            "shared_tree": self.trees is None,
+        }
 
     def tree_count(self):
         if self.trees is None:

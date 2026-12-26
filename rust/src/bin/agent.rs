@@ -8,9 +8,7 @@ use serde_json::{Value, json};
 use stormbound::cards::{Card, load_cards};
 use stormbound::depth::measure_depth;
 use stormbound::draw::DeckCard;
-use stormbound::ismcts::{Budget, IsmctsAgent};
-use stormbound::json::{card_list, describe_action, describe_votes, find_card};
-use stormbound::playouts::Playout;
+use stormbound::json::{card_list, describe_action, describe_votes, find_card, read_agent};
 use stormbound::rng::Rng;
 use stormbound::state::{GameState, PastMove, PlayerState, Unit};
 
@@ -27,16 +25,7 @@ fn answer(position: &Value, card_file: &str) -> Value {
     let cards = load_cards(card_file, &cards_in_game(position));
     let state = read_state(position, &cards);
 
-    let budget = match position["iterations"].as_u64() {
-        Some(iterations) => Budget::Iterations(iterations as u32),
-        None => Budget::Seconds(position["seconds"].as_f64().unwrap()),
-    };
-    let mut agent = IsmctsAgent::new(position["seed"].as_u64().unwrap(), budget);
-    agent.exploration = position["exploration"].as_f64().unwrap();
-    agent.playout = Playout::from_name(position["playout"].as_str().unwrap());
-    agent.trees = position["trees"].as_u64().unwrap() as usize;
-    agent.cores = position["cores"].as_u64().unwrap() as usize;
-    agent.shared = position["shared_tree"].as_bool().unwrap();
+    let mut agent = read_agent(position, position["seed"].as_u64().unwrap());
     agent.keep_shared_tree = position["measure_depth"] == true;
 
     let chosen = agent.choose_action(&state, &cards);

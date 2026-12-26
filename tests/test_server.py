@@ -5,7 +5,9 @@ import subprocess
 import pytest
 
 import server
-from server import MAX_GAMES, app, games, load_deck
+from agents import rust_game
+from agents.rust_game import load_deck
+from server import MAX_GAMES, app, games
 from tests.test_rust_engine import REPO, cargo_path
 
 pytestmark = pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
@@ -258,9 +260,10 @@ def test_ai_games_do_not_take_moves_from_a_person():
 def test_the_ai_gets_the_chosen_settings():
     client = app.test_client()
     settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "think_time": 0.1, "workers": 2}
-    setup = games[client.post("/api/games", json=settings).get_json()["game_id"]].setup
-    assert (setup["think_time"], setup["cores"]) == (0.1, 2)
-    assert (setup["playout"], setup["exploration"]) == ("smart", 0.35)
+    setup = games[client.post("/api/games", json=settings).get_json()["game_id"]].game.setup
+    for agent in setup["agents"]:
+        assert (agent["name"], agent["seconds"], agent["cores"]) == ("rust", 0.1, 2)
+        assert (agent["playout"], agent["exploration"], agent["shared_tree"]) == ("smart", 0.35, True)
 
 
 def test_the_oldest_game_closes_when_there_are_too_many():
@@ -270,11 +273,11 @@ def test_the_oldest_game_closes_when_there_are_too_many():
         start("human_vs_ai")
     assert len(games) == MAX_GAMES
     assert client.get(f"/api/games/{data['game_id']}").status_code == 404
-    assert oldest.program.process.wait(timeout=5) != 0
+    assert oldest.game.program.process.wait(timeout=5) != 0
 
 
 def test_a_missing_build_says_how_to_build_it(monkeypatch, tmp_path):
-    monkeypatch.setattr(server, "PROGRAMS", tmp_path)
+    monkeypatch.setattr(rust_game, "PROGRAMS", tmp_path)
     response = app.test_client().post("/api/games", json={"mode": "human_vs_ai"})
     assert response.status_code == 500
     assert "cargo build" in response.get_json()["error"]
@@ -284,7 +287,7 @@ def test_a_missing_build_says_how_to_build_it(monkeypatch, tmp_path):
 def my_deck(monkeypatch, tmp_path):
     """Writes a deck called mine, filled up to 12 cards with Gifted Recruits."""
     (tmp_path / "decks").mkdir()
-    monkeypatch.setattr(server, "DATA_FOLDER", tmp_path)
+    monkeypatch.setattr(rust_game, "DATA_FOLDER", tmp_path)
     monkeypatch.setattr(server, "deck_names", lambda: ["mine"])
 
     def write(cards, size=12):

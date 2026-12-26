@@ -4,7 +4,7 @@ import datetime
 import math
 import subprocess
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
 
@@ -12,6 +12,15 @@ from agents.mcts_agent import EXPLORATION
 from agents.playouts import PLAYOUT_POLICIES
 from agents.registry import AGENTS, make_agent
 from agents.rust_agent import DEFAULT_EXPLORATION, DEFAULT_PLAYOUT, PLAYOUTS_IN_RUST
+from agents.rust_game import (
+    DEFAULT_BASE_HEALTH,
+    DEFAULT_LEVEL,
+    MAX_BASE_HEALTH,
+    MAX_LEVEL,
+    RUST_AGENTS,
+    RustGame,
+    load_deck,
+)
 from engine.rules import apply_action
 from engine.setup import deck_names, new_game
 
@@ -24,7 +33,7 @@ RESULT_COLUMNS = [
     "playout_a", "greedy_chance_a", "cutoff_a", "exploration_a", "trees_a",
     "agent_b", "iterations_b", "seconds_b", "worlds_b", "deck_b",
     "playout_b", "greedy_chance_b", "cutoff_b", "exploration_b", "trees_b",
-    "cores", "games", "first_seed",
+    "engine", "card_level", "base_health", "cores", "games", "first_seed",
     "a_wins", "b_wins", "unfinished", "a_win_rate", "margin", "elo_difference",
     "first_player_wins", "average_turns", "seconds_per_game",
 ]
@@ -45,26 +54,40 @@ def play_game(seat_agents, seed, seat_decks=None):
     return {"winner": state.winner, "turns": state.turn, "first_player": first_player}
 
 
+def by_seat(a, b, a_seat):
+    if a_seat == 0:
+        return [a, b]
+    return [b, a]
+
+
 def play_match_game(make_a, make_b, seed, a_seat, deck_a, deck_b):
     """Play one game of a match with agent A in seat `a_seat`. Each agent keeps its own deck."""
-    agent_a = make_a(seed)
-    agent_b = make_b(seed + 1)
-    if a_seat == 0:
-        seat_agents = [agent_a, agent_b]
-        seat_decks = [deck_a, deck_b]
-    else:
-        seat_agents = [agent_b, agent_a]
-        seat_decks = [deck_b, deck_a]
-
+    seat_agents = by_seat(make_a(seed), make_b(seed + 1), a_seat)
     start = time.perf_counter()
-    game = play_game(seat_agents, seed, seat_decks)
+    game = play_game(seat_agents, seed, by_seat(deck_a, deck_b, a_seat))
     game["seconds"] = time.perf_counter() - start
     game["a_seat"] = a_seat
     return game
 
 
+def play_rust_match_game(agent_a, agent_b, seed, a_seat, deck_a, deck_b, card_level, base_health):
+    """The same as play_match_game, but the Rust engine plays the whole game."""
+    start = time.perf_counter()
+    game = RustGame(seed, by_seat(agent_a, agent_b, a_seat), by_seat(deck_a, deck_b, a_seat), card_level, base_health)
+    try:
+        game.start()
+        result = game.ask("finish", max_turns=MAX_TURNS)
+    finally:
+        game.stop()
+    result["first_player"] = game.setup["first_player"]
+    result["seconds"] = time.perf_counter() - start
+    result["a_seat"] = a_seat
+    return result
+
+
 def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK, jobs=1):
-    """Play agent A against agent B, swapping seats every game. The same seeds always give the same results.
+    """Play agent A against agent B in the Python engine, swapping seats every game. The same seeds always give the
+    same results.
 
     With `jobs` above 1, that many games are played at the same time in separate processes. The results are
     exactly the same as with 1, just sooner. make_a and make_b must then be things another process can receive,
@@ -82,15 +105,37 @@ def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK, job
     else:
         for i in range(games):
             played.append(play_match_game(make_a, make_b, first_seed + i, i % 2, deck_a, deck_b))
+    return add_up(played, time.perf_counter() - start)
 
+
+def run_rust_match(agent_a, agent_b, games, first_seed=0, deck_a=DECK, deck_b=DECK, jobs=1, card_level=DEFAULT_LEVEL,
+                   base_health=DEFAULT_BASE_HEALTH):
+    """The same as run_match, but in the Rust engine. Both agents have to be in RUST_AGENTS."""
+    start = time.perf_counter()
+    # Every game is already its own Rust program, so Python only needs threads to wait for them
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        waiting = []
+        for i in range(games):
+            waiting.append(pool.submit(play_rust_match_game, agent_a, agent_b, first_seed + i, i % 2, deck_a, deck_b,
+                                       card_level, base_health))
+        try:
+            played = [job.result() for job in waiting]
+        finally:
+            # After a problem or Ctrl-C, don't start the games that are left
+            pool.shutdown(wait=False, cancel_futures=True)
+    return add_up(played, time.perf_counter() - start)
+
+
+def add_up(played, match_seconds):
     results = {
-        "games": games,
+        "games": len(played),
         "a_wins": 0,
         "b_wins": 0,
         "unfinished": 0,
         "first_player_wins": 0,
         "total_turns": 0,
         "total_seconds": 0,
+        "match_seconds": match_seconds,
     }
     for game in played:
         results["total_seconds"] += game["seconds"]
@@ -103,7 +148,6 @@ def run_match(make_a, make_b, games, first_seed=0, deck_a=DECK, deck_b=DECK, job
             results["b_wins"] += 1
         if game["winner"] == game["first_player"]:
             results["first_player_wins"] += 1
-    results["match_seconds"] = time.perf_counter() - start
     return results
 
 
@@ -145,7 +189,9 @@ def agent_settings(agent):
 
 
 def describe(name, agent, deck):
-    """A short label like "mcts (2000 it, 12 worlds, swarm deck)". Playouts and C only show when they aren't that agent's defaults."""
+    """A short label like "mcts (2000 it, 12 worlds, swarm deck)".
+    Playouts and C only show when they aren't that agent's defaults.
+    """
     settings = agent_settings(agent)
     defaults = agent_settings(make_agent(name, 0))
     parts = []
@@ -206,9 +252,10 @@ def git_commit():
     return label
 
 
-def save_results(path, names, settings, decks, cores, first_seed, results):
+def save_results(path, names, settings, decks, match_settings, results):
     """Add one row for this match to a CSV file, writing the column names first if the file is new.
-    names, settings and decks are pairs: [A's, B's].
+    names, settings and decks are pairs: [A's, B's]. match_settings are the ones that are the same for both: the
+    engine, card level, base health, cores and first seed.
     A file saved before new columns were added is rewritten with them, leaving the old rows blank there.
     """
     games = results["games"]
@@ -218,9 +265,8 @@ def save_results(path, names, settings, decks, cores, first_seed, results):
     row = {
         "date": datetime.datetime.now().isoformat(timespec="seconds"),
         "commit": git_commit(),
-        "cores": cores,
+        **match_settings,
         "games": games,
-        "first_seed": first_seed,
         "a_wins": results["a_wins"],
         "b_wins": results["b_wins"],
         "unfinished": results["unfinished"],
@@ -279,10 +325,23 @@ def side_value(args, name, side):
     return getattr(args, name)
 
 
+def uses_rust(args):
+    return args.agent_a in RUST_AGENTS and args.agent_b in RUST_AGENTS
+
+
+def check_deck(deck, args):
+    """Raises a ValueError if the engine for this match can't play the deck."""
+    if uses_rust(args):
+        load_deck(deck, args.card_level)
+    else:
+        new_game(0, deck)
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         prog="python -m harness.tournament",
-        description="Play agent A against agent B, swapping seats every game, and report who is stronger.",
+        description="Play agent A against agent B, swapping seats every game, and report who is stronger. "
+                    "Matches between rust and random use the Rust engine, and the rest use the Python one.",
     )
     parser.add_argument("agent_a", choices=list(AGENTS), help="agent A")
     parser.add_argument("agent_b", choices=list(AGENTS), help="agent B")
@@ -298,6 +357,10 @@ def parse_args(argv=None):
     add_side_option(parser, "exploration", float,
                     f"ISMCTS exploration constant (default {EXPLORATION}, or {DEFAULT_EXPLORATION} for rust)")
     add_side_option(parser, "trees", int, "separate trees that vote on each Rust move (default: one shared tree)")
+    parser.add_argument("--card-level", type=int, default=DEFAULT_LEVEL, choices=range(1, MAX_LEVEL + 1),
+                        help=f"level of cards without one in the deck file (default {DEFAULT_LEVEL}, Rust only)")
+    parser.add_argument("--base-health", type=int, default=DEFAULT_BASE_HEALTH,
+                        help=f"what both bases start with (default {DEFAULT_BASE_HEALTH}, Rust only)")
     parser.add_argument("--cores", type=int, default=1, help="processes each MCTS move may use (default 1)")
     parser.add_argument("--jobs", type=int, default=1, help="games played at the same time (default 1)")
     parser.add_argument("--first-seed", type=int, default=0, help="seed of the first game (default 0)")
@@ -311,7 +374,16 @@ def parse_args(argv=None):
     # Each game in its own process already uses a core, so a move can't start more processes too
     if args.jobs > 1 and args.cores > 1:
         parser.error("use --cores 1 with --jobs above 1")
+    if args.base_health < 1 or args.base_health > MAX_BASE_HEALTH:
+        parser.error(f"--base-health must be from 1 to {MAX_BASE_HEALTH}")
+    changed_rules = args.card_level != DEFAULT_LEVEL or args.base_health != DEFAULT_BASE_HEALTH
+    if changed_rules and not uses_rust(args):
+        parser.error("--card-level and --base-health only work when both agents are rust or random")
     for side in ["a", "b"]:
+        try:
+            check_deck(side_value(args, "deck", side), args)
+        except ValueError as problem:
+            parser.error(str(problem))
         agent = getattr(args, f"agent_{side}")
         chance = side_value(args, "greedy_chance", side)
         if chance is not None and (chance < 0 or chance > 1):
@@ -355,10 +427,25 @@ def main(argv=None):
         settings.append(agent_settings(samples[index]))
         decks.append(side_value(args, "deck", side))
 
-    results = run_match(makers[0], makers[1], args.games, args.first_seed, decks[0], decks[1], args.jobs)
+    if uses_rust(args):
+        engine = "rust"
+        print(f"Rust engine, card level {args.card_level}, {args.base_health} base health")
+        results = run_rust_match(samples[0], samples[1], args.games, args.first_seed, decks[0], decks[1], args.jobs,
+                                 args.card_level, args.base_health)
+    else:
+        engine = "python"
+        print("Python engine, because one of these AIs is only in Python")
+        results = run_match(makers[0], makers[1], args.games, args.first_seed, decks[0], decks[1], args.jobs)
     print_results(describe(names[0], samples[0], decks[0]), describe(names[1], samples[1], decks[1]), results)
     if args.out is not None:
-        save_results(args.out, names, settings, decks, args.cores, args.first_seed, results)
+        match_settings = {
+            "engine": engine,
+            "card_level": args.card_level,
+            "base_health": args.base_health,
+            "cores": args.cores,
+            "first_seed": args.first_seed,
+        }
+        save_results(args.out, names, settings, decks, match_settings, results)
         print(f"results added to {args.out}")
 
 

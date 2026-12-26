@@ -6,6 +6,8 @@ use crate::actions::Action;
 use crate::cards::{Card, CardType};
 use crate::effects::Status;
 use crate::events::{Event, EventKind};
+use crate::ismcts::{Budget, IsmctsAgent};
+use crate::playouts::Playout;
 use crate::state::{Board, COLS, ROWS, Unit};
 
 pub fn find_card(card_id: &Value, cards: &[Card]) -> usize {
@@ -19,6 +21,21 @@ pub fn card_list(card_ids: &Value, cards: &[Card]) -> Vec<usize> {
         found.push(find_card(card_id, cards));
     }
     found
+}
+
+/// An AI with the settings from RustAgent.settings() in agents/rust_agent.py
+pub fn read_agent(settings: &Value, seed: u64) -> IsmctsAgent {
+    let budget = match settings["iterations"].as_u64() {
+        Some(iterations) => Budget::Iterations(iterations as u32),
+        None => Budget::Seconds(settings["seconds"].as_f64().unwrap()),
+    };
+    let mut agent = IsmctsAgent::new(seed, budget);
+    agent.exploration = settings["exploration"].as_f64().unwrap();
+    agent.playout = Playout::from_name(settings["playout"].as_str().unwrap());
+    agent.trees = settings["trees"].as_u64().unwrap() as usize;
+    agent.cores = settings["cores"].as_u64().unwrap() as usize;
+    agent.shared = settings["shared_tree"].as_bool().unwrap();
+    agent
 }
 
 pub fn describe_action(action: Action, cards: &[Card]) -> Value {

@@ -14,9 +14,14 @@ from harness.tournament import (
     parse_args,
     play_game,
     run_match,
+    run_rust_match,
     save_results,
     side_value,
 )
+from tests.test_rust_engine import cargo_path
+
+needs_rust = pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
+MATCH_SETTINGS = {"engine": "python", "card_level": 5, "base_health": 20, "cores": 1, "first_seed": 0}
 
 
 class SeatRecorder:
@@ -153,7 +158,7 @@ def test_results_are_added_to_a_csv_file(tmp_path):
     results = run_match(RandomAgent, RandomAgent, games=4)
     settings = [agent_settings(RandomAgent(1)), agent_settings(make_agent("mcts", 1, iterations=100))]
     for repeat in range(2):
-        save_results(path, ["random", "mcts"], settings, ["starter", "swarm"], 1, 0, results)
+        save_results(path, ["random", "mcts"], settings, ["starter", "swarm"], MATCH_SETTINGS, results)
 
     with path.open() as file:
         rows = list(csv.DictReader(file))
@@ -170,7 +175,7 @@ def test_older_csv_files_get_the_new_columns(tmp_path):
     path.write_text("date,commit,agent_a\n2026-12-05,abc1234,ismcts\n")
     results = run_match(RandomAgent, RandomAgent, games=2)
     settings = [agent_settings(RandomAgent(1)), agent_settings(make_agent("ismcts", 1, playout="smart"))]
-    save_results(path, ["random", "ismcts"], settings, ["starter", "starter"], 1, 0, results)
+    save_results(path, ["random", "ismcts"], settings, ["starter", "starter"], MATCH_SETTINGS, results)
 
     with path.open() as file:
         rows = list(csv.DictReader(file))
@@ -178,3 +183,55 @@ def test_older_csv_files_get_the_new_columns(tmp_path):
     assert rows[0]["commit"] == "abc1234"
     assert rows[0]["playout_b"] == ""
     assert rows[1]["playout_b"] == "smart"
+
+
+COUNTS = ["a_wins", "b_wins", "unfinished", "first_player_wins", "total_turns"]
+
+
+@needs_rust
+def test_rust_matches_give_the_same_results_every_time():
+    a = make_agent("rust", 0, iterations=200)
+    b = make_agent("random", 0)
+    first = run_rust_match(a, b, games=12, first_seed=3, deck_a="swarm", deck_b="starter")
+    at_once = run_rust_match(a, b, games=12, first_seed=3, deck_a="swarm", deck_b="starter", jobs=6)
+    assert [first[name] for name in COUNTS] == [at_once[name] for name in COUNTS]
+    assert first["a_wins"] + first["b_wins"] + first["unfinished"] == 12
+
+
+@needs_rust
+def test_each_rust_agent_keeps_its_settings_when_seats_swap():
+    """The search beats random moves whichever side it's on, and from both seats."""
+    search = make_agent("rust", 0, iterations=300)
+    guess = make_agent("random", 0)
+    assert run_rust_match(search, guess, games=10, deck_a="swarm", deck_b="swarm", jobs=5)["a_wins"] == 10
+    assert run_rust_match(guess, search, games=10, deck_a="swarm", deck_b="swarm", jobs=5)["b_wins"] == 10
+
+
+@needs_rust
+def test_base_health_changes_rust_matches():
+    guess = make_agent("random", 0)
+    short = run_rust_match(guess, guess, games=20, deck_a="swarm", deck_b="swarm", base_health=1)
+    normal = run_rust_match(guess, guess, games=20, deck_a="swarm", deck_b="swarm")
+    assert short["total_turns"] < normal["total_turns"]
+
+
+@needs_rust
+def test_rust_games_that_go_on_too_long_have_no_winner(monkeypatch):
+    monkeypatch.setattr("harness.tournament.MAX_TURNS", 3)
+    guess = make_agent("random", 0)
+    assert run_rust_match(guess, guess, games=5)["unfinished"] == 5
+
+
+def test_only_rust_matches_can_change_the_rules():
+    args = parse_args(["rust", "random", "--card-level", "3", "--base-health", "12", "--deck", "swarm"])
+    assert (args.card_level, args.base_health) == (3, 12)
+    for option in [["--card-level", "3"], ["--base-health", "12"]]:
+        with pytest.raises(SystemExit):
+            parse_args(["rust", "greedy", "--deck", "swarm", *option])
+
+
+def test_decks_have_to_work_in_the_engine(capsys):
+    with pytest.raises(SystemExit):
+        parse_args(["rust", "random", "--deck", "test"])
+    assert "unknown card" in capsys.readouterr().err
+    assert parse_args(["greedy", "random", "--deck", "test"]).deck == "test"
