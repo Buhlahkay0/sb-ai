@@ -82,6 +82,12 @@ impl Amount {
 pub struct Card {
     /// Includes the level if it has one, like "doppelbocks:3"
     pub card_id: String,
+    pub name: String,
+    pub faction: String,
+    /// The ability as it's written on the card. Empty if there isn't one.
+    pub text: String,
+    /// Tokens are only ever spawned, never played
+    pub token: bool,
     pub card_type: CardType,
     /// Some units have more than one, like Doctor Mia, who is a Rodent and a Hero
     pub unit_types: Vec<UnitType>,
@@ -147,6 +153,10 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
         }
         cards.push(Card {
             card_id: card_id.clone(),
+            name: info["name"].as_str().unwrap().to_string(),
+            faction: info["faction"].as_str().unwrap().to_string(),
+            text: at_level("ability").as_str().unwrap_or("").to_string(),
+            token: info["token"] == true,
             card_type,
             unit_types: unit_types(&info["unit_type"]),
             temple: name.starts_with("temple_of_"),

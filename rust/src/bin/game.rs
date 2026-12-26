@@ -1,0 +1,211 @@
+//! Runs one game for the web page. server.py starts one of these for each game and passes messages along.
+//! The first line it reads sets up the game, and each line after that is a request. It answers every line with a line
+//! of JSON: what the page should show, or an error if the request isn't allowed.
+use std::io;
+
+use serde_json::{Map, Value, json};
+
+use stormbound::cards::{Card, load_cards};
+use stormbound::draw::setup_deck;
+use stormbound::events::{Event, EventKind};
+use stormbound::frontline::frontline;
+use stormbound::ismcts::{Budget, IsmctsAgent};
+use stormbound::json::{card_list, describe_action, describe_board, describe_card, describe_events};
+use stormbound::playouts::Playout;
+use stormbound::rng::Rng;
+use stormbound::rules::{apply_action, legal_actions};
+use stormbound::state::{BASE_HEALTH, GameState};
+
+enum Player {
+    Human,
+    Random(Rng),
+    Search(IsmctsAgent),
+}
+
+struct Game {
+    state: GameState,
+    cards: Vec<Card>,
+    players: Vec<Player>,
+    /// The human's seat, or None when two AIs play. Then whoever is watching sees both hands.
+    human: Option<usize>,
+}
+
+fn main() {
+    let mut lines = io::stdin().lines().map(|line| {
+        let message: Value = serde_json::from_str(&line.unwrap()).expect("the message is not valid JSON");
+        message
+    });
+    let Some(setup) = lines.next() else {
+        return;
+    };
+    let mut game = Game::new(&setup);
+    println!("{}", game.start());
+    // This ends by itself when the server closes, because there are no more lines to read
+    for request in lines {
+        println!("{}", game.answer(&request).unwrap_or_else(|problem| json!({ "error": problem })));
+    }
+}
+
+impl Game {
+    fn new(setup: &Value) -> Game {
+        let mut card_ids = Vec::new();
+        for deck in setup["decks"].as_array().unwrap() {
+            for card_id in deck.as_array().unwrap() {
+                card_ids.push(card_id.as_str().unwrap().to_string());
+            }
+        }
+        card_ids.sort();
+        card_ids.dedup();
+        let cards = load_cards(setup["card_file"].as_str().unwrap(), &card_ids);
+
+        let seed = setup["seed"].as_u64().unwrap();
+        let mut state = GameState::new(setup["first_player"].as_u64().unwrap() as usize, Rng::new(seed));
+        state.events = Some(Vec::new());
+        let mut players = Vec::new();
+        for seat in 0..2 {
+            setup_deck(&mut state, seat, &card_list(&setup["decks"][seat], &cards));
+            // The game itself uses the first seed
+            players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64, setup));
+        }
+        let human = players.iter().position(|player| matches!(player, Player::Human));
+        Game { state, cards, players, human }
+    }
+
+    fn start(&mut self) -> Value {
+        if self.human.is_some() {
+            self.play_ai_turn();
+        }
+        self.describe()
+    }
+
+    fn answer(&mut self, request: &Value) -> Result<Value, &'static str> {
+        match request["request"].as_str() {
+            Some("look") => {}
+            Some("step") => {
+                if self.human.is_some() {
+                    return Err("Only AI vs AI games can be stepped");
+                }
+                if self.state.winner.is_none() {
+                    self.play_ai_move();
+                }
+            }
+            Some("act") => {
+                if self.human != Some(self.state.current_player) {
+                    return Err("It's not your turn");
+                }
+                let wanted = json!([request["kind"], request["card_id"], request["row"], request["col"]]);
+                let actions = legal_actions(&self.state, &self.cards);
+                let action = actions.into_iter().find(|&action| describe_action(action, &self.cards) == wanted);
+                apply_action(&mut self.state, &self.cards, action.ok_or("That move isn't allowed")?);
+                self.play_ai_turn();
+            }
+            _ => return Err("Unknown request"),
+        }
+        Ok(self.describe())
+    }
+
+    /// Play until it's the human's turn or the game is over
+    fn play_ai_turn(&mut self) {
+        while self.state.winner.is_none() && self.human != Some(self.state.current_player) {
+            self.play_ai_move();
+        }
+    }
+
+    fn play_ai_move(&mut self) {
+        let action = match &mut self.players[self.state.current_player] {
+            Player::Human => panic!("the human picks their own moves"),
+            Player::Random(rng) => {
+                let actions = legal_actions(&self.state, &self.cards);
+                actions[rng.below(actions.len())]
+            }
+            Player::Search(agent) => {
+                // The AI copies the game over and over, so leave out the list of what has happened
+                let events = self.state.events.take();
+                let action = agent.choose_action(&self.state, &self.cards);
+                self.state.events = events;
+                action
+            }
+        };
+        apply_action(&mut self.state, &self.cards, action);
+    }
+
+    /// The whole answer for the page: the game now, and everything that happened since the last answer
+    fn describe(&mut self) -> Value {
+        let events = self.state.take_events();
+        let mut shown = describe_events(&events, &self.cards);
+        for (i, event) in events.iter().enumerate() {
+            if self.is_secret(event) {
+                shown[i]["card_id"] = Value::Null;
+            }
+        }
+        json!({ "state": self.describe_state(), "events": shown })
+    }
+
+    /// The human isn't told which card the AI cycled
+    fn is_secret(&self, event: &Event) -> bool {
+        match event.kind {
+            EventKind::Cycle { player, .. } => self.human.is_some_and(|human| human != player),
+            _ => false,
+        }
+    }
+
+    fn describe_state(&self) -> Value {
+        let state = &self.state;
+        let mut players = Vec::new();
+        for (seat, player) in state.players.iter().enumerate() {
+            let mut info = json!({
+                "base_health": player.base_health,
+                "mana": player.mana,
+                "max_mana": player.max_mana,
+                "hand_size": player.hand.len(),
+            });
+            if self.human.is_none_or(|human| human == seat) {
+                let hand: Vec<&String> = player.hand.iter().map(|&card| &self.cards[card].card_id).collect();
+                info["hand"] = json!(hand);
+            }
+            players.push(info);
+        }
+
+        let mut actions = Vec::new();
+        if self.human == Some(state.current_player) {
+            for action in legal_actions(state, &self.cards) {
+                let parts = describe_action(action, &self.cards);
+                actions.push(json!({"kind": parts[0], "card_id": parts[1], "row": parts[2], "col": parts[3]}));
+            }
+        }
+
+        let mut cards = Map::new();
+        for card in &self.cards {
+            cards.insert(card.card_id.clone(), describe_card(card));
+        }
+
+        json!({
+            "board": describe_board(&state.board, &self.cards),
+            "frontlines": [frontline(state, 0), frontline(state, 1)],
+            "players": players,
+            "cards": cards,
+            "current_player": state.current_player,
+            "turn": state.turn,
+            "winner": state.winner,
+            "max_base_health": BASE_HEALTH,
+            "legal_actions": actions,
+        })
+    }
+}
+
+/// A seat without an AI's name is the human's
+fn new_player(name: &Value, seed: u64, setup: &Value) -> Player {
+    match name.as_str() {
+        None => Player::Human,
+        Some("random") => Player::Random(Rng::new(seed)),
+        Some("ISMCTS") => {
+            let mut agent = IsmctsAgent::new(seed, Budget::Seconds(setup["think_time"].as_f64().unwrap()));
+            agent.exploration = setup["exploration"].as_f64().unwrap();
+            agent.playout = Playout::from_name(setup["playout"].as_str().unwrap());
+            agent.cores = setup["cores"].as_u64().unwrap() as usize;
+            agent.shared = true;
+            Player::Search(agent)
+        }
+        Some(name) => panic!("unknown AI: {name}"),
+    }
+}

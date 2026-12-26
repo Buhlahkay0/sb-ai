@@ -54,6 +54,8 @@ export function eventText(event, cards, mode) {
       return `${who} ${verb('cast', event.player, mode)} ${card}`
     case 'damage':
       return `${whose} ${card} takes ${event.amount} damage`
+    case 'destroy':
+      return `${whose} ${card} is destroyed`
     case 'strengthen':
       return `${whose} ${card} gains ${event.amount} strength`
     case 'vitalize':

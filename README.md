@@ -2,7 +2,13 @@
 
 ## Running
 
-Start the game server and the web interface in two terminals, then open http://localhost:5173.
+The web game runs on the Rust engine, so build that first, and again whenever the Rust code changes:
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+```
+
+Then start the game server and the web interface in two terminals, and open http://localhost:5173.
 
 ```bash
 .venv/bin/python server.py
@@ -11,31 +17,21 @@ npm --prefix web run dev
 
 ## Speed switches
 
-Both can be turned off on their own.
+Both can be turned off on their own. These are for the tournament, and the web game only uses Rust.
 
-**PyPy** (about 2x faster once warmed up). Start the server with the PyPy environment instead:
-
-```bash
-.venv-pypy/bin/python server.py
-```
-
-To go back, start it with `.venv/bin/python` again. Nothing in the code changes. To set PyPy up again:
+**PyPy** (about 2x faster once warmed up). Use `.venv-pypy/bin/python` instead of `.venv/bin/python`. Nothing in the
+code changes. To set PyPy up again:
 
 ```bash
 uv venv .venv-pypy --python pypy3.11
 uv pip install --python .venv-pypy/bin/python -r requirements.txt
 ```
 
-**Multiprocessing** (about 5.5x faster with 6 cores). Set **Cores** in the menu. 1 searches in a single
-process, the original way. In the tournament it's `--cores` (leaving it out means 1).
+**Multiprocessing** (about 5.5x faster with 6 cores). Set `--cores`. Leaving it out means 1, which
+searches in a single process.
 
 **Rust** (about 28x faster than PyPy on one core). Choose the `rust` AI, which is `ismcts` written in Rust.
-All the cores grow one tree together, with smart playouts and C = 0.35. Build it first, and again whenever the Rust
-code changes:
-
-```bash
-cargo build --release --manifest-path rust/Cargo.toml
-```
+All the cores grow one tree together, with smart playouts and C = 0.35. It needs the same build as the web game.
 
 ## Tournament
 

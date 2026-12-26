@@ -1,72 +1,88 @@
+import itertools
 import random
 
 from flask import Flask, jsonify, request
 
-from agents.registry import AGENTS, make_agent
-from engine.rules import apply_action, find_action
-from engine.serialize import events_for_viewer, state_to_dict
-from engine.setup import deck_names, new_game
+from agents.rust_agent import DEFAULT_EXPLORATION, DEFAULT_PLAYOUT
+from agents.rust_program import PROGRAMS, RustProgram
+from engine.cards import load_cards
+from engine.setup import DATA_FOLDER, deck_names, load_deck
 
+AGENTS = ["ISMCTS", "random"]
 DEFAULT_DECK = "starter"
 DEFAULT_THINK_TIME = 1.0
 MAX_THINK_TIME = 120
-# Processes an AI may search with at once. 1 turns multiprocessing off.
 DEFAULT_WORKERS = 6
 MAX_WORKERS = 16
-HUMAN = 0
+CARD_FILE = DATA_FOLDER / "cards.json"
+# Every game is its own Rust program, so the oldest one closes when there are more than this
+MAX_GAMES = 10
 PORT = 5050
 
 app = Flask(__name__)
 games = {}
+game_numbers = itertools.count(1)
 
 
 class Game:
-    def __init__(self, mode, seed, agent_names, think_time, worlds, first_player, decks, workers):
+    """The Rust program holds the game and picks the AI's moves. This starts it and passes messages along."""
+
+    def __init__(self, mode, seed, agent_names, think_time, first_player, decks, workers):
         """agent_names and decks have one entry per seat. An agent name of None means the human."""
         self.mode = mode
         self.seed = seed
         self.agent_names = agent_names
         self.decks = decks
-        self.state = new_game(seed, decks, first_player)
-        self.state.record_events = True
-        self.viewer = None
-        if mode == "human_vs_ai":
-            self.viewer = HUMAN
+        self.program = RustProgram(PROGRAMS / "game")
 
-        self.agents = {}
-        for seat in range(2):
-            name = agent_names[seat]
-            if name is not None:
-                self.agents[seat] = make_agent(name, seed + seat, think_time, worlds, workers)
+        if first_player is None:
+            first_player = random.Random(seed).randrange(2)
+        cards = load_cards(CARD_FILE)
+        self.setup = {
+            "card_file": str(CARD_FILE),
+            "seed": seed,
+            "first_player": first_player,
+            "decks": [load_deck(DATA_FOLDER / "decks" / f"{deck}.json", cards) for deck in decks],
+            "agents": agent_names,
+            "think_time": think_time,
+            "cores": workers,
+            "playout": DEFAULT_PLAYOUT,
+            "exploration": DEFAULT_EXPLORATION,
+        }
+
+    def start(self):
+        return self.program.ask(self.setup)
+
+    def ask(self, request_name, **details):
+        return self.program.ask({"request": request_name, **details})
 
 
-def play_ai_moves(game):
-    events = []
-    while game.state.winner is None and game.state.current_player in game.agents:
-        agent = game.agents[game.state.current_player]
-        events.extend(apply_action(game.state, agent.choose_action(game.state)))
-    return events
-
-
-def game_data(game_id, game, events):
-    return {
+def reply(game_id, game, answer):
+    if "error" in answer:
+        return error(answer["error"], 400)
+    return jsonify({
         "game_id": game_id,
         "mode": game.mode,
         "seed": game.seed,
         "agents": game.agent_names,
         "decks": game.decks,
-        "state": state_to_dict(game.state, game.viewer),
-        "events": events_for_viewer(events, game.viewer),
-    }
+        "state": answer["state"],
+        "events": answer["events"],
+    })
 
 
 def error(message, status):
     return jsonify({"error": message}), status
 
 
+@app.errorhandler(RuntimeError)
+def rust_problem(problem):
+    return error(str(problem), 500)
+
+
 @app.get("/api/agents")
 def list_agents():
-    return jsonify({"agents": list(AGENTS)})
+    return jsonify({"agents": AGENTS})
 
 
 @app.get("/api/decks")
@@ -93,11 +109,6 @@ def create_game():
     if not isinstance(think_time, (int, float)) or think_time <= 0 or think_time > MAX_THINK_TIME:
         return error(f"Thinking time must be between 0 and {MAX_THINK_TIME} seconds", 400)
 
-    # No worlds value means "automatic": MCTS picks how many worlds fit in its thinking time
-    worlds = body.get("worlds")
-    if worlds is not None and (not isinstance(worlds, int) or worlds < 1 or worlds > 1000):
-        return error("Worlds must be a whole number from 1 to 1000", 400)
-
     workers = body.get("workers", DEFAULT_WORKERS)
     if not isinstance(workers, int) or workers < 1 or workers > MAX_WORKERS:
         return error(f"Cores must be a whole number from 1 to {MAX_WORKERS}", 400)
@@ -115,14 +126,13 @@ def create_game():
         if deck not in deck_names():
             return error(f"Unknown deck: {deck}", 400)
 
-    game_id = str(len(games) + 1)
-    game = Game(mode, random.randrange(1000000), agent_names, think_time, worlds, first_player, decks, workers)
+    game_id = str(next(game_numbers))
+    game = Game(mode, random.randrange(1000000), agent_names, think_time, first_player, decks, workers)
     games[game_id] = game
-
-    events = []
-    if mode == "human_vs_ai":
-        events = play_ai_moves(game)
-    return jsonify(game_data(game_id, game, events))
+    if len(games) > MAX_GAMES:
+        oldest = next(iter(games))
+        games.pop(oldest).program.stop()
+    return reply(game_id, game, game.start())
 
 
 @app.get("/api/games/<game_id>")
@@ -130,7 +140,7 @@ def get_game(game_id):
     game = games.get(game_id)
     if game is None:
         return error("No such game", 404)
-    return jsonify(game_data(game_id, game, []))
+    return reply(game_id, game, game.ask("look"))
 
 
 @app.post("/api/games/<game_id>/action")
@@ -138,17 +148,11 @@ def take_action(game_id):
     game = games.get(game_id)
     if game is None:
         return error("No such game", 404)
-    if game.mode != "human_vs_ai" or game.state.current_player != HUMAN:
-        return error("It's not your turn", 400)
 
     body = request.json
-    action = find_action(game.state, body.get("kind"), body.get("card_id"), body.get("row"), body.get("col"))
-    if action is None:
-        return error("That move isn't allowed", 400)
-
-    events = apply_action(game.state, action)
-    events.extend(play_ai_moves(game))
-    return jsonify(game_data(game_id, game, events))
+    answer = game.ask("act", kind=body.get("kind"), card_id=body.get("card_id"), row=body.get("row"),
+                      col=body.get("col"))
+    return reply(game_id, game, answer)
 
 
 @app.post("/api/games/<game_id>/step")
@@ -156,14 +160,7 @@ def step_game(game_id):
     game = games.get(game_id)
     if game is None:
         return error("No such game", 404)
-    if game.mode != "ai_vs_ai":
-        return error("Only AI vs AI games can be stepped", 400)
-
-    events = []
-    if game.state.winner is None:
-        agent = game.agents[game.state.current_player]
-        events = apply_action(game.state, agent.choose_action(game.state))
-    return jsonify(game_data(game_id, game, events))
+    return reply(game_id, game, game.ask("step"))
 
 
 if __name__ == "__main__":

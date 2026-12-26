@@ -24,11 +24,10 @@ export default function App() {
 
   // Which AI plays each seat, chosen on the menu
   const [agentNames, setAgentNames] = useState([])
-  const [opponent, setOpponent] = useState('greedy')
-  const [playerOne, setPlayerOne] = useState('random')
-  const [playerTwo, setPlayerTwo] = useState('greedy')
+  const [opponent, setOpponent] = useState('ISMCTS')
+  const [playerOne, setPlayerOne] = useState('ISMCTS')
+  const [playerTwo, setPlayerTwo] = useState('random')
   const [thinkTime, setThinkTime] = useState(1)
-  const [worlds, setWorlds] = useState('')
   const [cores, setCores] = useState(6)
   const [humanFirst, setHumanFirst] = useState('random')
   const [spectateFirst, setSpectateFirst] = useState('random')
@@ -118,10 +117,6 @@ export default function App() {
     // Leaving first_player out means random
     if (firstPlayer !== 'random') {
       settings.first_player = Number(firstPlayer)
-    }
-    // An empty worlds box means automatic
-    if (worlds !== '') {
-      settings.worlds = Number(worlds)
     }
     settings.workers = Number(cores)
     try {
@@ -228,18 +223,6 @@ export default function App() {
             seconds
           </label>
           <label>
-            Worlds
-            <input
-              type="number"
-              min="1"
-              max="1000"
-              step="1"
-              placeholder="auto"
-              value={worlds}
-              onChange={event => setWorlds(event.target.value)}
-            />
-          </label>
-          <label>
             Cores
             <input
               type="number"
@@ -251,8 +234,7 @@ export default function App() {
             />
           </label>
           <span className="hint">
-            Per move, for AIs that think (like mcts). Leave worlds empty for automatic. Set cores to 1 to search in a
-            single process.
+            The time is for each action, not the whole turn. These don't change the random AI.
           </span>
         </div>
         {error && <p className="error">{error}</p>}

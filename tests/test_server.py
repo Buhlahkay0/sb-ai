@@ -1,5 +1,22 @@
-from engine.setup import new_game
-from server import app, games
+import random
+import subprocess
+
+import pytest
+
+import server
+from engine.cards import load_cards
+from engine.setup import DATA_FOLDER, load_deck
+from server import CARD_FILE, MAX_GAMES, app, games
+from tests.test_rust_engine import REPO, cargo_path
+
+pytestmark = pytest.mark.skipif(cargo_path() is None, reason="Rust is not installed")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def build_the_game():
+    if cargo_path() is not None:
+        command = [cargo_path(), "build", "--release", "--quiet", "--manifest-path", str(REPO / "rust" / "Cargo.toml")]
+        subprocess.run(command, check=True)
 
 
 def start(mode):
@@ -34,9 +51,9 @@ def test_each_side_gets_the_chosen_deck():
     client = app.test_client()
     data = client.post("/api/games", json={"mode": "ai_vs_ai", "decks": ["test", "starter"]}).get_json()
     assert data["decks"] == ["test", "starter"]
-    game = games[data["game_id"]]
-    assert "recruits_1" in game.state.deck_lists[0]
-    assert "felflares_lvl1" in game.state.deck_lists[1]
+    for player, expected in zip(data["state"]["players"], ["test", "starter"]):
+        deck = load_deck(DATA_FOLDER / "decks" / f"{expected}.json", load_cards(CARD_FILE))
+        assert set(player["hand"]) <= set(deck)
 
 
 def test_bad_decks_are_rejected():
@@ -99,8 +116,8 @@ def test_unknown_game_is_404():
 
 def test_cards_include_unit_type():
     client, data = start("human_vs_ai")
-    assert data["state"]["cards"]["felflares_lvl1"]["unit_type"] == "Frostling"
-    assert data["state"]["cards"]["gifted_recruits_lvl1"]["unit_type"] == "Knight"
+    assert data["state"]["cards"]["felflares_lvl1"]["unit_type"] == ["Frostling"]
+    assert data["state"]["cards"]["gifted_recruits_lvl1"]["unit_type"] == ["Knight"]
 
 
 def test_cards_say_which_abilities_can_still_trigger():
@@ -109,18 +126,6 @@ def test_cards_say_which_abilities_can_still_trigger():
     assert cards["green_prototypes_lvl1"]["trigger"] == "death"
     # Felflares' ability only happens when it's played, so there's nothing left to show on the board
     assert cards["felflares_lvl1"]["trigger"] is None
-
-
-def test_first_player_is_random_and_gets_three_mana():
-    firsts = []
-    for seed in range(20):
-        state = new_game(seed, "test")
-        first = state.current_player
-        firsts.append(first)
-        assert state.players[first].max_mana == 3
-        assert state.players[1 - first].max_mana == 4
-    assert 0 in firsts
-    assert 1 in firsts
 
 
 def test_events_carry_board_snapshots():
@@ -151,20 +156,14 @@ def test_ai_cycles_are_hidden_from_the_human():
 def test_agents_endpoint_lists_the_ai_types():
     client = app.test_client()
     names = client.get("/api/agents").get_json()["agents"]
-    assert "random" in names
-    assert "greedy" in names
-
-
-def test_human_can_pick_the_opponent():
-    client = app.test_client()
-    data = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "greedy"}).get_json()
-    assert data["agents"] == [None, "greedy"]
+    assert names == ["ISMCTS", "random"]
 
 
 def test_spectator_can_pick_both_players():
     client = app.test_client()
-    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["greedy", "random"]}).get_json()
-    assert data["agents"] == ["greedy", "random"]
+    settings = {"mode": "ai_vs_ai", "players": ["ISMCTS", "random"], "think_time": 0.05}
+    data = client.post("/api/games", json=settings).get_json()
+    assert data["agents"] == ["ISMCTS", "random"]
     result = client.post(f"/api/games/{data['game_id']}/step").get_json()
     assert len(result["events"]) >= 1
 
@@ -175,27 +174,9 @@ def test_unknown_ai_is_rejected():
     assert response.status_code == 400
 
 
-def test_thinking_time_is_passed_to_mcts():
-    client = app.test_client()
-    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "random"], "think_time": 0.1}).get_json()
-    assert games[data["game_id"]].agents[0].seconds == 0.1
-
-
 def test_bad_thinking_time_is_rejected():
     client = app.test_client()
-    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "mcts", "think_time": -1})
-    assert response.status_code == 400
-
-
-def test_worlds_is_passed_to_mcts():
-    client = app.test_client()
-    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "mcts"], "worlds": 7}).get_json()
-    assert games[data["game_id"]].agents[0].worlds == 7
-
-
-def test_bad_worlds_value_is_rejected():
-    client = app.test_client()
-    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "mcts", "worlds": 0})
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "ISMCTS", "think_time": -1})
     assert response.status_code == 400
 
 
@@ -219,15 +200,82 @@ def test_bad_first_player_is_rejected():
     assert response.status_code == 400
 
 
-def test_cores_setting_reaches_the_ai():
-    client = app.test_client()
-    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "mcts"], "workers": 1}).get_json()
-    assert games[data["game_id"]].agents[0].workers == 1
-    data = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["mcts", "mcts"]}).get_json()
-    assert games[data["game_id"]].agents[0].workers == 6
-
-
 def test_bad_cores_setting_is_rejected():
     client = app.test_client()
     response = client.post("/api/games", json={"mode": "ai_vs_ai", "workers": 0})
     assert response.status_code == 400
+
+
+def test_first_player_is_random_and_gets_three_mana():
+    client = app.test_client()
+    firsts = set()
+    for i in range(20):
+        state = client.post("/api/games", json={"mode": "ai_vs_ai"}).get_json()["state"]
+        first = state["current_player"]
+        firsts.add(first)
+        assert state["players"][first]["max_mana"] == 3
+        assert state["players"][1 - first]["max_mana"] == 4
+    assert firsts == {0, 1}
+
+
+@pytest.mark.parametrize("opponent", ["ISMCTS", "random"])
+def test_whole_games_against_the_ai(opponent):
+    """Play random legal moves to the end. The last event always has to match the final board."""
+    client = app.test_client()
+    settings = {"mode": "human_vs_ai", "opponent": opponent, "think_time": 0.01, "decks": ["swarm", "swarm"]}
+    rng = random.Random(1)
+    for i in range(5):
+        data = client.post("/api/games", json=settings).get_json()
+        assert data["agents"] == [None, opponent]
+        while data["state"]["winner"] is None:
+            action = rng.choice(data["state"]["legal_actions"])
+            response = client.post(f"/api/games/{data['game_id']}/action", json=action)
+            assert response.status_code == 200
+            data = response.get_json()
+            last = data["events"][-1]
+            assert last["board"] == data["state"]["board"]
+            assert last["frontlines"] == data["state"]["frontlines"]
+            assert last["base_health"] == [player["base_health"] for player in data["state"]["players"]]
+            assert "hand" not in data["state"]["players"][1]
+        winners = [event["player"] for event in data["events"] if event["kind"] == "game_over"]
+        assert winners == [data["state"]["winner"]]
+        assert data["state"]["legal_actions"] == []
+
+
+def test_looking_at_a_game_does_not_change_it():
+    client, data = start("human_vs_ai")
+    looked = client.get(f"/api/games/{data['game_id']}").get_json()
+    assert looked["state"] == data["state"]
+    assert looked["events"] == []
+
+
+def test_ai_games_do_not_take_moves_from_a_person():
+    client, data = start("ai_vs_ai")
+    response = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "end_turn"})
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "It's not your turn"
+
+
+def test_the_ai_gets_the_chosen_settings():
+    client = app.test_client()
+    settings = {"mode": "ai_vs_ai", "players": ["ISMCTS", "ISMCTS"], "think_time": 0.1, "workers": 2}
+    setup = games[client.post("/api/games", json=settings).get_json()["game_id"]].setup
+    assert (setup["think_time"], setup["cores"]) == (0.1, 2)
+    assert (setup["playout"], setup["exploration"]) == ("smart", 0.35)
+
+
+def test_the_oldest_game_closes_when_there_are_too_many():
+    client, data = start("human_vs_ai")
+    oldest = games[data["game_id"]]
+    for i in range(MAX_GAMES):
+        start("human_vs_ai")
+    assert len(games) == MAX_GAMES
+    assert client.get(f"/api/games/{data['game_id']}").status_code == 404
+    assert oldest.program.process.wait(timeout=5) != 0
+
+
+def test_a_missing_build_says_how_to_build_it(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "PROGRAMS", tmp_path)
+    response = app.test_client().post("/api/games", json={"mode": "human_vs_ai"})
+    assert response.status_code == 500
+    assert "cargo build" in response.get_json()["error"]

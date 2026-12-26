@@ -1,23 +1,20 @@
-import json
 import random
-import subprocess
-from pathlib import Path
 from threading import Lock
 
+from agents.rust_program import PROGRAMS, RustProgram
 from engine.belief import public_history
 from engine.effects import opponent
 from engine.rules import find_action
 from engine.setup import DATA_FOLDER
 
-REPO = Path(__file__).parent.parent
-PROGRAM = REPO / "rust" / "target" / "release" / "agent"
+PROGRAM = PROGRAMS / "agent"
 
 # Greedy playouts are only in the Python ISMCTS
 PLAYOUTS_IN_RUST = ["random", "smart"]
 DEFAULT_PLAYOUT = "smart"
 DEFAULT_EXPLORATION = 0.35
 
-# The Rust program is started once and reused for every move. The lock keeps two games from talking to it at once.
+# The Rust program is started once and reused for every move. The lock keeps two games from starting it at once.
 program = None
 program_lock = Lock()
 
@@ -71,18 +68,13 @@ def ask_rust(position):
     global program
     with program_lock:
         if program is None:
-            if not PROGRAM.exists():
-                raise RuntimeError("Build the Rust agent first: cargo build --release --manifest-path rust/Cargo.toml")
-            program = subprocess.Popen([PROGRAM, DATA_FOLDER / "cards.json"], stdin=subprocess.PIPE,
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        program.stdin.write(json.dumps(position) + "\n")
-        program.stdin.flush()
-        answer = program.stdout.readline()
-        if answer == "":
-            problem = program.stderr.read()
+            program = RustProgram(PROGRAM, DATA_FOLDER / "cards.json")
+        try:
+            return program.ask(position)
+        except RuntimeError:
+            # Start a new one next time
             program = None
-            raise RuntimeError(f"The Rust agent stopped: {problem}")
-    return json.loads(answer)
+            raise
 
 
 def visible_position(state, player):

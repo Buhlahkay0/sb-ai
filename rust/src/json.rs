@@ -1,8 +1,9 @@
 //! Turning cards and moves into JSON and back, for the programs that talk to Python.
 use serde_json::{Value, json};
 
+use crate::abilities::Trigger;
 use crate::actions::Action;
-use crate::cards::Card;
+use crate::cards::{Card, CardType};
 use crate::effects::Status;
 use crate::events::{Event, EventKind};
 use crate::state::{Board, COLS, ROWS, Unit};
@@ -35,6 +36,36 @@ pub fn describe_votes(votes: &[(Action, u32)], cards: &[Card]) -> Value {
         described.push(json!([describe_action(action, cards), visits]));
     }
     Value::from(described)
+}
+
+/// Everything the web page shows about a card
+pub fn describe_card(card: &Card) -> Value {
+    let card_type = match card.card_type {
+        CardType::Unit => "unit",
+        CardType::Structure => "structure",
+        CardType::Spell => "spell",
+    };
+    // When a unit on the board can still use its ability. The page marks these units.
+    let trigger = match card.trigger() {
+        Some(Trigger::Death) => Some("death"),
+        Some(Trigger::TurnStart) => Some("turn_start"),
+        Some(Trigger::Survive) => Some("survive"),
+        _ => None,
+    };
+    let unit_types: Vec<String> = card.unit_types.iter().map(|unit_type| format!("{unit_type:?}")).collect();
+    json!({
+        "card_id": card.card_id,
+        "name": card.name,
+        "card_type": card_type,
+        "cost": card.cost,
+        "strength": card.strength,
+        "movement": card.movement,
+        "unit_type": unit_types,
+        "ability": card.text,
+        "faction": card.faction,
+        "token": card.token,
+        "trigger": trigger,
+    })
 }
 
 /// Five rows of four tiles, with null for the empty ones
