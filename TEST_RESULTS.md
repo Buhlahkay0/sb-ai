@@ -26,7 +26,11 @@ Smart playouts and C = 0.35. The shared tree was played as one normal tree on on
 |---|---|---|---|---|
 | Shared, 1,080,000 | Voting, 6 x 180,000 | 200 | 59% ± 7% | Yes |
 
-On six real cores, voting gets about 28% more iterations in the same time. This match didn't give it those.
+**Could voting's extra speed make up the difference?** On six real cores, voting gets about 28% more iterations in the
+same time, and this match didn't give it those. It could close some of the gap, but probably not all of it. In the
+[thinking test](#does-more-thinking-help-dec-25), 25 times more iterations only won 65% of games, so 28% more should be
+worth about 1 point. That's a rough guess, because that test used random playouts and C = 1.4. To check it, play the
+shared tree at 1,080,000 against voting at 6 x 230,000.
 
 ### Do six voting trees beat one tree of the same size?
 
