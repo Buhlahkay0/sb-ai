@@ -5,15 +5,15 @@ What we've tested so far, all AI against AI with the Swarm deck. What to run nex
 - **A won** shows how far off it could be from luck alone. **Clear?** is Yes when 50% is outside that range.
 - Sizes are iterations per action. "6 x 43,200" is six voting trees of 43,200 each.
 - Unless it says otherwise: random playouts, C = 1.4, one tree, and the same size for both sides.
-- Everything here was played before Demotivating Strike (now 8 damage) and Razor-Sharp Lynxes (now 6 strength, gains 3)
-  were updated on Dec 26. Since then, matches between Rust AIs are also played completely by the Rust engine.
+- Everything up to Dec 26 was played before Demotivating Strike (now 8 damage) and Razor-Sharp Lynxes (now 6 strength,
+  gains 3) were updated. Matches from Dec 27 on use the new cards and are played completely by the Rust engine.
 
 ## What we've learned
 
 - **ISMCTS is our best search.** It beats MCTS, Greedy and Random.
 - **More iterations help, but slowly.** 25 times more, from 43,200 to 1,080,000, won 65% of games.
 - **Smart playouts beat random ones.**
-- **A high C hurts.** 2.8 lost to 1.4. Lower values might be slightly better, but it's too close to tell.
+- **A low C is better.** 0.35 beat 1.4 at full size, and 2.8 lost to 1.4.
 - **Six voting trees beat one tree of the same size,** but it takes six times the work.
 - **One big tree beats six voting trees** with the same total iterations.
 - **Going second is better.** The first player won only about 36% of the 1,800 saved Rust games.
@@ -45,9 +45,17 @@ shared tree at 1,080,000 against voting at 6 x 230,000.
 The first is from Dec 26 and matches the web game's Python AI on six cores. The last two were quick trials with smart
 playouts, and weren't saved to a file.
 
-### Which C is best? (Dec 25)
+### Which C is best? (Dec 25 to 27)
 
-At 43,200 iterations.
+At 1,080,000 iterations with smart playouts:
+
+| A | B | Games | A won | Clear? |
+|---|---|---|---|---|
+| 0.35 | 1.4 | 200 | 59% ± 7% | Yes |
+
+It was played in two halves of 100 games, and 0.35 won 65 and then 53.
+
+At 43,200 iterations with random playouts:
 
 | A | B | Games | A won | Clear? |
 |---|---|---|---|---|

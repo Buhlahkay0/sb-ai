@@ -103,6 +103,7 @@ and then add:
 | Match | Games | A won |
 |---|---|---|
 | 1,080,000 vs 43,200 iterations | 200 | 65% ± 7% |
+| C = 0.35 vs 1.4, one tree of 1,080,000, smart playouts | 200 | 59% ± 7% |
 | C = 0.35 vs 1.4, one tree of 43,200 | 400 | 54% ± 5% |
 | C = 0.7 vs 1.4, one tree of 43,200 | 400 | 53% ± 5% |
 | C = 2.8 vs 1.4, one tree of 43,200 | 400 | 44% ± 5% |
@@ -111,7 +112,7 @@ and then add:
 | 6 trees vs 1, 4,320 per tree | 96 | 47% ± 10% |
 | Shared tree vs 6 trees, 0.1 seconds, 6 cores each | 30 | 47% ± 18% |
 
-The C matches used random playouts. The last four were quick trials and weren't saved to a file.
+The C matches at 43,200 used random playouts. The last four were quick trials and weren't saved to a file.
 
 How far ahead the search looks, in actions, at C = 1.4 with random playouts (`experiments/rust_tree_depth.py`):
 
