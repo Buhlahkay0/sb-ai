@@ -15,6 +15,10 @@ Then start the game server and the web interface in two terminals, and open http
 npm --prefix web run dev
 ```
 
+Each AI thinks about an action for either a number of seconds or a number of iterations, picked in the menu. Two AIs can
+have different limits, like 1 second against 300,000 iterations. During a game, the AI thinking box shows both numbers
+for every action.
+
 ### Decks
 
 Each JSON file in `data/decks` shows up in the menu. A deck is any 12 finished cards from `data/all_cards.json`, and it

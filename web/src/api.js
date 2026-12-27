@@ -39,3 +39,8 @@ export function sendAction(gameId, action) {
 export function stepGame(gameId) {
   return post(`/api/games/${gameId}/step`, {})
 }
+
+// keepalive lets this finish even when the page is closing. If the server is already off, there's nothing to stop.
+export function stopGame(gameId) {
+  fetch(`/api/games/${gameId}/stop`, { method: 'POST', keepalive: true }).catch(() => {})
+}

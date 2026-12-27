@@ -2,7 +2,7 @@ export default function MoveLog({ log, seed }) {
   const newestFirst = [...log].reverse()
 
   return (
-    <aside className="move-log">
+    <section className="side-box move-log">
       <h2>Moves</h2>
       {newestFirst.length === 0 && <p className="hint">No moves yet</p>}
       <ol>
@@ -19,6 +19,6 @@ export default function MoveLog({ log, seed }) {
         })}
       </ol>
       <p className="seed">Seed {seed}</p>
-    </aside>
+    </section>
   )
 }

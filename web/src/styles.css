@@ -173,6 +173,14 @@ main {
     grid-template-rows: minmax(0, 1fr) 140px;
     gap: 12px;
   }
+
+  main .side {
+    flex-direction: row;
+  }
+
+  main .side-box {
+    flex: 1;
+  }
 }
 
 @media (max-width: 500px) {
@@ -416,6 +424,10 @@ main {
   border-color: transparent;
 }
 
+.player-info span {
+  white-space: nowrap;
+}
+
 .player-name {
   font-weight: 600;
   min-width: 70px;
@@ -542,6 +554,33 @@ main {
   font-size: 12px;
 }
 
+/* Two hands have to fit when watching, so their cards are shorter */
+.hand.watched .card-body {
+  height: 68px;
+}
+
+.hand.watched .card-name,
+.hand.watched .card-type {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Leaves room for the cost in the corner */
+.hand.watched .card-name {
+  max-width: 88%;
+}
+
+.hand.watched .card-stats {
+  flex-direction: row;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.hand.watched .card-ability {
+  -webkit-line-clamp: 2;
+}
+
 .turn-controls {
   width: min(382px, 100%);
   display: flex;
@@ -563,9 +602,18 @@ main {
   border-radius: 10px;
 }
 
-/* Move log */
+/* Boxes beside the board */
 
-.move-log {
+.side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.side-box {
+  flex: 3;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -575,12 +623,12 @@ main {
   padding: 14px;
 }
 
-.move-log h2 {
+.side-box h2 {
   font-size: 16px;
   margin-bottom: 10px;
 }
 
-.move-log ol {
+.side-box ol {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -590,14 +638,14 @@ main {
   font-size: 14px;
 }
 
-.move-log li {
+.side-box li {
   padding: 5px 8px;
   margin-bottom: 4px;
   border-left: 3px solid var(--friendly-stroke);
   background: #f3f7fb;
 }
 
-.move-log li.turn-line {
+.side-box li.turn-line {
   margin-top: 8px;
   border-left: none;
   background: none;
@@ -606,13 +654,24 @@ main {
   font-weight: 600;
 }
 
-.move-log li.enemy {
+.side-box li.enemy {
   border-left-color: var(--enemy-stroke);
   background: #fbf3f2;
 }
 
-.move-log .seed {
+.side-box .seed {
   margin: 10px 0 0;
+}
+
+.ai-thinking {
+  flex: 2;
+}
+
+.ai-thinking .search {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Card details popup */
@@ -728,6 +787,10 @@ main {
   font: inherit;
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+.menu-option input.iterations {
+  width: 100px;
 }
 
 /* Front lines sit in the gap between rows: blue just above your front row, red just below theirs */

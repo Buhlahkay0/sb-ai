@@ -15,8 +15,10 @@ from agents.rust_game import (
 from engine.setup import deck_names
 
 DEFAULT_DECK = "starter"
-DEFAULT_THINK_TIME = 1.0
+DEFAULT_LIMIT = {"seconds": 1.0}
 MAX_THINK_TIME = 120
+# About as many as six cores do in the longest thinking time
+MAX_ITERATIONS = 40_000_000
 DEFAULT_WORKERS = 6
 MAX_WORKERS = 16
 # Every game is its own Rust program, so the oldest one closes when there are more than this
@@ -44,11 +46,25 @@ def web_deck_names():
     return [name for name in deck_names() if name != "test"]
 
 
-def new_agent(name, think_time, workers):
+def check_limit(limit):
+    """A limit is how long an AI thinks about each action, like {"seconds": 1} or {"iterations": 300000}."""
+    if not isinstance(limit, dict) or list(limit) not in [["seconds"], ["iterations"]]:
+        raise ValueError("Choose either seconds or iterations for each AI")
+    if "seconds" in limit:
+        seconds = limit["seconds"]
+        if not isinstance(seconds, (int, float)) or seconds <= 0 or seconds > MAX_THINK_TIME:
+            raise ValueError(f"Thinking time must be between 0 and {MAX_THINK_TIME} seconds")
+    else:
+        iterations = limit["iterations"]
+        if not isinstance(iterations, int) or iterations < 1 or iterations > MAX_ITERATIONS:
+            raise ValueError(f"Iterations must be a whole number from 1 to {MAX_ITERATIONS:,}")
+
+
+def new_agent(name, limit, workers):
     """A name of None means the human."""
     if name is None:
         return None
-    return make_agent(name, 0, seconds=think_time, workers=workers)
+    return make_agent(name, 0, workers=workers, **limit)
 
 
 def reply(game_id, web_game, answer):
@@ -99,9 +115,16 @@ def create_game():
         if name is not None and name not in RUST_AGENTS:
             return error(f"Unknown AI: {name}", 400)
 
-    think_time = body.get("think_time", DEFAULT_THINK_TIME)
-    if not isinstance(think_time, (int, float)) or think_time <= 0 or think_time > MAX_THINK_TIME:
-        return error(f"Thinking time must be between 0 and {MAX_THINK_TIME} seconds", 400)
+    # One limit per seat, like the decks. The human's isn't used.
+    limits = body.get("limits", [DEFAULT_LIMIT, DEFAULT_LIMIT])
+    if not isinstance(limits, list) or len(limits) != 2:
+        return error("Choose a limit for each side", 400)
+    try:
+        for name, limit in zip(agent_names, limits):
+            if name is not None:
+                check_limit(limit)
+    except ValueError as problem:
+        return error(str(problem), 400)
 
     workers = body.get("workers", DEFAULT_WORKERS)
     if not isinstance(workers, int) or workers < 1 or workers > MAX_WORKERS:
@@ -129,7 +152,7 @@ def create_game():
             return error(f"Unknown deck: {deck}", 400)
 
     seed = random.randrange(1000000)
-    agents = [new_agent(name, think_time, workers) for name in agent_names]
+    agents = [new_agent(name, limit, workers) for name, limit in zip(agent_names, limits)]
     try:
         rust_game = RustGame(seed, agents, decks, card_level, base_health, first_player)
     except ValueError as problem:
@@ -169,6 +192,16 @@ def step_game(game_id):
     if web_game is None:
         return error("No such game", 404)
     return reply(game_id, web_game, web_game.game.ask("step"))
+
+
+@app.post("/api/games/<game_id>/stop")
+def stop_game(game_id):
+    """Closes the game's Rust program right away, even if its AI is still thinking."""
+    web_game = games.pop(game_id, None)
+    if web_game is None:
+        return error("No such game", 404)
+    web_game.game.stop()
+    return jsonify({"stopped": True})
 
 
 if __name__ == "__main__":

@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
-import { createGame, getAgents, getDecks, sendAction, stepGame } from './api.js'
+import { useEffect, useRef, useState } from 'react'
+import { createGame, getAgents, getDecks, sendAction, stepGame, stopGame } from './api.js'
+import AiThinking from './components/AiThinking.jsx'
 import Board from './components/Board.jsx'
 import CardDetails from './components/CardDetails.jsx'
 import FirstPlayerPicker from './components/FirstPlayerPicker.jsx'
-import Hand from './components/Hand.jsx'
+import Hand, { WatchedHand } from './components/Hand.jsx'
+import LimitPicker, { DEFAULT_LIMIT, limitSetting } from './components/LimitPicker.jsx'
 import MoveLog from './components/MoveLog.jsx'
 import OptionPicker from './components/OptionPicker.jsx'
 import PlayerInfo from './components/PlayerInfo.jsx'
@@ -14,6 +16,8 @@ const HUMAN_EVENT_DELAY = 400
 
 export default function App() {
   const [game, setGame] = useState(null)
+  // The game on screen, or null on the menu. Answers from the server for any other game are ignored.
+  const currentGameId = useRef(null)
   const [log, setLog] = useState([])
   const [selectedIndex, setSelectedIndex] = useState(null)
   const [inspectedUnit, setInspectedUnit] = useState(null)
@@ -28,7 +32,10 @@ export default function App() {
   const [opponent, setOpponent] = useState('rust')
   const [playerOne, setPlayerOne] = useState('rust')
   const [playerTwo, setPlayerTwo] = useState('random')
-  const [thinkTime, setThinkTime] = useState(1)
+  // How long each AI thinks about an action
+  const [opponentLimit, setOpponentLimit] = useState(DEFAULT_LIMIT)
+  const [playerOneLimit, setPlayerOneLimit] = useState(DEFAULT_LIMIT)
+  const [playerTwoLimit, setPlayerTwoLimit] = useState(DEFAULT_LIMIT)
   const [cores, setCores] = useState(6)
 
   // These two are the same for both players
@@ -61,14 +68,23 @@ export default function App() {
   const animating = queue.length > 0 || shownEvent !== null
   const humanMode = game !== null && game.mode === 'human_vs_ai'
 
+  function logEntry(event, data) {
+    return {
+      player: event.player,
+      kind: event.kind,
+      text: eventText(event, data.state.cards, data.mode),
+      // Only on the first event of a move the AI searched for
+      search: event.search,
+    }
+  }
+
   function showEvent(event, data) {
-    const entry = { player: event.player, kind: event.kind, text: eventText(event, data.state.cards, data.mode) }
     setShownEvent(event)
     setEventNumber(number => number + 1)
     if (event.kind === 'turn_start') {
       setTurnPlayer(event.player)
     }
-    setLog(current => current.concat(entry))
+    setLog(current => current.concat(logEntry(event, data)))
   }
 
   // Show the first event right away so the board never jumps ahead to the final state
@@ -102,22 +118,59 @@ export default function App() {
   }
 
   function skipAnimation() {
-    const entries = queue.map(event => ({
-      player: event.player,
-      kind: event.kind,
-      text: eventText(event, nextGame.state.cards, nextGame.mode),
-    }))
+    const entries = queue.map(event => logEntry(event, nextGame))
     setLog(current => current.concat(entries))
     setQueue([])
     finishPlayback()
   }
 
-  async function startGame(mode) {
+  function clearGame() {
+    setGame(null)
+    setLog([])
+    setQueue([])
+    setShownEvent(null)
+    setNextGame(null)
+    setTurnPlayer(null)
+    setSelectedIndex(null)
+    setInspectedUnit(null)
+    setInspectedCard(null)
+    setPlaying(false)
+    setBusy(false)
     setError('')
-    let settings = { mode: mode, opponent: opponent, think_time: thinkTime, decks: [humanDeck, opponentDeck] }
+  }
+
+  function exitGame() {
+    if (currentGameId.current !== null) {
+      stopGame(currentGameId.current)
+      currentGameId.current = null
+      clearGame()
+    }
+  }
+
+  // Going back, refreshing or closing the tab also leaves the game
+  useEffect(() => {
+    window.addEventListener('pagehide', exitGame)
+    return () => window.removeEventListener('pagehide', exitGame)
+  }, [])
+
+  async function startGame(mode) {
+    clearGame()
+    // The AI takes its first turn before the server answers, if it goes first
+    setBusy(true)
+    let settings = {
+      mode: mode,
+      opponent: opponent,
+      decks: [humanDeck, opponentDeck],
+      limits: [null, limitSetting(opponentLimit)],
+    }
     let firstPlayer = humanFirst
     if (mode === 'ai_vs_ai') {
-      settings = { mode: mode, players: [playerOne, playerTwo], think_time: thinkTime, decks: [playerOneDeck, playerTwoDeck] }
+      settings = {
+        mode: mode,
+        players: [playerOne, playerTwo],
+        decks: [playerOneDeck, playerTwoDeck],
+        limits: [limitSetting(playerOneLimit), limitSetting(playerTwoLimit)],
+      }
       firstPlayer = spectateFirst
     }
     // Leaving first_player out means random
@@ -129,26 +182,8 @@ export default function App() {
     settings.card_level = Number(cardLevel)
     try {
       const data = await createGame(settings)
+      currentGameId.current = data.game_id
       setGame(data)
-      setLog([])
-      setQueue([])
-      setShownEvent(null)
-      setSelectedIndex(null)
-      setInspectedUnit(null)
-      setInspectedCard(null)
-      setPlaying(false)
-      startPlayback(data)
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  async function act(action) {
-    setBusy(true)
-    setError('')
-    try {
-      const data = await sendAction(game.game_id, action)
-      setSelectedIndex(null)
       startPlayback(data)
     } catch (err) {
       setError(err.message)
@@ -156,17 +191,41 @@ export default function App() {
     setBusy(false)
   }
 
+  // Wait for the server's answer and show it, unless the player has left the game by then
+  async function showAnswer(answer) {
+    const gameId = currentGameId.current
+    setBusy(true)
+    setError('')
+    let data = null
+    let problem = ''
+    try {
+      data = await answer
+    } catch (err) {
+      problem = err.message
+    }
+    if (currentGameId.current !== gameId) {
+      return
+    }
+    setBusy(false)
+    setError(problem)
+    if (data !== null) {
+      setSelectedIndex(null)
+      startPlayback(data)
+    }
+  }
+
+  function act(action) {
+    showAnswer(sendAction(game.game_id, action))
+  }
+
   // The Step button shows one event, and asks the server for the next move when the queue runs out
-  async function stepOnce() {
+  function stepOnce() {
     if (queue.length > 0) {
       showNextEvent()
       return
     }
     finishPlayback()
-    setBusy(true)
-    const data = await stepGame(game.game_id)
-    setBusy(false)
-    startPlayback(data)
+    showAnswer(stepGame(game.game_id))
   }
 
   // Play queued events automatically: always when playing against the AI, and when spectating with Play on
@@ -187,12 +246,7 @@ export default function App() {
     if (game === null || humanMode || !playing || animating || game.state.winner !== null) {
       return
     }
-    const timer = setTimeout(async () => {
-      setBusy(true)
-      const data = await stepGame(game.game_id)
-      setBusy(false)
-      startPlayback(data)
-    }, speed)
+    const timer = setTimeout(() => showAnswer(stepGame(game.game_id)), speed)
     return () => clearTimeout(timer)
   }, [game, queue, shownEvent, playing, speed])
 
@@ -204,19 +258,28 @@ export default function App() {
         <div className="menu-option">
           <h2>Play vs AI</h2>
           <OptionPicker label="Opponent" value={opponent} names={agentNames} onChange={setOpponent} />
+          {opponent === 'rust' && (
+            <LimitPicker label="Thinks for" limit={opponentLimit} onChange={setOpponentLimit} />
+          )}
           <OptionPicker label="Your deck" value={humanDeck} names={deckNames} onChange={setHumanDeck} />
           <OptionPicker label="AI deck" value={opponentDeck} names={deckNames} onChange={setOpponentDeck} />
           <FirstPlayerPicker value={humanFirst} seatNames={['You', 'AI']} onChange={setHumanFirst} />
-          <button className="primary" onClick={() => startGame('human_vs_ai')}>Play</button>
+          <button className="primary" disabled={busy} onClick={() => startGame('human_vs_ai')}>Play</button>
         </div>
         <div className="menu-option">
           <h2>Watch AI vs AI</h2>
           <OptionPicker label="Player 1" value={playerOne} names={agentNames} onChange={setPlayerOne} />
+          {playerOne === 'rust' && (
+            <LimitPicker label="Thinks for" limit={playerOneLimit} onChange={setPlayerOneLimit} />
+          )}
           <OptionPicker label="Player 1 deck" value={playerOneDeck} names={deckNames} onChange={setPlayerOneDeck} />
           <OptionPicker label="Player 2" value={playerTwo} names={agentNames} onChange={setPlayerTwo} />
+          {playerTwo === 'rust' && (
+            <LimitPicker label="Thinks for" limit={playerTwoLimit} onChange={setPlayerTwoLimit} />
+          )}
           <OptionPicker label="Player 2 deck" value={playerTwoDeck} names={deckNames} onChange={setPlayerTwoDeck} />
           <FirstPlayerPicker value={spectateFirst} seatNames={['Player 1', 'Player 2']} onChange={setSpectateFirst} />
-          <button onClick={() => startGame('ai_vs_ai')}>Watch</button>
+          <button disabled={busy} onClick={() => startGame('ai_vs_ai')}>Watch</button>
         </div>
         <div className="menu-option">
           <h2>Settings</h2>
@@ -237,18 +300,6 @@ export default function App() {
             that level.
           </span>
           <label>
-            AI thinking time
-            <input
-              type="number"
-              min="0.1"
-              max="120"
-              step="0.1"
-              value={thinkTime}
-              onChange={event => setThinkTime(Number(event.target.value))}
-            />
-            seconds
-          </label>
-          <label>
             Cores
             <input
               type="number"
@@ -260,7 +311,7 @@ export default function App() {
             />
           </label>
           <span className="hint">
-            The time is for each action, not the whole turn. These don't change the random AI.
+            How many cores each rust AI uses. Its thinking limit is for each action, not the whole turn.
           </span>
         </div>
         {error && <p className="error">{error}</p>}
@@ -376,7 +427,7 @@ export default function App() {
       <header>
         <h1>SB-AI</h1>
         <span className="status">Turn {turn} · {status}</span>
-        <button onClick={() => setGame(null)}>New game</button>
+        <button onClick={exitGame}>{finished ? 'New game' : 'Exit game'}</button>
       </header>
 
       <main>
@@ -387,6 +438,9 @@ export default function App() {
             </div>
           )}
 
+          {!humanMode && (
+            <WatchedHand hand={state.players[1].hand} cards={state.cards} onInspect={setInspectedCard} />
+          )}
           <PlayerInfo
             name={seatLabel(1)}
             player={state.players[1]}
@@ -446,21 +500,27 @@ export default function App() {
           )}
 
           {!humanMode && (
-            <SpectateControls
-              playing={playing}
-              speed={speed}
-              finished={finished}
-              busy={busy}
-              onToggle={() => setPlaying(!playing)}
-              onStep={stepOnce}
-              onSpeedChange={setSpeed}
-            />
+            <>
+              <WatchedHand hand={state.players[0].hand} cards={state.cards} onInspect={setInspectedCard} />
+              <SpectateControls
+                playing={playing}
+                speed={speed}
+                finished={finished}
+                busy={busy}
+                onToggle={() => setPlaying(!playing)}
+                onStep={stepOnce}
+                onSpeedChange={setSpeed}
+              />
+            </>
           )}
 
           {error && <p className="error">{error}</p>}
         </section>
 
-        <MoveLog log={log} seed={game.seed} />
+        <aside className="side">
+          <MoveLog log={log} seed={game.seed} />
+          {game.agents.includes('rust') && <AiThinking log={log} />}
+        </aside>
       </main>
 
       {inspectedCard !== null && (

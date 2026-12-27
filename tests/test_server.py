@@ -1,6 +1,8 @@
 import json
 import random
 import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -18,6 +20,11 @@ def build_the_game():
     if cargo_path() is not None:
         command = [cargo_path(), "build", "--release", "--quiet", "--manifest-path", str(REPO / "rust" / "Cargo.toml")]
         subprocess.run(command, check=True)
+
+
+def both(**limit):
+    """The same thinking limit for both sides."""
+    return [limit, limit]
 
 
 def start(mode):
@@ -162,7 +169,7 @@ def test_agents_endpoint_lists_the_ai_types():
 
 def test_spectator_can_pick_both_players():
     client = app.test_client()
-    settings = {"mode": "ai_vs_ai", "players": ["rust", "random"], "think_time": 0.05}
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "random"], "limits": both(seconds=0.05)}
     data = client.post("/api/games", json=settings).get_json()
     assert data["agents"] == ["rust", "random"]
     result = client.post(f"/api/games/{data['game_id']}/step").get_json()
@@ -177,8 +184,9 @@ def test_unknown_ai_is_rejected():
 
 def test_bad_thinking_time_is_rejected():
     client = app.test_client()
-    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "rust", "think_time": -1})
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "opponent": "rust", "limits": both(seconds=-1)})
     assert response.status_code == 400
+    assert "Thinking time" in response.get_json()["error"]
 
 
 def test_ai_can_be_chosen_to_go_first():
@@ -223,7 +231,8 @@ def test_first_player_is_random_and_gets_three_mana():
 def test_whole_games_against_the_ai(opponent):
     """Play random legal moves to the end. The last event always has to match the final board."""
     client = app.test_client()
-    settings = {"mode": "human_vs_ai", "opponent": opponent, "think_time": 0.01, "decks": ["swarm", "swarm"]}
+    settings = {"mode": "human_vs_ai", "opponent": opponent, "limits": both(seconds=0.01),
+                "decks": ["swarm", "swarm"]}
     rng = random.Random(1)
     for i in range(5):
         data = client.post("/api/games", json=settings).get_json()
@@ -259,7 +268,7 @@ def test_ai_games_do_not_take_moves_from_a_person():
 
 def test_the_ai_gets_the_chosen_settings():
     client = app.test_client()
-    settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "think_time": 0.1, "workers": 2}
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "limits": both(seconds=0.1), "workers": 2}
     setup = games[client.post("/api/games", json=settings).get_json()["game_id"]].game.setup
     for agent in setup["agents"]:
         assert (agent["name"], agent["seconds"], agent["cores"]) == ("rust", 0.1, 2)
@@ -347,3 +356,105 @@ def test_a_broken_deck_file_says_what_is_wrong(my_deck, cards, size, problem):
     response = start_mine()
     assert response.status_code == 400
     assert problem in response.get_json()["error"]
+
+
+def searches(events):
+    return [event["search"] for event in events if "search" in event]
+
+
+def test_the_ai_stops_after_the_chosen_iterations():
+    client = app.test_client()
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "limits": both(iterations=700), "workers": 2}
+    game_id = client.post("/api/games", json=settings).get_json()["game_id"]
+    counts = []
+    for i in range(12):
+        events = client.post(f"/api/games/{game_id}/step").get_json()["events"]
+        # The numbers go with the move itself, not with anything it caused
+        assert events[0]["kind"] in ["place", "cast", "cycle", "end_turn"]
+        assert "search" in events[0]
+        counts += [search["iterations"] for search in searches(events)]
+    assert len(counts) == 12
+    # 0 is for moves that didn't need a search
+    assert set(counts) <= {0, 700}
+    assert 700 in counts
+
+
+def test_a_thinking_time_shows_how_many_iterations_fit():
+    client = app.test_client()
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "random"], "limits": both(seconds=0.05), "first_player": 0}
+    game_id = client.post("/api/games", json=settings).get_json()["game_id"]
+    search = client.post(f"/api/games/{game_id}/step").get_json()["events"][0]["search"]
+    assert search["iterations"] > 100
+    assert 0.05 <= search["seconds"] < 1
+
+
+def test_every_ai_move_against_a_person_says_how_long_it_thought():
+    client = app.test_client()
+    settings = {"mode": "human_vs_ai", "opponent": "rust", "limits": both(iterations=50), "first_player": 0}
+    game_id = client.post("/api/games", json=settings).get_json()["game_id"]
+    events = client.post(f"/api/games/{game_id}/action", json={"kind": "end_turn"}).get_json()["events"]
+    for event in events:
+        is_ai_move = event["kind"] in ["place", "cast", "cycle", "end_turn"] and event["player"] == 1
+        assert ("search" in event) == is_ai_move
+    assert len(searches(events)) >= 1
+
+
+def test_the_random_ai_does_not_think():
+    client, data = start("ai_vs_ai")
+    events = client.post(f"/api/games/{data['game_id']}/step").get_json()["events"]
+    assert searches(events) == []
+
+
+@pytest.mark.parametrize("iterations", [0, -5, 1.5, "many", 40_000_001])
+def test_bad_iterations_are_rejected(iterations):
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "human_vs_ai", "limits": both(iterations=iterations)})
+    assert response.status_code == 400
+    assert "Iterations must be" in response.get_json()["error"]
+
+
+def test_each_ai_can_have_its_own_limit():
+    client = app.test_client()
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "limits": [{"seconds": 0.02}, {"iterations": 60}],
+                "decks": ["swarm", "swarm"]}
+    game_id = client.post("/api/games", json=settings).get_json()["game_id"]
+    counts = [set(), set()]
+    for i in range(30):
+        for event in client.post(f"/api/games/{game_id}/step").get_json()["events"]:
+            if "search" in event:
+                counts[event["player"]].add(event["search"]["iterations"])
+    assert max(counts[0]) > 60
+    assert counts[1] <= {0, 60}
+    assert 60 in counts[1]
+
+
+@pytest.mark.parametrize("limits", [
+    [{"seconds": 1}],
+    [None, {"seconds": 1}],
+    [{"seconds": 1}, {"seconds": 1, "iterations": 5}],
+    [{"seconds": 1}, {}],
+    {"seconds": 1},
+])
+def test_each_ai_needs_exactly_one_limit(limits):
+    client = app.test_client()
+    response = client.post("/api/games", json={"mode": "ai_vs_ai", "players": ["rust", "rust"], "limits": limits})
+    assert response.status_code == 400
+
+
+def test_stopping_a_game_closes_its_program_even_while_the_ai_thinks():
+    client = app.test_client()
+    settings = {"mode": "ai_vs_ai", "players": ["rust", "rust"], "limits": both(seconds=30),
+                "decks": ["swarm", "swarm"]}
+    game_id = client.post("/api/games", json=settings).get_json()["game_id"]
+    program = games[game_id].game.program.process
+    with ThreadPoolExecutor() as pool:
+        thinking = pool.submit(app.test_client().post, f"/api/games/{game_id}/step")
+        time.sleep(0.3)
+        assert not thinking.done()
+        start_time = time.perf_counter()
+        assert client.post(f"/api/games/{game_id}/stop").status_code == 200
+        assert thinking.result(timeout=5).status_code == 500
+        assert time.perf_counter() - start_time < 2
+    assert program.poll() is not None
+    assert client.get(f"/api/games/{game_id}").status_code == 404
+    assert client.post(f"/api/games/{game_id}/stop").status_code == 404

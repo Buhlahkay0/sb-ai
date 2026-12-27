@@ -2,6 +2,7 @@
 //! The first line it reads sets up the game, and each line after that is a request. It answers every line with a line
 //! of JSON: what the page should show, the result of a tournament game, or an error if the request isn't allowed.
 use std::io;
+use std::time::Instant;
 
 use serde_json::{Map, Value, json};
 
@@ -21,6 +22,15 @@ enum Player {
     Search(IsmctsAgent),
 }
 
+/// How much thinking went into one of the AI's moves
+struct Search {
+    /// Which event in the next answer the move starts with
+    event: usize,
+    /// 0 if the AI didn't have to search, because it had one legal move or could win right away
+    iterations: u32,
+    seconds: f64,
+}
+
 struct Game {
     state: GameState,
     cards: Vec<Card>,
@@ -29,6 +39,8 @@ struct Game {
     base_health: i32,
     /// The human's seat, or None when two AIs play. Then whoever is watching sees both hands.
     human: Option<usize>,
+    /// The AI's searches since the last answer
+    searches: Vec<Search>,
 }
 
 fn main() {
@@ -71,7 +83,7 @@ impl Game {
             players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64));
         }
         let human = players.iter().position(|player| matches!(player, Player::Human));
-        Game { state, cards, players, base_health, human }
+        Game { state, cards, players, base_health, human, searches: Vec::new() }
     }
 
     fn start(&mut self) -> Value {
@@ -140,8 +152,16 @@ impl Game {
             Player::Search(agent) => {
                 // The AI copies the game over and over, so leave out the list of what has happened
                 let events = self.state.events.take();
+                let start = Instant::now();
                 let action = agent.choose_action(&self.state, &self.cards);
+                let seconds = start.elapsed().as_secs_f64();
                 self.state.events = events;
+                // Tournament games don't record events, and nobody is watching them
+                if let Some(events) = &self.state.events {
+                    // Every iteration votes for one move
+                    let iterations = agent.votes.iter().map(|&(_, visits)| visits).sum();
+                    self.searches.push(Search { event: events.len(), iterations, seconds });
+                }
                 action
             }
         };
@@ -156,6 +176,9 @@ impl Game {
             if self.is_secret(event) {
                 shown[i]["card_id"] = Value::Null;
             }
+        }
+        for search in self.searches.drain(..) {
+            shown[search.event]["search"] = json!({ "iterations": search.iterations, "seconds": search.seconds });
         }
         json!({ "state": self.describe_state(), "events": shown })
     }
