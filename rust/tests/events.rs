@@ -7,9 +7,11 @@ use std::fs;
 use serde_json::{Value, json};
 
 use common::{CARD_FILE, FORT, PLAIN, board, execute, load, play, start_turn_of};
+use stormbound::actions::Action;
 use stormbound::belief::determinize;
 use stormbound::cards::Card;
 use stormbound::draw::setup_deck;
+use stormbound::events::EventKind;
 use stormbound::json::{describe_board, describe_events};
 use stormbound::rng::Rng;
 use stormbound::rules::{apply_action, legal_actions};
@@ -116,10 +118,7 @@ fn changed_units(before: &Value, after: &Value) -> HashSet<u64> {
     changed
 }
 
-/// Random games with every finished card. Whatever changes on the board or in base health has to come from an event
-/// about it, so a missing event anywhere fails this.
-#[test]
-fn every_change_has_an_event() {
+fn finished_cards() -> Vec<String> {
     let data: Value = serde_json::from_str(&fs::read_to_string(CARD_FILE).unwrap()).unwrap();
     let mut finished = Vec::new();
     for (name, card) in data.as_object().unwrap() {
@@ -127,21 +126,71 @@ fn every_change_has_an_event() {
             finished.push(name.clone());
         }
     }
+    finished
+}
 
+/// A game between two decks of random cards at random levels
+fn random_decks(finished: &[String], seed: u64, rng: &mut Rng) -> (GameState, Vec<Card>) {
+    let mut picked = finished.to_vec();
+    rng.shuffle(&mut picked);
+    picked.truncate(24);
+    let card_ids: Vec<String> = picked.iter().map(|name| format!("{name}:{}", rng.below(5) + 1)).collect();
+    let mut state = GameState::new(seed as usize % 2, Rng::new(seed));
+    setup_deck(&mut state, 0, &(0..12).collect::<Vec<usize>>());
+    setup_deck(&mut state, 1, &(12..24).collect::<Vec<usize>>());
+    state.events = Some(Vec::new());
+    (state, load(&card_ids))
+}
+
+/// Units are marked to move when movement starts, so anything that shows up after that stays put until next turn
+#[test]
+fn units_spawned_during_movement_wait() {
+    let finished = finished_cards();
+    let mut rng = Rng::new(1);
+    let mut spawned = 0;
+    for seed in 0..500 {
+        let (mut state, cards) = random_decks(&finished, seed, &mut rng);
+        while state.winner.is_none() {
+            let actions = legal_actions(&state, &cards);
+            let action = actions[rng.below(actions.len())];
+            apply_action(&mut state, &cards, action);
+            let events = state.take_events();
+            if action != Action::EndTurn {
+                continue;
+            }
+
+            let mut moving = false;
+            let mut newcomers = HashSet::new();
+            for event in events {
+                match event.kind {
+                    EventKind::Move { unit, .. }
+                    | EventKind::Attack { attacker: unit, .. }
+                    | EventKind::BaseHit { unit, .. } => {
+                        assert!(!newcomers.contains(&unit.unit_id), "game {seed}: {} moved", cards[unit.card].name);
+                        moving = true;
+                    }
+                    EventKind::Spawn { unit, .. } if moving => {
+                        newcomers.insert(unit.unit_id);
+                        spawned += 1;
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    assert!(spawned > 500, "only {spawned} units spawned during movement");
+}
+
+/// Random games with every finished card. Whatever changes on the board or in base health has to come from an event
+/// about it, so a missing event anywhere fails this.
+#[test]
+fn every_change_has_an_event() {
+    let finished = finished_cards();
     let mut rng = Rng::new(0);
     let mut seen = HashSet::new();
     let mut placed = HashSet::new();
     for seed in 0..500 {
-        let mut picked = finished.clone();
-        rng.shuffle(&mut picked);
-        picked.truncate(24);
-        let card_ids: Vec<String> = picked.iter().map(|name| format!("{name}:{}", rng.below(5) + 1)).collect();
-        let cards = load(&card_ids);
-        let mut state = GameState::new(seed as usize % 2, Rng::new(seed));
-        setup_deck(&mut state, 0, &(0..12).collect::<Vec<usize>>());
-        setup_deck(&mut state, 1, &(12..24).collect::<Vec<usize>>());
-        state.events = Some(Vec::new());
-
+        let (mut state, cards) = random_decks(&finished, seed, &mut rng);
         let mut game_overs = 0;
         while state.winner.is_none() {
             let mut last_board = describe_board(&state.board, &cards);

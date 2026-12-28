@@ -1751,13 +1751,15 @@ fn prime_oracle_bragda() {
 #[test]
 fn project_ph03_nix() {
     for (level, strength) in levels([5, 6, 7, 8, 10]) {
-        // It dies walking into a stronger unit, comes back, and still gets its step forward
+        // It dies walking into a stronger unit, comes back, and waits at the base until next turn
         let (mut state, cards) = board("project_ph03_nix", level, 0, &[(0, 0, 2, 1, 3), (1, PLAIN, 1, 1, 20)]);
         start_turn_of(&mut state, &cards, 0);
-        assert_eq!(strengths(&state, &[(3, 0), (3, 1), (3, 2), (3, 3)]).iter().sum::<i32>(), strength);
+        assert_eq!(strengths(&state, &[(4, 0), (4, 1), (4, 2), (4, 3)]).iter().sum::<i32>(), strength);
         assert_eq!((units_of(&state, 0).len(), strength_at(&state, 1, 1)), (1, 17));
+        start_turn_of(&mut state, &cards, 0);
+        assert_eq!(strengths(&state, &[(3, 0), (3, 1), (3, 2), (3, 3)]).iter().sum::<i32>(), strength);
 
-        // On the other player's turn it just waits at the base
+        // The same goes for dying on the other player's turn
         for row in 1..=3 {
             let (mut state, cards) = board("project_ph03_nix", level, 0, &[(0, 0, row, 1, 1)]);
             execute(&mut state, &cards, row, 1);

@@ -1224,7 +1224,6 @@ fn prime_oracle_bragda(state: &mut GameState, cards: &[Card], this: Use) {
     }
 }
 
-/// If this happens while units are moving, it walks forward again once its new tile's turn comes
 fn project_ph03_nix(state: &mut GameState, _cards: &[Card], this: Use) {
     if !borders_own_base(&this) && !borders_enemy_base(&this) {
         spawn_on_random(state, &this, &tiles_in_row(baseline(this.player)), 1);

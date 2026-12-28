@@ -68,9 +68,8 @@ fn move_units(state: &mut GameState, cards: &[Card], player: usize) {
         if unit.owner != player || cards[unit.card].card_type == CardType::Structure {
             continue;
         }
-        // Units spawned along the way wait until next turn, except Project PH03-NIX, which comes back as itself
-        let respawned = cards[unit.card].spawn == Some(unit.card);
-        if unit.unit_id >= first_new_id && !respawned {
+        // Only units that were here when movement started get to move. Anything spawned along the way waits.
+        if unit.unit_id >= first_new_id {
             continue;
         }
         // A confused unit can end up on a tile that comes later in the order
