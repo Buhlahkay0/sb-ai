@@ -3372,7 +3372,7 @@ fn guesses_know_about_the_returned_temple() {
     let with_copy = all_cards_of(&state, 0);
     assert!(with_copy.contains(&copy) && !with_copy.contains(&0) && with_copy.len() == 8);
     let guesses = |state: &GameState| -> Vec<GameState> {
-        (0..200).map(|seed| determinize(state, &cards, 1, &mut Rng::new(seed))).collect()
+        (0..200).map(|seed| determinize(state, &cards, 1, None, &mut Rng::new(seed))).collect()
     };
     for world in guesses(&state) {
         assert!(world.players[0].hand.contains(&copy));
@@ -3392,7 +3392,7 @@ fn guesses_know_about_the_returned_temple() {
         in_hand += i32::from(world.players[0].hand.contains(&copy));
     }
     assert!((130..200).contains(&in_hand), "the temple was in hand in {in_hand} of 200 guesses");
-    let own_guess = determinize(&state, &cards, 0, &mut Rng::new(0));
+    let own_guess = determinize(&state, &cards, 0, None, &mut Rng::new(0));
     assert_eq!(all_cards_of(&own_guess, 0), with_copy);
 
     // Playing it with the first temple still there makes it a normal card again

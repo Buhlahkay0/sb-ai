@@ -25,7 +25,7 @@ fn answer(position: &Value, card_file: &str) -> Value {
     let cards = load_cards(card_file, &cards_in_game(position));
     let state = read_state(position, &cards);
 
-    let mut agent = read_agent(position, position["seed"].as_u64().unwrap());
+    let mut agent = read_agent(position, position["seed"].as_u64().unwrap(), &cards);
     agent.keep_shared_tree = position["measure_depth"] == true;
 
     let chosen = agent.choose_action(&state, &cards);

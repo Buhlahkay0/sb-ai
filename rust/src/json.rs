@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use crate::abilities::Trigger;
 use crate::actions::Action;
 use crate::cards::{Card, CardType};
+use crate::deck_guess::GuessSettings;
 use crate::effects::Status;
 use crate::events::{Event, EventKind};
 use crate::ismcts::{Budget, IsmctsAgent};
@@ -24,7 +25,7 @@ pub fn card_list(card_ids: &Value, cards: &[Card]) -> Vec<usize> {
 }
 
 /// An AI with the settings from RustAgent.settings() in agents/rust_agent.py
-pub fn read_agent(settings: &Value, seed: u64) -> IsmctsAgent {
+pub fn read_agent(settings: &Value, seed: u64, cards: &[Card]) -> IsmctsAgent {
     let budget = match settings["iterations"].as_u64() {
         Some(iterations) => Budget::Iterations(iterations as u32),
         None => Budget::Seconds(settings["seconds"].as_f64().unwrap()),
@@ -35,6 +36,9 @@ pub fn read_agent(settings: &Value, seed: u64) -> IsmctsAgent {
     agent.trees = settings["trees"].as_u64().unwrap() as usize;
     agent.cores = settings["cores"].as_u64().unwrap() as usize;
     agent.shared = settings["shared_tree"].as_bool().unwrap();
+    if settings["deck_guess"].is_object() {
+        agent.deck_guess = Some(GuessSettings::new(&settings["deck_guess"], cards));
+    }
     agent
 }
 

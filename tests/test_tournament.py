@@ -230,6 +230,37 @@ def test_only_rust_matches_can_change_the_rules():
             parse_args(["rust", "greedy", "--deck", "swarm", *option])
 
 
+def test_only_rust_can_guess_decks():
+    args = parse_args(["rust", "rust", "--deck", "swarm", "--guess-deck-a"])
+    assert side_value(args, "guess_deck", "a")
+    assert not side_value(args, "guess_deck", "b")
+    parse_args(["rust", "random", "--guess-deck-a"])
+    for agents in [["rust", "greedy"], ["random", "rust"]]:
+        with pytest.raises(SystemExit):
+            parse_args([*agents, "--deck", "swarm", "--guess-deck-a"])
+
+
+@needs_rust
+def test_guessing_the_deck_changes_the_match_and_is_saved(tmp_path):
+    guesser = make_agent("rust", 0, iterations=200, guess_deck=True)
+    knower = make_agent("rust", 0, iterations=200)
+    match = {"games": 12, "deck_a": "swarm", "deck_b": "ironclad", "jobs": 6}
+    first = run_rust_match(guesser, knower, **match)
+    again = run_rust_match(guesser, knower, **match)
+    both_know = run_rust_match(knower, knower, **match)
+    assert [first[name] for name in COUNTS] == [again[name] for name in COUNTS]
+    assert [first[name] for name in COUNTS] != [both_know[name] for name in COUNTS]
+
+    path = tmp_path / "results.csv"
+    settings = [agent_settings(guesser), agent_settings(knower)]
+    save_results(path, ["rust", "rust"], settings, ["swarm", "ironclad"], MATCH_SETTINGS, first)
+    with path.open() as file:
+        row = next(csv.DictReader(file))
+    assert (row["guess_deck_a"], row["guess_deck_b"]) == ("True", "False")
+    assert "guesses decks" in describe("rust", guesser, "swarm")
+    assert "guesses decks" not in describe("rust", knower, "swarm")
+
+
 def test_decks_have_to_work_in_the_engine(capsys):
     with pytest.raises(SystemExit):
         parse_args(["rust", "random", "--deck", "test"])

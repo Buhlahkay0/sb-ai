@@ -6,6 +6,7 @@ from agents.rust_program import PROGRAMS, RustProgram
 from engine.setup import DATA_FOLDER, DECK_SIZE
 
 CARD_FILE = DATA_FOLDER / "all_cards.json"
+GUESS_FILE = DATA_FOLDER / "deck_guess.json"
 # The AIs that can play in the Rust engine
 RUST_AGENTS = ["rust", "random"]
 DEFAULT_LEVEL = 5
@@ -31,7 +32,7 @@ class RustGame:
             "first_player": first_player,
             "decks": [load_deck(deck, card_level) for deck in decks],
             "base_health": base_health,
-            "agents": [describe_agent(agent) for agent in agents],
+            "agents": [describe_agent(agent, card_level) for agent in agents],
         }
         self.program = RustProgram(PROGRAMS / "game")
 
@@ -45,12 +46,32 @@ class RustGame:
         self.program.stop()
 
 
-def describe_agent(agent):
+def describe_agent(agent, card_level):
     if agent is None:
         return None
     if isinstance(agent, RustAgent):
-        return {"name": "rust", **agent.settings()}
+        settings = {"name": "rust", **agent.settings()}
+        if agent.guess_deck:
+            settings["deck_guess"] = load_deck_guess(card_level)
+        return settings
     return {"name": "random"}
+
+
+def load_deck_guess(card_level):
+    """How to guess the opponent's deck, and the cards that could be in it. Unfinished cards are left out."""
+    with open(CARD_FILE) as file:
+        cards = json.load(file)
+    with open(GUESS_FILE) as file:
+        settings = json.load(file)
+    settings["cards"] = []
+    for name, card in cards.items():
+        if not card.get("token") and is_finished(card):
+            settings["cards"].append(f"{name}:{card_level}")
+    return settings
+
+
+def is_finished(card):
+    return "ability" not in card or "ability_id" in card
 
 
 def load_deck(deck, card_level):
@@ -71,7 +92,7 @@ def load_deck(deck, card_level):
             raise ValueError(f"The {deck} deck has an unknown card: {name}")
         if level not in ["1", "2", "3", "4", "5"]:
             raise ValueError(f"The {deck} deck needs a level from 1 to {MAX_LEVEL} for {name}, not {level}")
-        if "ability" in cards[name] and "ability_id" not in cards[name]:
+        if not is_finished(cards[name]):
             raise ValueError(f"The {deck} deck has {cards[name]['name']}, which isn't in the Rust engine yet")
         with_levels.append(f"{name}:{level}")
     return with_levels

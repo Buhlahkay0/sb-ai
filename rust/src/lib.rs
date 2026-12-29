@@ -2,6 +2,7 @@ pub mod abilities;
 pub mod actions;
 pub mod belief;
 pub mod cards;
+pub mod deck_guess;
 pub mod depth;
 pub mod draw;
 pub mod effects;

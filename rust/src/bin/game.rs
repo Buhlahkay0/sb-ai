@@ -63,8 +63,12 @@ impl Game {
     fn new(setup: &Value) -> Game {
         let mut card_ids = Vec::new();
         for deck in setup["decks"].as_array().unwrap() {
-            for card_id in deck.as_array().unwrap() {
-                card_ids.push(card_id.as_str().unwrap().to_string());
+            card_ids.extend(strings(deck));
+        }
+        // An AI that guesses decks needs every card it could guess
+        for agent in setup["agents"].as_array().unwrap() {
+            if agent["deck_guess"].is_object() {
+                card_ids.extend(strings(&agent["deck_guess"]["cards"]));
             }
         }
         card_ids.sort();
@@ -80,7 +84,7 @@ impl Game {
             state.players[seat].base_health = base_health;
             setup_deck(&mut state, seat, &card_list(&setup["decks"][seat], &cards));
             // The game itself uses the first seed
-            players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64));
+            players.push(new_player(&setup["agents"][seat], seed + 1 + seat as u64, &cards));
         }
         let human = players.iter().position(|player| matches!(player, Player::Human));
         Game { state, cards, players, base_health, human, searches: Vec::new() }
@@ -235,12 +239,16 @@ impl Game {
     }
 }
 
+fn strings(list: &Value) -> Vec<String> {
+    list.as_array().unwrap().iter().map(|text| text.as_str().unwrap().to_string()).collect()
+}
+
 /// A seat without an AI is the human's
-fn new_player(agent: &Value, seed: u64) -> Player {
+fn new_player(agent: &Value, seed: u64, cards: &[Card]) -> Player {
     match agent["name"].as_str() {
         None => Player::Human,
         Some("random") => Player::Random(Rng::new(seed)),
-        Some("rust") => Player::Search(read_agent(agent, seed)),
+        Some("rust") => Player::Search(read_agent(agent, seed, cards)),
         Some(name) => panic!("unknown AI: {name}"),
     }
 }

@@ -27,10 +27,13 @@ class RustAgent:
 
     Setting `trees` builds that many separate trees instead, which each get the whole budget and vote on the move.
     `workers` is then how many are built at the same time, which changes the speed but not the move.
+
+    With `guess_deck` it isn't told the opponent's deck list, only their faction, and makes up the cards it hasn't seen.
+    That only works in RustGame.
     """
 
     def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=DEFAULT_EXPLORATION,
-                 playout_policy=DEFAULT_PLAYOUT, trees=None, workers=1):
+                 playout_policy=DEFAULT_PLAYOUT, trees=None, workers=1, guess_deck=False):
         self.rng = random.Random(seed)
         self.seconds = seconds
         self.iterations = iterations
@@ -38,6 +41,7 @@ class RustAgent:
         self.playout_policy = playout_policy
         self.trees = trees
         self.workers = workers
+        self.guess_deck = guess_deck
 
     def choose_action(self, state):
         answer = self.search(state, self.rng.randrange(2 ** 32))
@@ -46,6 +50,8 @@ class RustAgent:
 
     def search(self, state, seed, measure_depth=False):
         """The chosen move and every move's votes. Measuring the depth adds how far ahead the search looked."""
+        if self.guess_deck:
+            raise ValueError("Guessing the opponent's deck only works in RustGame")
         position = visible_position(state, state.current_player)
         position["seed"] = seed
         position["measure_depth"] = measure_depth

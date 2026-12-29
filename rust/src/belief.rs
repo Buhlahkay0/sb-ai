@@ -1,4 +1,5 @@
 use crate::cards::Card;
+use crate::deck_guess::DeckGuesser;
 use crate::draw::{DeckCard, HAND_SIZE, next_weight, opening_weights, pick_weighted};
 use crate::effects::opponent;
 use crate::rng::Rng;
@@ -6,7 +7,14 @@ use crate::state::{GameState, PastMove};
 
 /// Return a copy of the game where everything this player can't see has been replaced by a guess.
 /// The guess only uses what the player is allowed to know, so the real hidden cards never leak in.
-pub fn determinize(state: &GameState, cards: &[Card], player: usize, rng: &mut Rng) -> GameState {
+/// Without a guesser, the player knows the opponent's deck list.
+pub fn determinize(
+    state: &GameState,
+    cards: &[Card],
+    player: usize,
+    guesser: Option<&DeckGuesser>,
+    rng: &mut Rng,
+) -> GameState {
     let mut world = state.clone();
     world.rng = Rng::new(rng.below(1 << 32) as u64);
     world.events = None;
@@ -15,6 +23,9 @@ pub fn determinize(state: &GameState, cards: &[Card], player: usize, rng: &mut R
 
     // The opponent's hand is guessed by drawing from their deck using the guessed weights
     let other = &mut world.players[opponent(player)];
+    if let Some(guesser) = guesser {
+        other.deck_list = guesser.guess(rng);
+    }
     let (mut copies, known) = guess_weights(cards, &other.deck_list, &public_history(&other.history), rng);
     let hand_size = other.hand.len();
     other.hand.clear();

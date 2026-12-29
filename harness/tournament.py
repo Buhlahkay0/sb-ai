@@ -30,9 +30,9 @@ MAX_TURNS = 50
 RESULT_COLUMNS = [
     "date", "commit",
     "agent_a", "iterations_a", "seconds_a", "worlds_a", "deck_a",
-    "playout_a", "greedy_chance_a", "cutoff_a", "exploration_a", "trees_a",
+    "playout_a", "greedy_chance_a", "cutoff_a", "exploration_a", "trees_a", "guess_deck_a",
     "agent_b", "iterations_b", "seconds_b", "worlds_b", "deck_b",
-    "playout_b", "greedy_chance_b", "cutoff_b", "exploration_b", "trees_b",
+    "playout_b", "greedy_chance_b", "cutoff_b", "exploration_b", "trees_b", "guess_deck_b",
     "engine", "card_level", "base_health", "cores", "games", "first_seed",
     "a_wins", "b_wins", "unfinished", "a_win_rate", "margin", "elo_difference",
     "first_player_wins", "average_turns", "seconds_per_game",
@@ -181,6 +181,7 @@ def agent_settings(agent):
     settings["trees"] = None
     if hasattr(agent, "trees"):
         settings["trees"] = agent.tree_count()
+    settings["guess_deck"] = getattr(agent, "guess_deck", None)
     if settings["iterations"] is not None:
         settings["seconds"] = None
     if settings["playout"] != "greedy":
@@ -214,6 +215,8 @@ def describe(name, agent, deck):
         parts.append(f"cutoff {settings['cutoff']}")
     if settings["exploration"] != defaults["exploration"]:
         parts.append(f"exploration {settings['exploration']}")
+    if settings["guess_deck"]:
+        parts.append("guesses decks")
     parts.append(f"{deck} deck")
     return f"{name} ({', '.join(parts)})"
 
@@ -283,7 +286,7 @@ def save_results(path, names, settings, decks, match_settings, results):
         row[f"seconds_{side}"] = settings[index]["seconds"]
         row[f"worlds_{side}"] = settings[index]["worlds"]
         row[f"deck_{side}"] = decks[index]
-        for setting in ["playout", "greedy_chance", "cutoff", "exploration", "trees"]:
+        for setting in ["playout", "greedy_chance", "cutoff", "exploration", "trees", "guess_deck"]:
             row[f"{setting}_{side}"] = settings[index][setting]
 
     path = Path(path)
@@ -357,6 +360,10 @@ def parse_args(argv=None):
     add_side_option(parser, "exploration", float,
                     f"ISMCTS exploration constant (default {EXPLORATION}, or {DEFAULT_EXPLORATION} for rust)")
     add_side_option(parser, "trees", int, "separate trees that vote on each Rust move (default: one shared tree)")
+    guess_help = "has to guess the opponent's deck instead of knowing it (rust only)"
+    parser.add_argument("--guess-deck", action="store_true", help=f"each agent {guess_help}")
+    parser.add_argument("--guess-deck-a", action="store_true", default=None, help=f"agent A {guess_help}")
+    parser.add_argument("--guess-deck-b", action="store_true", default=None, help=f"agent B {guess_help}")
     parser.add_argument("--card-level", type=int, default=DEFAULT_LEVEL, choices=range(1, MAX_LEVEL + 1),
                         help=f"level of cards without one in the deck file (default {DEFAULT_LEVEL}, Rust only)")
     parser.add_argument("--base-health", type=int, default=DEFAULT_BASE_HEALTH,
@@ -397,6 +404,8 @@ def parse_args(argv=None):
         playout = side_value(args, "playout", side)
         if agent == "rust" and playout is not None and playout not in PLAYOUTS_IN_RUST:
             parser.error(f"the Rust agent doesn't have {playout} playouts, so use random or smart")
+        if side_value(args, "guess_deck", side) and (agent != "rust" or not uses_rust(args)):
+            parser.error("--guess-deck is only for rust, against rust or random")
     return args
 
 
@@ -421,6 +430,7 @@ def main(argv=None):
             greedy_chance=side_value(args, "greedy_chance", side),
             exploration=side_value(args, "exploration", side),
             trees=side_value(args, "trees", side),
+            guess_deck=side_value(args, "guess_deck", side),
         )
         makers.append(maker)
         samples.append(maker(0))

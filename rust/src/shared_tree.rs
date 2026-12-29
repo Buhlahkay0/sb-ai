@@ -90,7 +90,7 @@ fn keep_searching(budget: Budget, started: u32, start: Instant) -> bool {
 }
 
 fn run_iteration(root: &Arc<Spot>, worker: &mut IsmctsAgent, state: &GameState, cards: &[Card]) {
-    let mut world = determinize(state, cards, state.current_player, &mut worker.rng);
+    let mut world = determinize(state, cards, state.current_player, worker.guesser.as_deref(), &mut worker.rng);
     let mut spot = root.clone();
     let mut path = Vec::new();
 

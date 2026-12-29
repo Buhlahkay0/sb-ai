@@ -1,9 +1,11 @@
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::actions::Action;
 use crate::belief::determinize;
 use crate::cards::Card;
+use crate::deck_guess::{DeckGuesser, GuessSettings};
 use crate::playouts::{Playout, playout_move};
 use crate::rng::Rng;
 use crate::rules::{apply_action, legal_actions};
@@ -49,6 +51,10 @@ pub struct IsmctsAgent {
     pub shared: bool,
     /// Keep a shared tree after the search so its depth can be measured, which takes extra time and memory
     pub keep_shared_tree: bool,
+    /// How to guess the opponent's deck. None means the AI knows their deck list.
+    pub deck_guess: Option<GuessSettings>,
+    /// Makes up the opponent's decks for the current search. Every core shares it.
+    pub guesser: Option<Arc<DeckGuesser>>,
     /// How often the last search tried each move
     pub votes: Vec<(Action, u32)>,
     /// The tree from the last search. Empty if the move didn't need one, or if several trees voted.
@@ -66,6 +72,8 @@ impl IsmctsAgent {
             cores: 1,
             shared: false,
             keep_shared_tree: false,
+            deck_guess: None,
+            guesser: None,
             votes: Vec::new(),
             tree: Vec::new(),
         }
@@ -81,7 +89,9 @@ impl IsmctsAgent {
 
         // The search treats a win later the same as a win now, so take an immediate win if there is one
         let player = state.current_player;
-        let world = determinize(state, cards, player, &mut self.rng);
+        self.guesser =
+            self.deck_guess.as_ref().map(|settings| Arc::new(DeckGuesser::new(settings, state, cards, player)));
+        let world = determinize(state, cards, player, self.guesser.as_deref(), &mut self.rng);
         for &action in &actions {
             let mut after = world.clone();
             apply_action(&mut after, cards, action);
@@ -112,7 +122,7 @@ impl IsmctsAgent {
         let mut tree = vec![Node::new(None, state.current_player)];
         let mut count = 0;
         while self.keep_searching(count, start) {
-            let world = determinize(state, cards, state.current_player, &mut self.rng);
+            let world = determinize(state, cards, state.current_player, self.guesser.as_deref(), &mut self.rng);
             self.run_iteration(&mut tree, world, cards);
             count += 1;
         }
@@ -183,6 +193,7 @@ impl IsmctsAgent {
         helper.rng = rng;
         helper.exploration = self.exploration;
         helper.playout = self.playout;
+        helper.guesser = self.guesser.clone();
         helper
     }
 

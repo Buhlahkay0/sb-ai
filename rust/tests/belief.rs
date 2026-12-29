@@ -70,7 +70,7 @@ fn swap_hidden_cards(state: &mut GameState) {
 }
 
 fn guess(state: &GameState, cards: &[Card], seed: u64) -> (Vec<usize>, Vec<(usize, f64)>, Vec<(usize, f64)>, f64) {
-    let mut world = determinize(state, cards, 0, &mut Rng::new(seed));
+    let mut world = determinize(state, cards, 0, None, &mut Rng::new(seed));
     let mut decks = Vec::new();
     for player in &world.players {
         decks.push(player.deck.iter().map(|entry| (entry.card, entry.weight)).collect::<Vec<_>>());
