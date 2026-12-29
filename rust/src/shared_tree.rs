@@ -17,7 +17,16 @@ use crate::state::GameState;
 /// One spot in the tree. Arc lets several cores hold on to the same spot.
 #[derive(Default)]
 struct Spot {
-    moves: Mutex<Vec<Move>>,
+    moves: Mutex<Moves>,
+}
+
+/// Every move that has been tried from a spot
+#[derive(Default)]
+struct Moves {
+    list: Vec<Move>,
+    /// Where each move is in the list, sorted by move so it's quick to find. When the opponent's deck is a guess, one
+    /// spot can have thousands of moves.
+    positions: Vec<(u32, u32)>,
 }
 
 /// A move that has been tried from a spot, and the spot it leads to once a second iteration goes that way
@@ -37,7 +46,7 @@ pub struct SharedTree {
 impl SharedTree {
     /// How often each move was tried
     pub fn votes(&self) -> Vec<(Action, u32)> {
-        lock(&self.root).iter().map(|tried| (tried.action, tried.visits)).collect()
+        lock(&self.root).list.iter().map(|tried| (tried.action, tried.visits)).collect()
     }
 
     /// The same tree in the form the normal search uses, so its depth can be measured
@@ -45,7 +54,7 @@ impl SharedTree {
         let mut nodes = vec![Node::new(None, 0)];
         let mut waiting = vec![(self.root.clone(), 0)];
         while let Some((spot, position)) = waiting.pop() {
-            for tried in lock(&spot).iter() {
+            for tried in lock(&spot).list.iter() {
                 let child = nodes.len();
                 let mut node = Node::new(Some(position), 0);
                 node.visits = tried.visits;
@@ -107,23 +116,24 @@ fn run_iteration(root: &Arc<Spot>, worker: &mut IsmctsAgent, state: &GameState, 
 
     let score = worker.playout_score(&mut world, cards);
     for (spot, position, mover) in path {
-        lock(&spot)[position].wins += if mover == 0 { score } else { 1.0 - score };
+        lock(&spot).list[position].wins += if mover == 0 { score } else { 1.0 - score };
     }
 }
 
 /// Pick a move and count the visit right away, before knowing who wins. Until the result is in it looks like a loss,
 /// which steers the other cores toward different moves. This is called virtual loss.
 /// A move that was never tried before leads nowhere yet, so the iteration leaves the tree there.
-fn choose_move(moves: &mut Vec<Move>, actions: Vec<Action>, worker: &mut IsmctsAgent) -> (usize, Action, Option<Arc<Spot>>) {
+fn choose_move(moves: &mut Moves, actions: Vec<Action>, worker: &mut IsmctsAgent) -> (usize, Action, Option<Arc<Spot>>) {
     let mut best = None;
     let mut best_value = f64::NEG_INFINITY;
     let mut untried = Vec::new();
     for action in actions {
-        let Some(position) = moves.iter().position(|tried| tried.action == action) else {
+        let Ok(place) = moves.positions.binary_search_by_key(&action.number(), |&(number, _)| number) else {
             untried.push(action);
             continue;
         };
-        let tried = &mut moves[position];
+        let position = moves.positions[place].1 as usize;
+        let tried = &mut moves.list[position];
         tried.available += 1;
         let value = uct(tried.wins, tried.visits, tried.available, worker.exploration);
         if value > best_value {
@@ -134,18 +144,21 @@ fn choose_move(moves: &mut Vec<Move>, actions: Vec<Action>, worker: &mut IsmctsA
 
     if !untried.is_empty() {
         let action = untried[worker.rng.below(untried.len())];
-        moves.push(Move { action, visits: 1, wins: 0.0, available: 1, next: None });
-        return (moves.len() - 1, action, None);
+        let position = moves.list.len();
+        let place = moves.positions.partition_point(|&(number, _)| number < action.number());
+        moves.positions.insert(place, (action.number(), position as u32));
+        moves.list.push(Move { action, visits: 1, wins: 0.0, available: 1, next: None });
+        return (position, action, None);
     }
 
     let position = best.expect("there is always a legal move");
-    let chosen = &mut moves[position];
+    let chosen = &mut moves.list[position];
     chosen.visits += 1;
     let next = chosen.next.get_or_insert_default().clone();
     (position, chosen.action, Some(next))
 }
 
-fn lock(spot: &Spot) -> MutexGuard<'_, Vec<Move>> {
+fn lock(spot: &Spot) -> MutexGuard<'_, Moves> {
     // Another core is only here for a moment, so keep checking instead of going to sleep, which is much slower
     for _ in 0..10_000 {
         if let Ok(moves) = spot.moves.try_lock() {
