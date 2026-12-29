@@ -79,7 +79,7 @@ fn read_tile(step: &Value) -> Option<Tile> {
 }
 
 fn describe_guess(state: &GameState, player: usize, rng: &mut Rng, cards: &[Card]) -> Value {
-    let world = determinize(state, player, rng);
+    let world = determinize(state, cards, player, rng);
     let mut players = Vec::new();
     for player in &world.players {
         players.push(json!({

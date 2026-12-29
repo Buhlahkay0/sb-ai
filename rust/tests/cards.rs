@@ -8,8 +8,9 @@ use serde_json::Value;
 
 use common::*;
 use stormbound::actions::Action;
+use stormbound::belief::determinize;
 use stormbound::cards::{Card, CardType, UnitType};
-use stormbound::draw::setup_deck;
+use stormbound::draw::{DeckCard, setup_deck};
 use stormbound::effects::{Tile, all_tiles, bordering_tiles, spawn_unit, surrounding_tiles};
 use stormbound::frontline::frontline;
 use stormbound::ismcts::{Budget, IsmctsAgent};
@@ -101,6 +102,55 @@ fn amberhides() {
         // It walks into the enemy it just drained, because that's beside it
         let left = 11 - drained;
         assert_eq!(strength_at(&state, 4, 2), cards[0].strength + drained - left);
+    }
+}
+
+#[test]
+fn angelic_tikas() {
+    for level in 1..=5 {
+        // Teleports one tile and then takes its normal step
+        let (mut state, cards) = board("angelic_tikas", level, 0, &[(0, 0, 3, 1, 3), (1, PLAIN, 3, 2, 5)]);
+        start_turn_of(&mut state, &cards, 0);
+        assert_eq!((strength_at(&state, 1, 1), confused(&state)), (3, vec![(3, 2)]));
+
+        let (mut state, cards) = board("angelic_tikas", level, 0, &[(0, 0, 3, 1, 3), (1, FORT, 3, 2, 5)]);
+        start_turn_of(&mut state, &cards, 0);
+        assert_eq!((strength_at(&state, 2, 1), confused(&state)), (3, vec![]));
+
+        // The tile in front is taken, so there's no teleport
+        let (mut state, cards) = board("angelic_tikas", level, 0, &[(0, 0, 3, 1, 3), (1, PLAIN, 2, 1, 1)]);
+        start_turn_of(&mut state, &cards, 0);
+        assert_eq!(strength_at(&state, 2, 1), 2);
+
+        let (mut state, cards) = board("angelic_tikas", level, 0, &[(1, PLAIN, 4, 2, 9)]);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!((strength_at(&state, 2, 1), confused(&state)), (cards[0].strength, vec![(4, 2)]));
+    }
+}
+
+#[test]
+fn archdruid_earyn() {
+    for (level, most) in levels([2, 2, 3, 3, 3]) {
+        // How many times Earyn casts Execution when it has this cost
+        let casts = |cost: i32| {
+            let (mut state, mut cards) = board("archdruid_earyn", level, 0, &[(1, PLAIN, 0, 1, 50)]);
+            cards[EXECUTION].cost = cost;
+            state.players[0].hand = vec![0, EXECUTION, EXECUTION, EXECUTION];
+            play(&mut state, &cards, Some((4, 1)));
+            let casts = (50 - strength_at(&state, 0, 1)) / 5;
+            // The spells are free, and they go back into the deck like Earyn does
+            assert_eq!(state.players[0].mana, 14);
+            let me = &state.players[0];
+            assert_eq!((me.hand.len() as i32, me.deck.len() as i32), (3 - casts, 1 + casts));
+            casts
+        };
+        assert_eq!([casts(2), casts(3), casts(4), casts(5), casts(6), casts(7)], [most, 2, 2, 1, 1, 0]);
+
+        // Nothing for Execution to target
+        let (mut state, cards) = board("archdruid_earyn", level, 0, &[]);
+        state.players[0].hand = vec![0, EXECUTION, PLAIN];
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(state.players[0].hand, [EXECUTION, PLAIN]);
     }
 }
 
@@ -677,6 +727,24 @@ fn divine_reptiles() {
 }
 
 #[test]
+fn doctor_mia() {
+    for (level, count) in levels([1, 2, 2, 3, 3]) {
+        // The enemy's structure beside her doesn't go off
+        let cards = load(&[format!("doctor_mia:{level}"), "siege_assembly:1".to_string()]);
+        let mut state = GameState::new(0, Rng::new(0));
+        state.players[0].mana = 20;
+        state.players[0].hand = vec![0];
+        for (player, row, col) in [(0, 3, 1), (0, 3, 2), (0, 3, 3), (1, 4, 0)] {
+            spawn_unit(&mut state, player, 1, row, col, 5);
+        }
+        let health = state.players[1].base_health;
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(health - state.players[1].base_health, count * cards[1].amount.low);
+        assert_eq!(state.players[0].base_health, health);
+    }
+}
+
+#[test]
 fn draconic_roamers() {
     for level in 1..=5 {
         let (state, cards) = attack_with("draconic_roamers", level, 3, &[(1, PLAIN, 1, 1, 20)]);
@@ -761,6 +829,36 @@ fn edrik_the_fierce() {
         play(&mut state, &cards, Some((3, 1)));
         assert_eq!(strengths(&state, &[(3, 0), (3, 1), (3, 2)]), [strength, cards[0].strength, strength]);
         assert_eq!(units_of(&state, 0).len(), 4);
+    }
+}
+
+#[test]
+fn eloth_the_ignited() {
+    for (level, damage) in levels([2, 3, 4, 5, 6]) {
+        let (mut state, cards) = board("eloth_the_ignited", level, 0, &[(1, PLAIN, 2, 1, 20)]);
+        play(&mut state, &cards, Some((4, 1)));
+        let eloth = cards[0].strength;
+        assert_eq!(strengths(&state, &[(4, 1), (3, 1), (2, 1), (0, 1)]), [0, eloth, 0, 20 - damage]);
+
+        // It dies after being pushed to the back row, so Eloth takes a step
+        let (mut state, cards) = board("eloth_the_ignited", level, 0, &[(1, PLAIN, 2, 1, damage)]);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(3, 1), (2, 1), (0, 1)]), [0, eloth, 0]);
+
+        // The enemy is stuck, and Eloth flies over the structure
+        let units = [(1, FORT, 3, 1, 9), (1, PLAIN, 1, 1, 20), (0, PLAIN, 0, 1, 9)];
+        let (mut state, cards) = board("eloth_the_ignited", level, 0, &units);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(4, 1), (3, 1), (2, 1), (1, 1), (0, 1)]), [0, 9, eloth, 20 - damage, 9]);
+
+        // Nowhere to land, but the push still happens
+        let (mut state, cards) = board("eloth_the_ignited", level, 0, &[(0, FORT, 3, 1, 9), (1, PLAIN, 2, 1, 20)]);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(4, 1), (3, 1), (0, 1)]), [eloth, 9, 20 - damage]);
+
+        let (mut state, cards) = board("eloth_the_ignited", level, 0, &[(1, FORT, 2, 1, 9)]);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(4, 1), (2, 1)]), [eloth, 9]);
     }
 }
 
@@ -1115,6 +1213,33 @@ fn greenwood_ancients() {
 }
 
 #[test]
+fn hair_raising_cats() {
+    for level in 1..=5 {
+        for seed in 0..10 {
+            // (3, 1) is the only confused unit with something to attack
+            let units = [
+                (1, PLAIN, 3, 1, 5),
+                (1, FORT, 2, 1, 2),
+                (1, PLAIN, 3, 3, 5),
+                (1, FORT, 2, 3, 2),
+                (1, PLAIN, 4, 1, 1),
+            ];
+            let (mut state, cards) = board("hair_raising_cats", level, seed, &units);
+            state.board.remove(4, 1);
+            state.board.unit_mut(3, 1).confused = true;
+            play(&mut state, &cards, Some((4, 2)));
+            assert_eq!(strengths(&state, &[(3, 1), (2, 1), (3, 3), (2, 3)]), [0, 3, 5, 2]);
+            assert_eq!(confused(&state), [(2, 1)]);
+
+            let (mut state, cards) = board("hair_raising_cats", level, seed, &[(1, PLAIN, 3, 1, 5)]);
+            state.board.unit_mut(3, 1).confused = true;
+            play(&mut state, &cards, Some((4, 2)));
+            assert_eq!(strength_at(&state, 3, 1), 5);
+        }
+    }
+}
+
+#[test]
 fn hairy_chestnuts() {
     for (level, amount) in levels([1, 1, 2, 2, 2]) {
         let (mut state, cards) = board("hairy_chestnuts", level, 0, &[(0, 0, 3, 1, 20)]);
@@ -1169,6 +1294,31 @@ fn heliotroopers() {
         play(&mut state, &cards, Some((4, 1)));
         assert_eq!(poisoned(&state), [(3, 1)]);
         assert_eq!(strength_at(&state, 3, 1), cards[0].strength);
+    }
+}
+
+#[test]
+fn heralds_hymn() {
+    for (level, amount) in levels([2, 3, 4, 5, 6]) {
+        let units = [
+            (0, PLAIN, 3, 0, 5),
+            (0, PLAIN, 3, 1, 5),
+            (0, PLAIN, 3, 2, 5),
+            (0, FORT, 3, 3, 5),
+            (0, PLAIN, 4, 0, 5),
+            (1, PLAIN, 2, 1, 3),
+        ];
+        let (mut state, cards) = board("heralds_hymn", level, 0, &units);
+        state.board.unit_mut(3, 2).frozen = true;
+        assert!(!can_target(&state, &cards, (3, 3)) && !can_target(&state, &cards, (2, 1)));
+        play(&mut state, &cards, Some((3, 1)));
+        assert_eq!(strengths(&state, &[(2, 0), (2, 1), (3, 2), (3, 3), (4, 0)]), [5, 2 + amount, 5, 5, 5]);
+        assert_eq!(frozen(&state), [(3, 2)]);
+
+        // An enemy on the side doesn't get attacked
+        let (mut state, cards) = board("heralds_hymn", level, 0, &[(0, PLAIN, 3, 1, 5), (1, PLAIN, 3, 2, 9)]);
+        play(&mut state, &cards, Some((3, 1)));
+        assert_eq!(strengths(&state, &[(2, 1), (3, 2)]), [5 + amount, 9]);
     }
 }
 
@@ -1652,6 +1802,22 @@ fn overchargers() {
 }
 
 #[test]
+fn ozone_purifiers() {
+    for level in 1..=5 {
+        for seed in 0..10 {
+            // (4, 0) is already at the edge, so it's always the other one
+            let units = [(1, PLAIN, 3, 1, 5), (1, PLAIN, 4, 0, 6), (1, FORT, 4, 2, 7)];
+            let (mut state, cards) = board("ozone_purifiers", level, seed, &units);
+            play(&mut state, &cards, Some((4, 1)));
+            assert_eq!(strengths(&state, &[(0, 1), (4, 0), (4, 2)]), [5, 6, 7]);
+        }
+        let (mut state, cards) = board("ozone_purifiers", level, 0, &[(1, PLAIN, 4, 1, 5), (0, FORT, 4, 3, 7)]);
+        play(&mut state, &cards, Some((4, 0)));
+        assert_eq!(strengths(&state, &[(4, 1), (4, 2), (4, 3)]), [0, 5, 7]);
+    }
+}
+
+#[test]
 fn pan_heralds() {
     for (level, strength) in levels([1, 1, 2, 2, 3]) {
         let units = [(0, PLAIN, 3, 0, 5), (0, PLAIN, 4, 2, 5), (0, PLAIN, 2, 3, 5), (0, FORT, 3, 2, 5)];
@@ -1730,6 +1896,37 @@ fn powder_tower() {
         let after = strengths(&state, &[(4, 1), (3, 3), (0, 0), (2, 2)]);
         assert_eq!(after, [0, 20, 20 - damage, 20 - damage]);
         assert_eq!((state.players[0].base_health, state.players[1].base_health), (20, 20 - damage));
+    }
+}
+
+#[test]
+fn pricey_freedom() {
+    for (level, limit) in levels([5, 7, 9, 11, 13]) {
+        let units = [(0, PLAIN, 4, 1, limit), (0, PLAIN, 4, 0, limit + 1), (0, FORT, 4, 3, 5)];
+        let (mut state, cards) = board("pricey_freedom", level, 0, &units);
+        assert!(can_target(&state, &cards, (4, 1)));
+        assert!(!can_target(&state, &cards, (4, 0)) && !can_target(&state, &cards, (4, 3)));
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(4, 1), (1, 1), (4, 0), (4, 3)]), [0, limit, 0, 5]);
+
+        // The furthest tile is taken, so it lands one short
+        let units = [(0, PLAIN, 4, 1, 5), (0, PLAIN, 4, 0, 5), (1, PLAIN, 1, 1, 5), (1, PLAIN, 3, 1, 5)];
+        let (mut state, cards) = board("pricey_freedom", level, 0, &units);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(3, 1), (2, 1), (1, 1), (4, 0)]), [5, 5, 5, 0]);
+
+        // It can't be played without a second unit, or without an empty tile to land on
+        let (state, cards) = board("pricey_freedom", level, 0, &[(0, PLAIN, 4, 1, 5), (0, FORT, 4, 0, 5)]);
+        assert!(!can_target(&state, &cards, (4, 1)));
+        let units = [
+            (0, PLAIN, 4, 1, 5),
+            (0, PLAIN, 0, 1, 5),
+            (1, FORT, 3, 1, 5),
+            (1, FORT, 2, 1, 5),
+            (1, FORT, 1, 1, 5),
+        ];
+        let (state, cards) = board("pricey_freedom", level, 0, &units);
+        assert!(!can_target(&state, &cards, (4, 1)) && !can_target(&state, &cards, (0, 1)));
     }
 }
 
@@ -2279,6 +2476,40 @@ fn temple_of_life() {
 }
 
 #[test]
+fn temple_of_space() {
+    for (level, count) in levels([2, 3, 4, 6, 8]) {
+        // Units of both players surround the old temple at (1, 1), and the new one is 2 rows and 1 column away
+        let around = surrounding_tiles(1, 1);
+        let mut units = vec![(0, 0, 1, 1, 9)];
+        for (i, &(row, col)) in around.iter().enumerate() {
+            units.push((i % 2, PLAIN, row, col, 10 + i as i32));
+        }
+        let (mut state, cards) = board("temple_of_space", level, 0, &units);
+        play(&mut state, &cards, Some((3, 2)));
+        let mut teleported = 0;
+        for (row, col) in all_tiles() {
+            let i = strength_at(&state, row, col) - 10;
+            if i >= 0 {
+                let (old_row, old_col) = around[i as usize];
+                assert!([(old_row, old_col), (old_row + 2, old_col + 1)].contains(&(row, col)));
+                teleported += i32::from((row, col) != (old_row, old_col));
+            }
+        }
+        assert_eq!((teleported, units_of(&state, 0).len() + units_of(&state, 1).len()), (count, 9));
+        assert_eq!(strengths(&state, &[(1, 1), (3, 2)]), [0, cards[0].strength]);
+        assert!(state.players[0].hand.is_empty());
+        // The front line stays put until the turn ends
+        assert_eq!(frontline(&state, 0), 1);
+
+        let units = [(0, 0, 3, 1, 9), (0, FORT, 4, 1, 5), (1, PLAIN, 3, 0, 6)];
+        let (mut state, cards) = board("temple_of_space", level, 0, &units);
+        play(&mut state, &cards, Some((3, 2)));
+        // Structures don't teleport, and the unit's new tile was still taken by the old temple
+        assert_eq!(strengths(&state, &[(3, 1), (4, 1), (3, 0)]), [0, 5, 6]);
+    }
+}
+
+#[test]
 fn temple_of_the_heart() {
     for (level, moved) in levels([1, 1, 1, 2, 2]) {
         for (before, after) in [
@@ -2518,6 +2749,31 @@ fn underground_spring() {
 }
 
 #[test]
+fn unhealthy_hysteria() {
+    for (level, limit) in levels([4, 5, 6, 7, 8]) {
+        let units = [(1, PLAIN, 2, 1, limit), (1, FORT, 2, 2, 1), (0, PLAIN, 3, 1, 9)];
+        let (mut state, cards) = board("unhealthy_hysteria", level, 0, &units);
+        assert!(can_target(&state, &cards, (2, 1)));
+        assert!(!can_target(&state, &cards, (2, 2)) && !can_target(&state, &cards, (3, 1)));
+        play(&mut state, &cards, Some((2, 1)));
+        assert_eq!(strengths(&state, &[(2, 1), (2, 2), (3, 1)]), [0, limit - 1, 9]);
+
+        // Too strong, or nothing on its own side to attack
+        let units = [(1, PLAIN, 2, 1, limit + 1), (1, FORT, 2, 2, 1)];
+        let (state, cards) = board("unhealthy_hysteria", level, 0, &units);
+        assert!(!can_target(&state, &cards, (2, 1)));
+        let (state, cards) = board("unhealthy_hysteria", level, 0, &[(1, PLAIN, 2, 1, 1), (0, PLAIN, 2, 2, 1)]);
+        assert!(!can_target(&state, &cards, (2, 1)));
+
+        // On its own back row it hits its own base
+        let (mut state, cards) = board("unhealthy_hysteria", level, 0, &[(1, PLAIN, 0, 1, 4)]);
+        state.players[1].base_health = 4;
+        play(&mut state, &cards, Some((0, 1)));
+        assert_eq!((state.winner, state.players[1].base_health), (Some(0), 0));
+    }
+}
+
+#[test]
 fn unstable_build() {
     for level in 1..=5 {
         for (strength, left) in [(5, 2), (3, 0)] {
@@ -2657,6 +2913,28 @@ fn wetland_deceivers() {
 }
 
 #[test]
+fn windmakers() {
+    for (level, damage) in levels([3, 4, 5, 6, 7]) {
+        let (state, _) = attack_with("windmakers", level, 2, &[(1, PLAIN, 1, 1, 20)]);
+        assert_eq!(strengths(&state, &[(2, 1), (1, 1), (0, 1)]), [0, 2, 20 - damage]);
+
+        // It can't be pushed, so they fight
+        let (state, _) = attack_with("windmakers", level, 2, &[(1, PLAIN, 1, 1, 20), (1, FORT, 0, 1, 5)]);
+        assert_eq!(strengths(&state, &[(2, 1), (1, 1), (0, 1)]), [0, 18 - damage, 5]);
+
+        // The damage kills it, so there's no fight
+        let (state, _) = attack_with("windmakers", level, 2, &[(1, PLAIN, 1, 1, 3), (1, FORT, 0, 1, 5)]);
+        assert_eq!(strengths(&state, &[(2, 1), (1, 1)]), [0, 2]);
+
+        // Only stronger units, not equal ones or structures
+        let (state, _) = attack_with("windmakers", level, 2, &[(1, PLAIN, 1, 1, 2)]);
+        assert_eq!(strengths(&state, &[(2, 1), (1, 1), (0, 1)]), [0, 0, 0]);
+        let (state, _) = attack_with("windmakers", level, 2, &[(1, FORT, 1, 1, 20)]);
+        assert_eq!(strengths(&state, &[(2, 1), (1, 1)]), [0, 18]);
+    }
+}
+
+#[test]
 fn wisp_cloud() {
     for (level, damage) in levels([4, 5, 6, 7, 8]) {
         for (attacked_frozen, damage) in [(true, damage), (false, 0)] {
@@ -2698,6 +2976,30 @@ fn wolfcloaks() {
         let (mut state, cards) = board("wolfcloaks", level, 0, &units);
         play(&mut state, &cards, Some((4, 1)));
         assert_eq!(strength_at(&state, 2, 1), cards[0].strength - 3);
+    }
+}
+
+#[test]
+fn xuri_lord_of_life() {
+    for (level, amount) in levels([2, 3, 4, 5, 6]) {
+        let units = [(0, PLAIN, 3, 1, 3), (1, PLAIN, 2, 1, 5), (0, PLAIN, 0, 1, 5), (0, PLAIN, 3, 2, 5)];
+        let (mut state, cards) = board("xuri_lord_of_life", level, 0, &units);
+        play(&mut state, &cards, Some((4, 1)));
+        let xuri = cards[0].strength;
+        let after = strengths(&state, &[(4, 1), (3, 1), (2, 1), (1, 1), (0, 1), (3, 2)]);
+        assert_eq!(after, [0, 3 + amount, 5, xuri, 5, 5]);
+        assert_eq!(tiles_where(&state, |unit| unit.vitalized), [(3, 1)]);
+
+        // Structures don't get anything
+        let (mut state, cards) = board("xuri_lord_of_life", level, 0, &[(0, FORT, 3, 1, 3)]);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(3, 1), (2, 1)]), [3, xuri]);
+
+        // Nowhere to land
+        let units = [(0, PLAIN, 3, 1, 3), (0, PLAIN, 2, 1, 3), (0, PLAIN, 1, 1, 3), (0, PLAIN, 0, 1, 3)];
+        let (mut state, cards) = board("xuri_lord_of_life", level, 0, &units);
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!(strengths(&state, &[(4, 1), (3, 1), (2, 1), (1, 1), (0, 1)]), [xuri, 3, 3, 3, 3]);
     }
 }
 
@@ -2957,6 +3259,151 @@ fn confused_units_still_use_their_ability_when_blocked_in_front() {
 }
 
 #[test]
+fn units_pushed_during_movement_still_get_one_move() {
+    // The confused Windmakers can only go right. The first unit is pushed before its turn to move comes.
+    let (mut state, cards) = board("windmakers", 1, 0, &[(0, 0, 3, 0, 2), (0, PLAIN, 3, 1, 20)]);
+    state.board.unit_mut(3, 0).confused = true;
+    start_turn_of(&mut state, &cards, 0);
+    assert_eq!(strengths(&state, &[(3, 1), (2, 3)]), [2, 17]);
+    assert_eq!(units_of(&state, 0).len(), 2);
+}
+
+#[test]
+fn flying_and_pushing_work_for_player_1() {
+    let (mut state, cards) = board("eloth_the_ignited", 1, 0, &[(0, PLAIN, 2, 1, 20)]);
+    state.current_player = 1;
+    state.players[1].mana = 20;
+    state.players[1].hand = vec![0];
+    play(&mut state, &cards, Some((0, 1)));
+    assert_eq!(strengths(&state, &[(0, 1), (1, 1), (2, 1), (4, 1)]), [0, 3, 0, 18]);
+}
+
+#[test]
+fn forced_attacks_set_off_attack_abilities() {
+    let card_ids = ["unhealthy_hysteria:5", "victors_of_the_melee:1", "devastators:1", "debug_loggers:1"];
+    let cards = load(&card_ids.map(String::from));
+    let cast_on = |units: &[(usize, usize, i32, i32, i32)], tile: Tile| {
+        let mut state = GameState::new(0, Rng::new(0));
+        state.players[0].mana = 20;
+        state.players[0].hand = vec![0];
+        for &(player, card, row, col, strength) in units {
+            spawn_unit(&mut state, player, card, row, col, strength);
+        }
+        play(&mut state, &cards, Some(tile));
+        state
+    };
+
+    // Victors of the Melee hurt their own side when they're forced to attack it
+    let state = cast_on(&[(1, 1, 2, 1, 5), (1, 3, 2, 2, 4), (1, 3, 1, 0, 9), (0, 3, 2, 0, 9)], (2, 1));
+    assert_eq!(strengths(&state, &[(2, 1), (2, 2), (1, 0), (2, 0)]), [0, 2, 8, 9]);
+
+    // Devastators do their extra damage to the base they're attacking
+    let state = cast_on(&[(1, 2, 0, 1, 3)], (0, 1));
+    assert_eq!(state.players[0].base_health, 20);
+    assert_eq!(state.players[1].base_health, 20 - 3 - cards[2].amount.low);
+
+    // A frozen unit still fights, but without its ability
+    let mut state = GameState::new(0, Rng::new(0));
+    state.players[0].mana = 20;
+    state.players[0].hand = vec![0];
+    spawn_unit(&mut state, 1, 3, 2, 1, 5);
+    spawn_unit(&mut state, 1, 3, 2, 2, 4);
+    state.board.unit_mut(2, 1).frozen = true;
+    play(&mut state, &cards, Some((2, 1)));
+    assert_eq!((strength_at(&state, 2, 2), frozen(&state)), (1, vec![(2, 2)]));
+}
+
+/// Every card this player has, in hand or in the deck
+fn all_cards_of(state: &GameState, player: usize) -> Vec<usize> {
+    let player = &state.players[player];
+    let mut all: Vec<usize> = player.deck.iter().map(|entry| entry.card).collect();
+    all.extend(&player.hand);
+    all.sort();
+    all
+}
+
+#[test]
+fn temple_of_space_costs_2_until_it_is_played_again() {
+    let (mut state, cards) = holding("temple_of_space", 5, 0);
+    let copy = cards[0].cheaper_copy.unwrap();
+    assert_eq!((cards[0].cost, cards[copy].cost), (3, 2));
+    state.players[0].deck = vec![DeckCard { card: PLAIN, weight: 1.0 }];
+    play(&mut state, &cards, Some((4, 0)));
+    assert_eq!((state.players[0].hand.clone(), state.players[0].mana), (vec![copy], 17));
+
+    // Cycling it doesn't change the cost
+    apply_action(&mut state, &cards, Action::Cycle { card: copy });
+    assert_eq!(state.players[0].hand, [PLAIN]);
+    apply_action(&mut state, &cards, Action::EndTurn);
+    apply_action(&mut state, &cards, Action::EndTurn);
+    assert_eq!(state.players[0].hand, [PLAIN, copy]);
+
+    let mana = state.players[0].mana;
+    apply_action(&mut state, &cards, Action::Play { card: copy, tile: Some((4, 2)) });
+    assert_eq!(state.players[0].mana, mana - 2);
+    assert_eq!(strengths(&state, &[(4, 0), (4, 2)]), [0, 8]);
+    assert_eq!(all_cards_of(&state, 0), [0, PLAIN]);
+
+    // If the first temple is gone by then, the new one comes back as a copy again
+    let (mut state, cards) = holding("temple_of_space", 5, 0);
+    play(&mut state, &cards, Some((4, 0)));
+    state.board.remove(4, 0);
+    apply_action(&mut state, &cards, Action::Play { card: copy, tile: Some((4, 2)) });
+    assert_eq!(all_cards_of(&state, 0), [copy]);
+}
+
+/// Everyone sees Temple of Space come back to the hand, so guesses should have it there until it might be cycled
+#[test]
+fn guesses_know_about_the_returned_temple() {
+    let (mut state, cards) = holding("temple_of_space", 5, 0);
+    let copy = cards[0].cheaper_copy.unwrap();
+    let mut deck = vec![0];
+    deck.extend(1..=7);
+    state.players[0].hand.clear();
+    setup_deck(&mut state, 0, &deck);
+    setup_deck(&mut state, 1, &deck);
+    let swapped = state.players[0].hand[0];
+    if !state.players[0].hand.contains(&0) {
+        state.players[0].hand[0] = 0;
+        state.players[0].deck.iter_mut().find(|entry| entry.card == 0).unwrap().card = swapped;
+    }
+    play(&mut state, &cards, Some((4, 0)));
+
+    let with_copy = all_cards_of(&state, 0);
+    assert!(with_copy.contains(&copy) && !with_copy.contains(&0) && with_copy.len() == 8);
+    let guesses = |state: &GameState| -> Vec<GameState> {
+        (0..200).map(|seed| determinize(state, &cards, 1, &mut Rng::new(seed))).collect()
+    };
+    for world in guesses(&state) {
+        assert!(world.players[0].hand.contains(&copy));
+        assert_eq!(all_cards_of(&world, 0), with_copy);
+        assert_eq!(world.players[0].hand.len(), state.players[0].hand.len());
+    }
+
+    // The guess is the same whether it was the temple they cycled or something else
+    let other = state.players[0].hand.iter().copied().find(|&card| card != copy).unwrap();
+    let mut cycled_other = state.clone();
+    apply_action(&mut state, &cards, Action::Cycle { card: copy });
+    apply_action(&mut cycled_other, &cards, Action::Cycle { card: other });
+    let mut in_hand = 0;
+    for (world, other_world) in guesses(&state).iter().zip(guesses(&cycled_other)) {
+        assert_eq!(world.players[0].hand, other_world.players[0].hand);
+        assert_eq!(all_cards_of(world, 0), with_copy);
+        in_hand += i32::from(world.players[0].hand.contains(&copy));
+    }
+    assert!((130..200).contains(&in_hand), "the temple was in hand in {in_hand} of 200 guesses");
+    let own_guess = determinize(&state, &cards, 0, &mut Rng::new(0));
+    assert_eq!(all_cards_of(&own_guess, 0), with_copy);
+
+    // Playing it with the first temple still there makes it a normal card again
+    cycled_other.players[0].mana = 20;
+    apply_action(&mut cycled_other, &cards, Action::Play { card: copy, tile: Some((4, 2)) });
+    for world in guesses(&cycled_other) {
+        assert_eq!(all_cards_of(&world, 0), deck);
+    }
+}
+
+#[test]
 fn units_can_have_more_than_one_type() {
     let cards = load(&["bucks_of_wasteland:1".to_string(), "gifted_recruits:1".into(), "bladestorm:1".into()]);
     assert_eq!(cards[0].unit_types, [UnitType::Satyr, UnitType::Elder]);
@@ -2996,7 +3443,7 @@ fn every_finished_card_works_in_whole_games() {
         for player in &state.players {
             for past in &player.history {
                 if let PastMove::Play(card) = past {
-                    played.insert(picked[*card].clone());
+                    played.insert(cards[*card].card_id.split(':').next().unwrap().to_string());
                 }
             }
         }

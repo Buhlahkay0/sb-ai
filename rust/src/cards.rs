@@ -79,6 +79,7 @@ impl Amount {
     }
 }
 
+#[derive(Clone)]
 pub struct Card {
     /// Includes the level if it has one, like "doppelbocks:3"
     pub card_id: String,
@@ -109,6 +110,10 @@ pub struct Card {
     pub target_max_strength: Option<i32>,
     /// The card this one spawns, if any
     pub spawn: Option<usize>,
+    /// Temple of Space can come back to your hand as a cheaper copy, which is a separate card in the list
+    pub cheaper_copy: Option<usize>,
+    /// The normal card, if this is the cheaper copy
+    pub copy_of: Option<usize>,
 }
 
 impl Card {
@@ -172,9 +177,25 @@ pub fn load_cards(path: &str, card_ids: &[String]) -> Vec<Card> {
             target: info["target"].as_str().map(Kind::from_name),
             target_max_strength: at_level("target_max_strength").as_i64().map(|limit| limit as i32),
             spawn: spawn_id(&data, card_id).and_then(|spawn| all_ids.iter().position(|id| *id == spawn)),
+            cheaper_copy: None,
+            copy_of: None,
         });
     }
+    add_cheaper_copies(&mut cards, &data);
     cards
+}
+
+fn add_cheaper_copies(cards: &mut Vec<Card>, data: &Value) {
+    for original in 0..cards.len() {
+        if let Some(cost) = card_info(data, &cards[original].card_id)["copy_cost"].as_i64() {
+            let mut copy = cards[original].clone();
+            copy.card_id += ":copy";
+            copy.cost = cost as i32;
+            copy.copy_of = Some(original);
+            cards[original].cheaper_copy = Some(cards.len());
+            cards.push(copy);
+        }
+    }
 }
 
 /// all_cards.json lists each card once with all its levels. cards.json lists some cards by their full ID, like

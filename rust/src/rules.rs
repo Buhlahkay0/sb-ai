@@ -1,13 +1,13 @@
-use crate::abilities::{Trigger, use_ability};
+use crate::abilities::{Attack, Trigger, can_target, use_ability};
 use crate::actions::Action;
 use crate::cards::{Card, CardType};
 use crate::draw::{draw_card, fill_hand, return_to_deck};
 use crate::effects::{
-    Status, Tile, add_unit, all_tiles, deal_damage, find_targets, find_unit, forward, give_strength, lower_base,
-    on_board, opponent, pick_random, remove_status,
+    Kind, Status, Tile, add_unit, all_tiles, bordering_tiles, deal_damage, find_targets, find_unit, forward,
+    give_strength, lower_base, move_unit, on_board, opponent, pick_random, remove_status,
 };
 use crate::events::EventKind;
-use crate::frontline::{frontline, placement_tiles};
+use crate::frontline::{baseline, frontline, placement_tiles};
 use crate::state::{COLS, GameState, MANA_CAP, PastMove, TILE_COUNT};
 
 pub fn movement_order(player: usize) -> [Tile; TILE_COUNT] {
@@ -35,14 +35,16 @@ fn start_turn(state: &mut GameState, cards: &[Card]) {
     player.mana = player.max_mana;
     player.cycled_this_turn = false;
     state.record(EventKind::TurnStart { player: state.current_player });
-    run_turn_start_abilities(state, cards, state.current_player);
+    let player = state.current_player;
+    run_turn_start_abilities(state, cards, player, &movement_order(player));
     move_units(state, cards, state.current_player);
 }
 
-/// Abilities like Pillars of Doom's happen at the start of their owner's turn, before anything moves
-fn run_turn_start_abilities(state: &mut GameState, cards: &[Card], player: usize) {
+/// Abilities like Pillars of Doom's happen at the start of their owner's turn, before anything moves.
+/// Doctor Mia can set them off too.
+pub fn run_turn_start_abilities(state: &mut GameState, cards: &[Card], player: usize, tiles: &[Tile]) {
     let first_new_id = state.next_unit_id;
-    for (row, col) in movement_order(player) {
+    for &(row, col) in tiles {
         if state.winner.is_some() {
             return;
         }
@@ -94,9 +96,10 @@ fn move_units(state: &mut GameState, cards: &[Card], player: usize) {
         }
         let (mut new_row, mut new_col) = (row, col);
         for _ in 0..steps {
-            if !prepare_to_move(state, cards, new_row, new_col, false) {
+            let Some(ready) = prepare_to_move(state, cards, new_row, new_col, false) else {
                 break;
-            }
+            };
+            (new_row, new_col) = ready;
             match take_step(state, cards, new_row, new_col, false) {
                 Some(tile) => (new_row, new_col) = tile,
                 None => break,
@@ -159,47 +162,93 @@ fn take_step(state: &mut GameState, cards: &[Card], row: i32, col: i32, just_pla
         next_tile(state, row, col, just_played)?
     };
     if !on_board(next_row, next_col) {
-        attack_base(state, cards, row, col);
+        attack_base(state, cards, row, col, false);
         return None;
     }
     if state.board.get(next_row, next_col).is_none() {
         move_unit(state, row, col, next_row, next_col);
         return Some((next_row, next_col));
     }
-    if attack(state, cards, row, col, next_row, next_col) { Some((next_row, next_col)) } else { None }
+    if attack(state, cards, row, col, next_row, next_col, false) { Some((next_row, next_col)) } else { None }
 }
 
-/// Use a unit's "before moving" ability. Returns true if the unit can still move afterwards.
-fn prepare_to_move(state: &mut GameState, cards: &[Card], row: i32, col: i32, just_played: bool) -> bool {
+/// Make a unit take one step outside of its normal move, like Herald's Hymn does. A frozen unit stays put.
+pub fn step_forward(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
+    if let Some((row, col)) = prepare_to_move(state, cards, row, col, false) {
+        take_step(state, cards, row, col, false);
+    }
+}
+
+/// What a unit could be forced to attack: anything bordering it on its own side. None stands for its own base.
+pub fn forced_targets(state: &GameState, cards: &[Card], row: i32, col: i32) -> Vec<Option<Tile>> {
+    let owner = state.board.get(row, col).unwrap().owner;
+    let bordering = find_targets(state, cards, owner, Kind::Friendly, &bordering_tiles(row, col));
+    let mut targets: Vec<Option<Tile>> = bordering.into_iter().map(Some).collect();
+    if row == baseline(owner) {
+        targets.push(None);
+    }
+    targets
+}
+
+/// Make a unit attack its own side, like Unhealthy Hysteria does
+pub fn force_attack(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
+    let targets = forced_targets(state, cards, row, col);
+    if targets.is_empty() {
+        return;
+    }
+    match targets[state.rng.below(targets.len())] {
+        Some((target_row, target_col)) => {
+            attack(state, cards, row, col, target_row, target_col, true);
+        }
+        None => attack_base(state, cards, row, col, true),
+    }
+}
+
+/// Use a unit's "before moving" ability. Returns the unit's tile if it can still move afterwards, because an ability
+/// like Angelic Tikas' can put it somewhere else.
+fn prepare_to_move(state: &mut GameState, cards: &[Card], row: i32, col: i32, just_played: bool) -> Option<Tile> {
     let unit = state.board.get(row, col).unwrap();
     // Confused units always have somewhere to go
     let blocked = !unit.confused && next_tile(state, row, col, just_played).is_none();
     if unit.frozen || blocked {
-        return false;
+        return None;
+    }
+    if cards[unit.card].trigger() != Some(Trigger::BeforeMove) {
+        return Some((row, col));
     }
     run_unit_ability(state, cards, Trigger::BeforeMove, row, col, None);
-    if state.winner.is_some() || !state.board.has_unit(row, col, unit.unit_id) {
-        return false;
+    if state.winner.is_some() {
+        return None;
     }
+    let (row, col) = find_unit(state, unit.unit_id)?;
     if state.board.get(row, col).unwrap().frozen {
         // The ability froze the unit itself, like Erratic Neglects' can
         miss_move(state, row, col);
-        return false;
+        return None;
     }
-    true
+    Some((row, col))
 }
 
-/// Attack the unit or structure on another tile. Returns true if the attacker won and moved there.
-fn attack(state: &mut GameState, cards: &[Card], row: i32, col: i32, target_row: i32, target_col: i32) -> bool {
+/// Attack the unit or structure on another tile. Returns true if the attacker moved there.
+fn attack(
+    state: &mut GameState,
+    cards: &[Card],
+    row: i32,
+    col: i32,
+    target_row: i32,
+    target_col: i32,
+    forced: bool,
+) -> bool {
     let attacker = state.board.get(row, col).unwrap();
     let defender = state.board.get(target_row, target_col).unwrap();
 
-    run_unit_ability(state, cards, Trigger::BeforeAttack, row, col, Some((target_row, target_col)));
+    let attack = Attack { target: Some((target_row, target_col)), forced };
+    run_unit_ability(state, cards, Trigger::BeforeAttack, row, col, Some(attack));
     if state.winner.is_some() || !state.board.has_unit(row, col, attacker.unit_id) {
         return false;
     }
     if !state.board.has_unit(target_row, target_col, defender.unit_id) {
-        // The ability already killed the defender, so there's nothing left to fight
+        // The ability already killed the defender or pushed it away, so there's nothing left to fight
         if state.board.get(target_row, target_col).is_some() {
             return false;
         }
@@ -247,28 +296,22 @@ fn fight(state: &mut GameState, cards: &[Card], row: i32, col: i32, target_row: 
     moved && state.board.has_unit(target_row, target_col, attacker.unit_id)
 }
 
-fn attack_base(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
+/// Walk into the enemy base, or the unit's own base if it was forced to
+fn attack_base(state: &mut GameState, cards: &[Card], row: i32, col: i32, forced: bool) {
     let attacker = state.board.get(row, col).unwrap();
-    run_unit_ability(state, cards, Trigger::BeforeAttack, row, col, None);
+    run_unit_ability(state, cards, Trigger::BeforeAttack, row, col, Some(Attack { target: None, forced }));
     if state.winner.is_some() || !state.board.has_unit(row, col, attacker.unit_id) {
         return;
     }
     let unit = state.board.get(row, col).unwrap();
-    let target_player = opponent(unit.owner);
+    let target_player = if forced { unit.owner } else { opponent(unit.owner) };
     lower_base(state, target_player, unit.strength);
     state.record(EventKind::BaseHit { unit, from: (row, col), target_player, damage: unit.strength });
     let won = state.winner.is_some();
     remove_dead(state, cards, row, col);
     if won {
-        state.record(EventKind::GameOver { player: unit.owner });
+        state.record(EventKind::GameOver { player: opponent(target_player) });
     }
-}
-
-fn move_unit(state: &mut GameState, row: i32, col: i32, next_row: i32, next_col: i32) {
-    let unit = state.board.get(row, col).unwrap();
-    state.board.remove(row, col);
-    state.board.place(next_row, next_col, unit);
-    state.record(EventKind::Move { unit, from: (row, col), to: (next_row, next_col) });
 }
 
 fn remove_dead(state: &mut GameState, cards: &[Card], row: i32, col: i32) {
@@ -310,13 +353,13 @@ fn run_ability(
     player: usize,
     row: i32,
     col: i32,
-    attacked: Option<Tile>,
+    attack: Option<Attack>,
 ) {
     let card = &cards[card_index];
     if state.winner.is_some() || card.trigger() != Some(trigger) {
         return;
     }
-    use_ability(state, cards, card, player, row, col, 0, attacked);
+    use_ability(state, cards, card, player, row, col, 0, attack);
     resolve_deaths(state, cards);
     run_survive_abilities(state, cards);
 }
@@ -328,11 +371,11 @@ fn run_unit_ability(
     trigger: Trigger,
     row: i32,
     col: i32,
-    attacked: Option<Tile>,
+    attack: Option<Attack>,
 ) {
     let unit = state.board.get(row, col).unwrap();
     if unit.can_use_ability() {
-        run_ability(state, cards, trigger, unit.card, unit.owner, row, col, attacked);
+        run_ability(state, cards, trigger, unit.card, unit.owner, row, col, attack);
     }
 }
 
@@ -371,9 +414,13 @@ fn is_enemy(state: &GameState, row: i32, col: i32, player: usize) -> bool {
 }
 
 fn initial_movement(state: &mut GameState, cards: &[Card], mut row: i32, mut col: i32, steps: i32) {
-    if steps == 0 || !prepare_to_move(state, cards, row, col, true) {
+    if steps == 0 {
         return;
     }
+    let Some(ready) = prepare_to_move(state, cards, row, col, true) else {
+        return;
+    };
+    (row, col) = ready;
     for _ in 0..steps {
         match take_step(state, cards, row, col, true) {
             Some(tile) => (row, col) = tile,
@@ -383,7 +430,7 @@ fn initial_movement(state: &mut GameState, cards: &[Card], mut row: i32, mut col
 }
 
 /// The tiles a spell can target. A spell without a target gets one entry of None.
-fn spell_targets(state: &GameState, cards: &[Card], card: &Card) -> Vec<Option<Tile>> {
+pub fn spell_targets(state: &GameState, cards: &[Card], card: &Card) -> Vec<Option<Tile>> {
     let Some(kind) = card.target else {
         return vec![None];
     };
@@ -394,7 +441,7 @@ fn spell_targets(state: &GameState, cards: &[Card], card: &Card) -> Vec<Option<T
             Some(limit) => strength <= limit,
             None => true,
         };
-        if small_enough {
+        if small_enough && can_target(state, cards, card, state.current_player, (row, col)) {
             targets.push(Some((row, col)));
         }
     }
@@ -416,18 +463,31 @@ fn play_card(state: &mut GameState, cards: &[Card], card_index: usize, tile: Opt
     assert!(card_tiles(state, cards, card).contains(&tile), "cannot play {} on {tile:?}", card.card_id);
 
     state.players[player_index].mana -= card.cost;
-    remove_from_hand(state, player_index, card_index);
-    return_to_deck(state, player_index, card_index);
-    state.players[player_index].history.push(PastMove::Play(card_index));
+    if card.card_type == CardType::Spell {
+        cast_spell(state, cards, card_index, tile);
+    } else {
+        use_card(state, cards, card_index);
+        let (row, col) = tile.unwrap();
+        place_card(state, cards, card.copy_of.unwrap_or(card_index), row, col);
+    }
+}
 
+/// Use a spell from the hand without paying for it
+pub fn cast_spell(state: &mut GameState, cards: &[Card], card_index: usize, tile: Option<Tile>) {
+    let player_index = state.current_player;
+    use_card(state, cards, card_index);
+    state.record(EventKind::Cast { player: player_index, card: card_index, at: tile });
     // Spells without a target ignore the tile
     let (row, col) = tile.unwrap_or((0, 0));
-    if card.card_type == CardType::Spell {
-        state.record(EventKind::Cast { player: player_index, card: card_index, at: tile });
-        run_ability(state, cards, Trigger::Spell, card_index, player_index, row, col, None);
-    } else {
-        place_card(state, cards, card_index, row, col);
-    }
+    run_ability(state, cards, Trigger::Spell, card_index, player_index, row, col, None);
+}
+
+/// Send a card from the hand back to the deck. A cheaper copy goes back to its normal cost.
+fn use_card(state: &mut GameState, cards: &[Card], card_index: usize) {
+    let player_index = state.current_player;
+    remove_from_hand(state, player_index, card_index);
+    return_to_deck(state, player_index, cards[card_index].copy_of.unwrap_or(card_index));
+    state.players[player_index].history.push(PastMove::Play(card_index));
 }
 
 fn remove_from_hand(state: &mut GameState, player_index: usize, card: usize) {

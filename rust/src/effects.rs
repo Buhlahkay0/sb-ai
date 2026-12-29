@@ -205,6 +205,34 @@ pub fn find_unit(state: &GameState, unit_id: u32) -> Option<Tile> {
     all_tiles().into_iter().find(|&(row, col)| state.board.has_unit(row, col, unit_id))
 }
 
+/// Move a unit straight to an empty tile
+pub fn move_unit(state: &mut GameState, row: i32, col: i32, next_row: i32, next_col: i32) {
+    let unit = state.board.get(row, col).unwrap();
+    state.board.remove(row, col);
+    state.board.place(next_row, next_col, unit);
+    state.record(EventKind::Move { unit, from: (row, col), to: (next_row, next_col) });
+}
+
+/// Where a unit ends up when it's pushed by something on the tile beside it. It slides until something is in the way.
+pub fn push_destination(state: &GameState, pusher: Tile, unit: Tile) -> Tile {
+    let (row_step, col_step) = (unit.0 - pusher.0, unit.1 - pusher.1);
+    let (mut row, mut col) = unit;
+    while on_board(row + row_step, col + col_step) && is_empty(state, row + row_step, col + col_step) {
+        row += row_step;
+        col += col_step;
+    }
+    (row, col)
+}
+
+/// Push a unit away and return the tile it ends up on
+pub fn push_away(state: &mut GameState, pusher: Tile, unit: Tile) -> Tile {
+    let end = push_destination(state, pusher, unit);
+    if end != unit {
+        move_unit(state, unit.0, unit.1, end.0, end.1);
+    }
+    end
+}
+
 /// Put a new unit on the board without playing a card. Spawned units don't move or use on-play abilities.
 pub fn spawn_unit(state: &mut GameState, player: usize, card: usize, row: i32, col: i32, strength: i32) {
     let unit = add_unit(state, player, card, row, col, strength);

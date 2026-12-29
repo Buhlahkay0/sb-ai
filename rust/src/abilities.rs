@@ -1,16 +1,19 @@
 //! What each card's ability does. To add a card, give it a line in find_ability, write its function,
 //! and put its ability_id and numbers in data/all_cards.json.
-use crate::cards::{Card, UnitType};
+use crate::cards::{Card, CardType, UnitType};
 use crate::effects::{
     Kind, Status, Tile, ALL_STATUSES, all_tiles, bordering_tiles, confuse, damage_base, deal_damage, destroy, disable,
     find_targets, find_unit, forward, freeze, gain_mana, give_speed, give_status, give_strength, has_type, is_confused,
-    is_empty, is_frozen, is_temple, lose_mana, lose_strength, main_type, on_board, opponent, pick_random, poison,
-    primary_types, remove_status, spawn_unit, strength_at, strengthen_base, surrounding_tiles, tiles_around_any,
-    tiles_behind, tiles_in_front, tiles_in_row, unique_types, vitalize,
+    is_empty, is_frozen, is_temple, lose_mana, lose_strength, main_type, move_unit, on_board, opponent, pick_random,
+    poison, primary_types, push_away, push_destination, remove_status, spawn_unit, strength_at, strengthen_base,
+    surrounding_tiles, tiles_around_any, tiles_behind, tiles_in_front, tiles_in_row, unique_types, vitalize,
 };
 use crate::frontline::{baseline, frontline, placement_tiles};
-use crate::rules::{movement_order, resolve_deaths};
-use crate::state::GameState;
+use crate::rules::{
+    cast_spell, force_attack, forced_targets, movement_order, resolve_deaths, run_turn_start_abilities, spell_targets,
+    step_forward,
+};
+use crate::state::{GameState, PastMove};
 
 /// When an ability is used
 #[derive(Clone, Copy, PartialEq)]
@@ -40,14 +43,26 @@ pub struct Use<'a> {
     pub damage: i32,
     /// The tile being attacked. Only matters for Trigger::BeforeAttack, where None means the enemy base.
     pub attacked: Option<Tile>,
+    /// Whether the unit was forced to attack its own side. Then None above means its own base.
+    pub forced: bool,
+}
+
+/// What a unit is about to attack, for "before attacking" abilities
+#[derive(Clone, Copy)]
+pub struct Attack {
+    /// None means a base
+    pub target: Option<Tile>,
+    pub forced: bool,
 }
 
 type Effect = fn(&mut GameState, &[Card], Use);
+type TargetCheck = fn(&GameState, &[Card], usize, Tile) -> bool;
 
 #[derive(Clone, Copy)]
 pub struct Ability {
     pub trigger: Trigger,
     effect: Effect,
+    target_check: Option<TargetCheck>,
 }
 
 pub fn find_ability(name: &str) -> Ability {
@@ -55,6 +70,8 @@ pub fn find_ability(name: &str) -> Ability {
         "acid_greenhorns" => (Trigger::Play, acid_greenhorns),
         "aged_duskbringers" => (Trigger::Survive, strengthen_another_unit),
         "amberhides" => (Trigger::Play, amberhides),
+        "angelic_tikas" => (Trigger::BeforeMove, angelic_tikas),
+        "archdruid_earyn" => (Trigger::Play, archdruid_earyn),
         "avian_stalkers" => (Trigger::Death, avian_stalkers),
         "azure_hatcher" => (Trigger::Death, spawn_around),
         "beards_of_crowglyph" => (Trigger::Survive, beards_of_crowglyph),
@@ -93,6 +110,7 @@ pub fn find_ability(name: &str) -> Ability {
         "destructobots" => (Trigger::Play, destructobots),
         "devastators" => (Trigger::BeforeAttack, devastators),
         "divine_reptiles" => (Trigger::Survive, divine_reptiles),
+        "doctor_mia" => (Trigger::Play, doctor_mia),
         "doppelbocks" => (Trigger::Play, spawn_in_front),
         "draconic_roamers" => (Trigger::BeforeAttack, draconic_roamers),
         "dreadfauns" => (Trigger::Play, dreadfauns),
@@ -100,6 +118,7 @@ pub fn find_ability(name: &str) -> Ability {
         "dubious_hags" => (Trigger::Death, dubious_hags),
         "earthfathers" => (Trigger::Survive, gain_strength),
         "edrik_the_fierce" => (Trigger::Play, edrik_the_fierce),
+        "eloth_the_ignited" => (Trigger::Play, eloth_the_ignited),
         "embers_of_chaos" => (Trigger::Death, embers_of_chaos),
         "emerald_towers" => (Trigger::TurnStart, emerald_towers),
         "enraged_cowards" => (Trigger::Play, enraged_cowards),
@@ -124,10 +143,12 @@ pub fn find_ability(name: &str) -> Ability {
         "green_prototypes" => (Trigger::Death, green_prototypes),
         "greengale_serpents" => (Trigger::BeforeAttack, greengale_serpents),
         "greenwood_ancients" => (Trigger::Survive, greenwood_ancients),
+        "hair_raising_cats" => (Trigger::Play, hair_raising_cats),
         "hairy_chestnuts" => (Trigger::Survive, hairy_chestnuts),
         "head_start" => (Trigger::Spell, head_start),
         "hearthguards" => (Trigger::Play, hearthguards),
         "heliotroopers" => (Trigger::Play, heliotroopers),
+        "heralds_hymn" => (Trigger::Spell, heralds_hymn),
         "high_priestess_klaxi" => (Trigger::Play, high_priestess_klaxi),
         "hunters_vengeance" => (Trigger::Spell, hunters_vengeance),
         "iceflakes" => (Trigger::Play, iceflakes),
@@ -158,12 +179,14 @@ pub fn find_ability(name: &str) -> Ability {
         "orgone_leechers" => (Trigger::BeforeMove, orgone_leechers),
         "original_blueprints" => (Trigger::BeforeMove, strengthen_unit_nearby),
         "overchargers" => (Trigger::Play, damage_first_enemy_in_front),
+        "ozone_purifiers" => (Trigger::Play, ozone_purifiers),
         "pan_heralds" => (Trigger::Play, pan_heralds),
         "personal_servers" => (Trigger::Play, strengthen_another_unit),
         "pillars_of_doom" => (Trigger::TurnStart, damage_enemy_base),
         "plague_monarchs" => (Trigger::BeforeMove, plague_monarchs),
         "potion_of_growth" => (Trigger::Spell, potion_of_growth),
         "powder_tower" => (Trigger::TurnStart, powder_tower),
+        "pricey_freedom" => (Trigger::Spell, pricey_freedom),
         "prime_oracle_bragda" => (Trigger::Survive, prime_oracle_bragda),
         "project_ph03_nix" => (Trigger::Death, project_ph03_nix),
         "quakefall_of_the_skies" => (Trigger::Spell, quakefall_of_the_skies),
@@ -195,6 +218,7 @@ pub fn find_ability(name: &str) -> Ability {
         "temple_guardians" => (Trigger::Play, temple_guardians),
         "temple_of_focus" => (Trigger::TurnStart, temple_of_focus),
         "temple_of_life" => (Trigger::TurnStart, temple_of_life),
+        "temple_of_space" => (Trigger::Play, temple_of_space),
         "temple_of_the_heart" => (Trigger::TurnStart, temple_of_the_heart),
         "terrific_slayers" => (Trigger::BeforeAttack, terrific_slayers),
         "terrifying_behemoths" => (Trigger::Play, terrifying_behemoths),
@@ -207,6 +231,7 @@ pub fn find_ability(name: &str) -> Ability {
         "twilight_prowlers" => (Trigger::Play, twilight_prowlers),
         "ubass_the_hunter" => (Trigger::Play, ubass_the_hunter),
         "underground_spring" => (Trigger::TurnStart, underground_spring),
+        "unhealthy_hysteria" => (Trigger::Spell, unhealthy_hysteria),
         "unstable_build" => (Trigger::TurnStart, unstable_build),
         "upgrade_point" => (Trigger::TurnStart, upgrade_point),
         "venomfall_spire" => (Trigger::TurnStart, poison_random_enemies),
@@ -217,16 +242,31 @@ pub fn find_ability(name: &str) -> Ability {
         "wandering_wyrms" => (Trigger::Play, wandering_wyrms),
         "wetland_deceivers" => (Trigger::Play, wetland_deceivers),
         "wild_saberpaws" => (Trigger::Play, wild_saberpaws),
+        "windmakers" => (Trigger::BeforeAttack, windmakers),
         "wisp_cloud" => (Trigger::BeforeAttack, wisp_cloud),
         "witches_of_the_wild" => (Trigger::Play, witches_of_the_wild),
         "wolfcloaks" => (Trigger::Play, wolfcloaks),
+        "xuri_lord_of_life" => (Trigger::Play, xuri_lord_of_life),
         "yowling_weavers" => (Trigger::BeforeAttack, yowling_weavers),
         _ => panic!("the Rust engine can't do the ability {name} yet"),
     };
-    Ability { trigger, effect }
+    let target_check: Option<TargetCheck> = match name {
+        "pricey_freedom" => Some(can_fly_for_a_price),
+        "unhealthy_hysteria" => Some(can_be_forced),
+        _ => None,
+    };
+    Ability { trigger, effect, target_check }
 }
 
-/// Use a card's ability. damage and attacked only matter for some triggers, and are explained in Use.
+/// Some spells need more than the right kind of target
+pub fn can_target(state: &GameState, cards: &[Card], card: &Card, player: usize, tile: Tile) -> bool {
+    match card.ability.unwrap().target_check {
+        Some(check) => check(state, cards, player, tile),
+        None => true,
+    }
+}
+
+/// Use a card's ability. damage and attack only matter for some triggers, and are explained in Use.
 pub fn use_ability(
     state: &mut GameState,
     cards: &[Card],
@@ -235,13 +275,15 @@ pub fn use_ability(
     row: i32,
     col: i32,
     damage: i32,
-    attacked: Option<Tile>,
+    attack: Option<Attack>,
 ) {
     let amount = card.amount.roll(&mut state.rng);
     let second_amount = card.second_amount.roll(&mut state.rng);
     let third_amount = card.third_amount.roll(&mut state.rng);
     let effect = card.ability.unwrap().effect;
-    effect(state, cards, Use { card, player, row, col, amount, second_amount, third_amount, damage, attacked });
+    let attacked = attack.and_then(|attack| attack.target);
+    let forced = attack.is_some_and(|attack| attack.forced);
+    effect(state, cards, Use { card, player, row, col, amount, second_amount, third_amount, damage, attacked, forced });
 }
 
 // Shared by more than one card
@@ -586,6 +628,40 @@ fn amberhides(state: &mut GameState, cards: &[Card], this: Use) {
     }
 }
 
+fn angelic_tikas(state: &mut GameState, cards: &[Card], this: Use) {
+    let bordering = bordering_tiles(this.row, this.col);
+    let enemies = find_targets(state, cards, this.player, Kind::EnemyUnit, &bordering);
+    let Some((row, col)) = pick_random(&mut state.rng, &enemies) else {
+        return;
+    };
+    confuse(state, row, col);
+    let front = this.row + forward(this.player);
+    if on_board(front, this.col) && is_empty(state, front, this.col) {
+        move_unit(state, this.row, this.col, front, this.col);
+    }
+}
+
+/// The amounts are how many spells, the most one can cost, and the most they can cost together
+fn archdruid_earyn(state: &mut GameState, cards: &[Card], this: Use) {
+    let mut mana_left = this.third_amount;
+    for _ in 0..this.amount {
+        let mut spells = state.players[this.player].hand.clone();
+        spells.retain(|&spell| {
+            let card = &cards[spell];
+            let cheap_enough = card.cost <= this.second_amount && card.cost <= mana_left;
+            card.card_type == CardType::Spell && cheap_enough && !spell_targets(state, cards, card).is_empty()
+        });
+        if spells.is_empty() || state.winner.is_some() {
+            return;
+        }
+        let spell = spells[state.rng.below(spells.len())];
+        let targets = spell_targets(state, cards, &cards[spell]);
+        let target = targets[state.rng.below(targets.len())];
+        mana_left -= cards[spell].cost;
+        cast_spell(state, cards, spell, target);
+    }
+}
+
 fn avian_stalkers(state: &mut GameState, cards: &[Card], this: Use) {
     let in_front = tiles_in_front(this.player, this.row, this.col);
     let enemies = find_targets(state, cards, this.player, Kind::Enemy, &in_front);
@@ -772,7 +848,9 @@ fn destructobots(state: &mut GameState, cards: &[Card], this: Use) {
 }
 
 fn devastators(state: &mut GameState, cards: &[Card], this: Use) {
-    if attacked_unit(state, cards, &this).is_none() {
+    if this.forced && this.attacked.is_none() {
+        damage_own_base(state, cards, this);
+    } else if attacked_unit(state, cards, &this).is_none() {
         damage_enemy(state, &this, this.attacked, this.amount);
     }
 }
@@ -784,6 +862,18 @@ fn divine_reptiles(state: &mut GameState, cards: &[Card], this: Use) {
     if let Some((row, col)) = pick_random(&mut state.rng, &units) {
         damage_and_replace(state, cards, &this, row, col);
     }
+}
+
+fn doctor_mia(state: &mut GameState, cards: &[Card], this: Use) {
+    let reach = match this.card.level {
+        Some(1) => bordering_tiles(this.row, this.col),
+        Some(2 | 3) => surrounding_tiles(this.row, this.col),
+        _ => all_tiles().to_vec(),
+    };
+    let mut tiles = movement_order(this.player).to_vec();
+    tiles.retain(|tile| reach.contains(tile));
+    let structures = find_targets(state, cards, this.player, Kind::FriendlyStructure, &tiles);
+    run_turn_start_abilities(state, cards, this.player, &structures);
 }
 
 fn draconic_roamers(state: &mut GameState, cards: &[Card], this: Use) {
@@ -814,6 +904,28 @@ fn edrik_the_fierce(state: &mut GameState, cards: &[Card], this: Use) {
     let around = surrounding_tiles(this.row, this.col);
     for (row, col) in find_targets(state, cards, this.player, Kind::EnemyUnit, &around) {
         spawn_if_empty(state, &this, row + forward(opponent(this.player)), col);
+    }
+}
+
+fn eloth_the_ignited(state: &mut GameState, cards: &[Card], this: Use) {
+    let in_front = tiles_in_front(this.player, this.row, this.col);
+    let Some(&enemy) = find_targets(state, cards, this.player, Kind::EnemyUnit, &in_front).first() else {
+        return;
+    };
+    let eloth = state.board.get(this.row, this.col).unwrap().unit_id;
+    let on_the_way = in_front.iter().take_while(|&&tile| tile != enemy);
+    if let Some(&(row, col)) = on_the_way.filter(|&&(row, col)| is_empty(state, row, col)).last() {
+        move_unit(state, this.row, this.col, row, col);
+    }
+
+    let (row, col) = push_away(state, (enemy.0 - forward(this.player), enemy.1), enemy);
+    deal_damage(state, row, col, this.amount);
+    if strength_at(state, row, col) == 0 {
+        // Clear the tile first, so Eloth can move into it
+        resolve_deaths(state, cards);
+        if let Some((row, col)) = find_unit(state, eloth) {
+            step_forward(state, cards, row, col);
+        }
     }
 }
 
@@ -969,6 +1081,17 @@ fn greenwood_ancients(state: &mut GameState, cards: &[Card], this: Use) {
     gain(state, &this, this.amount * enemies.len() as i32);
 }
 
+fn hair_raising_cats(state: &mut GameState, cards: &[Card], this: Use) {
+    let around = surrounding_tiles(this.row, this.col);
+    let mut enemies = find_targets(state, cards, this.player, Kind::EnemyUnit, &around);
+    enemies.retain(|&(row, col)| {
+        is_confused(state, row, col) && can_be_forced(state, cards, this.player, (row, col))
+    });
+    if let Some((row, col)) = pick_random(&mut state.rng, &enemies) {
+        force_attack(state, cards, row, col);
+    }
+}
+
 fn hairy_chestnuts(state: &mut GameState, _cards: &[Card], this: Use) {
     let enemy = opponent(this.player);
     let drained = this.amount.min(this.damage).min(state.players[enemy].base_health);
@@ -992,6 +1115,25 @@ fn hearthguards(state: &mut GameState, cards: &[Card], this: Use) {
 
 fn heliotroopers(state: &mut GameState, _cards: &[Card], this: Use) {
     poison(state, this.row, this.col);
+}
+
+fn heralds_hymn(state: &mut GameState, cards: &[Card], this: Use) {
+    gain(state, &this, this.amount);
+    let mut row_tiles = movement_order(this.player).to_vec();
+    row_tiles.retain(|&(row, _)| row == this.row);
+    let mut units = Vec::new();
+    for (row, col) in find_targets(state, cards, this.player, Kind::FriendlyUnit, &row_tiles) {
+        units.push(state.board.get(row, col).unwrap().unit_id);
+    }
+    for unit_id in units {
+        if state.winner.is_some() {
+            return;
+        }
+        // An earlier unit's fight might have killed this one or moved it
+        if let Some((row, col)) = find_unit(state, unit_id) {
+            step_forward(state, cards, row, col);
+        }
+    }
 }
 
 fn high_priestess_klaxi(state: &mut GameState, cards: &[Card], this: Use) {
@@ -1186,6 +1328,16 @@ fn orgone_leechers(state: &mut GameState, cards: &[Card], this: Use) {
     freeze_all(state, &enemies);
 }
 
+fn ozone_purifiers(state: &mut GameState, cards: &[Card], this: Use) {
+    let here = (this.row, this.col);
+    let bordering = bordering_tiles(this.row, this.col);
+    let mut enemies = find_targets(state, cards, this.player, Kind::EnemyUnit, &bordering);
+    enemies.retain(|&enemy| push_destination(state, here, enemy) != enemy);
+    if let Some(enemy) = pick_random(&mut state.rng, &enemies) {
+        push_away(state, here, enemy);
+    }
+}
+
 fn pan_heralds(state: &mut GameState, cards: &[Card], this: Use) {
     let around = surrounding_tiles(this.row, this.col);
     let units = find_targets(state, cards, this.player, Kind::FriendlyUnit, &around);
@@ -1212,6 +1364,29 @@ fn powder_tower(state: &mut GameState, cards: &[Card], this: Use) {
     damage_all(state, &enemies, this.amount);
     damage_base(state, opponent(this.player), this.amount, this.player);
     destroy(state, this.row, this.col);
+}
+
+fn pricey_freedom(state: &mut GameState, cards: &[Card], this: Use) {
+    let (row, col) = landing_tile(state, this.player, this.row, this.col).unwrap();
+    move_unit(state, this.row, this.col, row, col);
+    let others = others(state, cards, &Use { row, col, ..this }, Kind::FriendlyUnit);
+    if let Some((row, col)) = pick_random(&mut state.rng, &others) {
+        destroy(state, row, col);
+    }
+}
+
+/// The furthest empty tile up to 3 tiles ahead
+fn landing_tile(state: &GameState, player: usize, row: i32, col: i32) -> Option<Tile> {
+    let mut tiles = tiles_in_front(player, row, col);
+    tiles.truncate(3);
+    tiles.retain(|&(row, col)| is_empty(state, row, col));
+    tiles.last().copied()
+}
+
+/// The unit needs somewhere to land, and there has to be another one to destroy
+fn can_fly_for_a_price(state: &GameState, cards: &[Card], player: usize, tile: Tile) -> bool {
+    let units = find_targets(state, cards, player, Kind::FriendlyUnit, &all_tiles());
+    units.len() >= 2 && landing_tile(state, player, tile.0, tile.1).is_some()
 }
 
 fn prime_oracle_bragda(state: &mut GameState, cards: &[Card], this: Use) {
@@ -1420,6 +1595,47 @@ fn temple_of_life(state: &mut GameState, cards: &[Card], this: Use) {
     spawn_on_random(state, &Use { amount: this.second_amount, ..this }, &tiles, 1);
 }
 
+fn temple_of_space(state: &mut GameState, cards: &[Card], this: Use) {
+    let temple = state.board.get(this.row, this.col).unwrap().card;
+    let mut older = others(state, cards, &this, Kind::FriendlyStructure);
+    older.retain(|&(row, col)| state.board.get(row, col).unwrap().card == temple);
+    let Some(&(old_row, old_col)) = older.first() else {
+        return_as_cheaper_copy(state, cards, this.player, temple);
+        return;
+    };
+
+    let around = surrounding_tiles(old_row, old_col);
+    let mut waiting = find_targets(state, cards, this.player, Kind::Unit, &around);
+    for _ in 0..this.amount {
+        // Units keep their position relative to the temple. A tile can open up when another unit leaves it.
+        let new_tile = |(row, col): Tile| (row - old_row + this.row, col - old_col + this.col);
+        let mut ready = waiting.clone();
+        ready.retain(|&tile| {
+            let (row, col) = new_tile(tile);
+            on_board(row, col) && is_empty(state, row, col)
+        });
+        let Some(tile) = pick_random(&mut state.rng, &ready) else {
+            break;
+        };
+        waiting.retain(|&other| other != tile);
+        // The front line can't fall back during your own turn, even if the unit holding it leaves
+        state.frontline_mark = Some(frontline(state, this.player));
+        let (row, col) = new_tile(tile);
+        move_unit(state, tile.0, tile.1, row, col);
+    }
+    destroy(state, old_row, old_col);
+}
+
+/// Take a card that was just played back out of the deck, and put its cheaper copy in the hand
+fn return_as_cheaper_copy(state: &mut GameState, cards: &[Card], player: usize, card: usize) {
+    let copy = cards[card].cheaper_copy.unwrap();
+    let player = &mut state.players[player];
+    let position = player.deck.iter().position(|entry| entry.card == card).unwrap();
+    player.deck.remove(position);
+    player.hand.push(copy);
+    player.history.push(PastMove::Return(copy));
+}
+
 /// The weaker base is always at 1 or more, so stopping the stronger one at 1 means nobody loses from this
 fn temple_of_the_heart(state: &mut GameState, _cards: &[Card], this: Use) {
     let health = [state.players[0].base_health, state.players[1].base_health];
@@ -1523,6 +1739,14 @@ fn underground_spring(state: &mut GameState, _cards: &[Card], this: Use) {
     strengthen_base(state, this.player, moved);
 }
 
+fn unhealthy_hysteria(state: &mut GameState, cards: &[Card], this: Use) {
+    force_attack(state, cards, this.row, this.col);
+}
+
+fn can_be_forced(state: &GameState, cards: &[Card], _player: usize, (row, col): Tile) -> bool {
+    !forced_targets(state, cards, row, col).is_empty()
+}
+
 fn unstable_build(state: &mut GameState, _cards: &[Card], this: Use) {
     deal_damage(state, this.row, this.col, this.amount);
 }
@@ -1533,10 +1757,12 @@ fn upgrade_point(state: &mut GameState, cards: &[Card], this: Use) {
     strengthen_all(state, &constructs, this.amount);
 }
 
+/// It hurts its own side instead when it's forced to attack it
 fn victors_of_the_melee(state: &mut GameState, cards: &[Card], this: Use) {
     let around = surrounding_tiles(this.row, this.col);
-    let enemies = find_targets(state, cards, this.player, Kind::Enemy, &around);
-    damage_all(state, &enemies, this.amount);
+    let kind = if this.forced { Kind::Friendly } else { Kind::Enemy };
+    let targets = find_targets(state, cards, this.player, kind, &around);
+    damage_all(state, &targets, this.amount);
 }
 
 fn vindicators(state: &mut GameState, cards: &[Card], this: Use) {
@@ -1586,6 +1812,16 @@ fn wild_saberpaws(state: &mut GameState, cards: &[Card], this: Use) {
     }
 }
 
+fn windmakers(state: &mut GameState, cards: &[Card], this: Use) {
+    let Some(enemy) = attacked_unit(state, cards, &this) else {
+        return;
+    };
+    if strength_at(state, enemy.0, enemy.1) > strength_at(state, this.row, this.col) {
+        let (row, col) = push_away(state, (this.row, this.col), enemy);
+        deal_damage(state, row, col, this.amount);
+    }
+}
+
 fn wisp_cloud(state: &mut GameState, cards: &[Card], this: Use) {
     let Some((row, col)) = attacked_unit(state, cards, &this) else {
         return;
@@ -1608,6 +1844,19 @@ fn witches_of_the_wild(state: &mut GameState, cards: &[Card], this: Use) {
 fn wolfcloaks(state: &mut GameState, cards: &[Card], this: Use) {
     let others = others(state, cards, &this, Kind::FriendlyUnit);
     lose_strength(state, this.row, this.col, this.amount * others.len() as i32);
+}
+
+fn xuri_lord_of_life(state: &mut GameState, cards: &[Card], this: Use) {
+    let in_front = tiles_in_front(this.player, this.row, this.col);
+    let Some(landing) = in_front.iter().position(|&(row, col)| is_empty(state, row, col)) else {
+        return;
+    };
+    let (row, col) = in_front[landing];
+    move_unit(state, this.row, this.col, row, col);
+    for (row, col) in find_targets(state, cards, this.player, Kind::FriendlyUnit, &in_front[..landing]) {
+        give_strength(state, row, col, this.amount);
+        vitalize(state, row, col);
+    }
 }
 
 fn yowling_weavers(state: &mut GameState, cards: &[Card], this: Use) {

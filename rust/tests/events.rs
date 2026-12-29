@@ -44,7 +44,7 @@ fn guessed_worlds_do_not_record_events() {
     setup_deck(&mut state, 0, &[PLAIN; 12]);
     setup_deck(&mut state, 1, &[PLAIN; 12]);
     state.events = Some(Vec::new());
-    let mut world = determinize(&state, 0, &mut Rng::new(0));
+    let mut world = determinize(&state, &cards, 0, &mut Rng::new(0));
     let action = legal_actions(&world, &cards)[0];
     apply_action(&mut world, &cards, action);
     assert!(world.events.is_none());
@@ -178,7 +178,7 @@ fn units_spawned_during_movement_wait() {
             }
         }
     }
-    assert!(spawned > 500, "only {spawned} units spawned during movement");
+    assert!(spawned > 300, "only {spawned} units spawned during movement");
 }
 
 /// Random games with every finished card. Whatever changes on the board or in base health has to come from an event

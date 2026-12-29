@@ -69,8 +69,8 @@ fn swap_hidden_cards(state: &mut GameState) {
     state.rng = Rng::new(12345);
 }
 
-fn guess(state: &GameState, seed: u64) -> (Vec<usize>, Vec<(usize, f64)>, Vec<(usize, f64)>, f64) {
-    let mut world = determinize(state, 0, &mut Rng::new(seed));
+fn guess(state: &GameState, cards: &[Card], seed: u64) -> (Vec<usize>, Vec<(usize, f64)>, Vec<(usize, f64)>, f64) {
+    let mut world = determinize(state, cards, 0, &mut Rng::new(seed));
     let mut decks = Vec::new();
     for player in &world.players {
         decks.push(player.deck.iter().map(|entry| (entry.card, entry.weight)).collect::<Vec<_>>());
@@ -90,7 +90,7 @@ fn real_hidden_cards_never_leak_into_the_guess() {
         let mut swapped = real.clone();
         swap_hidden_cards(&mut swapped);
 
-        assert!(guess(&real, seed) == guess(&swapped, seed), "the guess changed in game {seed}");
+        assert!(guess(&real, &cards, seed) == guess(&swapped, &cards, seed), "the guess changed in game {seed}");
         enemy_cycles += real.players[1].history.iter().filter(|past| matches!(past, PastMove::Cycle(_))).count();
         if real.players[1].hand != swapped.players[1].hand {
             hands_changed += 1;

@@ -1,11 +1,12 @@
-use crate::draw::{DeckCard, next_weight, opening_weights, pick_weighted};
+use crate::cards::Card;
+use crate::draw::{DeckCard, HAND_SIZE, next_weight, opening_weights, pick_weighted};
 use crate::effects::opponent;
 use crate::rng::Rng;
 use crate::state::{GameState, PastMove};
 
 /// Return a copy of the game where everything this player can't see has been replaced by a guess.
 /// The guess only uses what the player is allowed to know, so the real hidden cards never leak in.
-pub fn determinize(state: &GameState, player: usize, rng: &mut Rng) -> GameState {
+pub fn determinize(state: &GameState, cards: &[Card], player: usize, rng: &mut Rng) -> GameState {
     let mut world = state.clone();
     world.rng = Rng::new(rng.below(1 << 32) as u64);
     world.events = None;
@@ -14,23 +15,33 @@ pub fn determinize(state: &GameState, player: usize, rng: &mut Rng) -> GameState
 
     // The opponent's hand is guessed by drawing from their deck using the guessed weights
     let other = &mut world.players[opponent(player)];
-    let mut copies = guess_weights(&other.deck_list, &public_history(&other.history), rng);
-    for card in &mut other.hand {
+    let (mut copies, known) = guess_weights(cards, &other.deck_list, &public_history(&other.history), rng);
+    let hand_size = other.hand.len();
+    other.hand.clear();
+    other.hand.extend(known);
+    while other.hand.len() < hand_size {
         let position = pick_weighted(rng, &copies);
-        *card = copies.remove(position).card;
+        other.hand.push(copies.remove(position).card);
     }
     other.deck = copies;
     world
 }
 
-/// What the other player sees: the card for every play, and None for a cycle
-fn public_history(history: &[PastMove]) -> Vec<Option<usize>> {
+/// What the other player sees of a move
+enum Seen {
+    Play(usize),
+    Cycle,
+    Return(usize),
+}
+
+fn public_history(history: &[PastMove]) -> Vec<Seen> {
     let mut seen = Vec::with_capacity(history.len());
     for past_move in history {
-        match past_move {
-            PastMove::Play(card) => seen.push(Some(*card)),
-            PastMove::Cycle(_) => seen.push(None),
-        }
+        seen.push(match past_move {
+            PastMove::Play(card) => Seen::Play(*card),
+            PastMove::Cycle(_) => Seen::Cycle,
+            PastMove::Return(card) => Seen::Return(*card),
+        });
     }
     seen
 }
@@ -55,8 +66,10 @@ fn guess_own_deck(state: &GameState, player: usize, rng: &mut Rng) -> Vec<DeckCa
     rng.shuffle(&mut openings);
     for i in 0..never_drawn.len() {
         let mut weight = openings[i];
-        for _ in &me.history {
-            weight = next_weight(weight);
+        for past_move in &me.history {
+            if !matches!(past_move, PastMove::Return(_)) {
+                weight = next_weight(weight);
+            }
         }
         deck.push(DeckCard { card: never_drawn[i], weight });
     }
@@ -66,8 +79,14 @@ fn guess_own_deck(state: &GameState, player: usize, rng: &mut Rng) -> Vec<DeckCa
     deck
 }
 
-/// Guess each card's draw weight from the deck list and the public history of plays and cycles
-fn guess_weights(deck_list: &[usize], history: &[Option<usize>], rng: &mut Rng) -> Vec<DeckCard> {
+/// Guess each card's draw weight from the deck list and the public history of plays and cycles.
+/// Also returns a card that must be in the hand, if there is one: a cheaper copy that came back and wasn't used yet.
+fn guess_weights(
+    cards: &[Card],
+    deck_list: &[usize],
+    history: &[Seen],
+    rng: &mut Rng,
+) -> (Vec<DeckCard>, Option<usize>) {
     let mut order = deck_list.to_vec();
     rng.shuffle(&mut order);
     let weights = opening_weights(order.len());
@@ -76,15 +95,42 @@ fn guess_weights(deck_list: &[usize], history: &[Option<usize>], rng: &mut Rng) 
         copies.push(DeckCard { card: order[i], weight: weights[i] });
     }
 
+    let mut known = None;
     for seen in history {
         let returned = match seen {
-            Some(card) => copies.iter().position(|copy| copy.card == *card).expect("played card is not in the deck list"),
-            None => pick_weighted(rng, &copies),
+            Seen::Return(copy) => {
+                let original = cards[*copy].copy_of.unwrap();
+                copies.remove(find(&copies, original));
+                known = Some(*copy);
+                continue;
+            }
+            Seen::Play(card) => {
+                let position = match known {
+                    Some(copy) if copy == *card => put_back(&mut copies, &mut known),
+                    _ => find(&copies, *card),
+                };
+                // A cheaper copy goes back to its normal cost once it's played
+                copies[position].card = cards[*card].copy_of.unwrap_or(*card);
+                position
+            }
+            // Any card in their hand could be the one they cycled
+            Seen::Cycle if known.is_some() && rng.below(HAND_SIZE) == 0 => put_back(&mut copies, &mut known),
+            Seen::Cycle => pick_weighted(rng, &copies),
         };
         for copy in &mut copies {
             copy.weight = next_weight(copy.weight);
         }
         copies[returned].weight = 1.0;
     }
-    copies
+    (copies, known)
+}
+
+fn find(copies: &[DeckCard], card: usize) -> usize {
+    copies.iter().position(|copy| copy.card == card).expect("played card is not in the deck list")
+}
+
+/// Put the known card back with the rest and return its position
+fn put_back(copies: &mut Vec<DeckCard>, known: &mut Option<usize>) -> usize {
+    copies.push(DeckCard { card: known.take().unwrap(), weight: 1.0 });
+    copies.len() - 1
 }

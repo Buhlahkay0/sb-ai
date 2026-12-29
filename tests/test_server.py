@@ -348,7 +348,7 @@ def test_bad_levels_and_base_health_are_rejected(settings):
     (["token_satyrs"], 12, "unknown card: token_satyrs"),
     (["doppelbocks:6"], 12, "level from 1 to 5 for doppelbocks, not 6"),
     (["doppelbocks:"], 12, "level from 1 to 5"),
-    (["archdruid_earyn"], 12, "isn't in the Rust engine yet"),
+    (["broodmother_qordia"], 12, "isn't in the Rust engine yet"),
     ([], 11, "has 11 cards, but it needs 12"),
 ])
 def test_a_broken_deck_file_says_what_is_wrong(my_deck, cards, size, problem):

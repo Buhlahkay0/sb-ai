@@ -81,7 +81,7 @@ impl IsmctsAgent {
 
         // The search treats a win later the same as a win now, so take an immediate win if there is one
         let player = state.current_player;
-        let world = determinize(state, player, &mut self.rng);
+        let world = determinize(state, cards, player, &mut self.rng);
         for &action in &actions {
             let mut after = world.clone();
             apply_action(&mut after, cards, action);
@@ -112,7 +112,7 @@ impl IsmctsAgent {
         let mut tree = vec![Node::new(None, state.current_player)];
         let mut count = 0;
         while self.keep_searching(count, start) {
-            let world = determinize(state, state.current_player, &mut self.rng);
+            let world = determinize(state, cards, state.current_player, &mut self.rng);
             self.run_iteration(&mut tree, world, cards);
             count += 1;
         }

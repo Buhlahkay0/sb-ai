@@ -1,7 +1,7 @@
 use crate::rng::Rng;
 use crate::state::GameState;
 
-const HAND_SIZE: usize = 4;
+pub const HAND_SIZE: usize = 4;
 
 #[derive(Clone, Copy)]
 pub struct DeckCard {

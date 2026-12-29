@@ -73,17 +73,19 @@ impl Board {
     }
 }
 
-/// A card that went back into its owner's deck. The other player sees which card was played, but not which was cycled.
+/// The other player sees which card was played, but not which was cycled
 #[derive(Clone, Copy)]
 pub enum PastMove {
     Play(usize),
     Cycle(usize),
+    /// The card that was just played came back to the hand as this cheaper copy
+    Return(usize),
 }
 
 impl PastMove {
     pub fn card(self) -> usize {
         match self {
-            PastMove::Play(card) | PastMove::Cycle(card) => card,
+            PastMove::Play(card) | PastMove::Cycle(card) | PastMove::Return(card) => card,
         }
     }
 }

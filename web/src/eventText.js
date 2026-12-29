@@ -30,6 +30,16 @@ const LOST_STATUS = {
   disable: 'gets its ability back',
 }
 
+// Units can also be pushed, fly or teleport, so they don't always go forward
+function moveDirection(event) {
+  const rows = event.to[0] - event.from[0]
+  if (event.from[1] !== event.to[1]) {
+    return rows === 0 ? 'sideways' : 'to another tile'
+  }
+  const forward = event.player === 0 ? rows < 0 : rows > 0
+  return forward ? 'forward' : 'back'
+}
+
 export function eventText(event, cards, mode) {
   const who = playerName(event.player, mode)
   const whose = possessive(event.player, mode)
@@ -45,10 +55,8 @@ export function eventText(event, cards, mode) {
       return `${who} ${verb('end', event.player, mode)} the turn`
     case 'place':
       return `${who} ${verb('play', event.player, mode)} ${card}`
-    case 'move': {
-      const direction = event.from[1] === event.to[1] ? 'forward' : 'sideways'
-      return `${whose} ${card} moves ${direction}`
-    }
+    case 'move':
+      return `${whose} ${card} moves ${moveDirection(event)}`
     case 'attack': {
       const target = cards[event.target_card_id].name
       // A confused unit can attack its own side
