@@ -15,3 +15,6 @@ dist/
 
 # Rust build output
 rust/target/
+
+# Pictures of the real game, which show player names
+screenshots/

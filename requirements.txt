@@ -1,2 +1,5 @@
 flask
 pytest
+mss
+opencv-python
+pyautogui
