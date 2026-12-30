@@ -81,3 +81,22 @@ finished card. The other AIs only exist in Python, so their matches use the Pyth
   first.
 - `--trees 6` makes 6 separate `rust` trees vote on each move instead, and `--iterations` is then for each tree. The
   move is the same however many cores build them, so `--trees 6 --cores 1 --jobs 6` tests six-core voting.
+
+## Real game
+
+`real_game/` is the start of a program that plays the real Stormbound. So far it recognizes which screen the game is
+on, when a match starts, both factions, whether the game history is open, both players' mana and base health, the cards
+in our hand, and when it's ready for the next move. When a card is open, it reads which card it is, whose it is,
+its strength and its status effects.
+
+```bash
+.venv/bin/python -m real_game.watch
+.venv/bin/python -m real_game.play
+```
+
+- `watch` prints what it sees and never clicks.
+- `play` uses the real mouse. So far it only waits for a match, reads the factions and opens the game history. To stop
+  it, press Ctrl+C or push the mouse into a corner of the main screen.
+
+Run the game in fullscreen on a 1920x1080 monitor. On a Mac, the app you run this from needs permission in System
+Settings > Privacy & Security: Screen Recording for both, and Accessibility for `play`.
