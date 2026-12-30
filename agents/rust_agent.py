@@ -29,11 +29,12 @@ class RustAgent:
     `workers` is then how many are built at the same time, which changes the speed but not the move.
 
     With `guess_deck` it isn't told the opponent's deck list, only their faction, and makes up the cards it hasn't seen.
-    That only works in RustGame.
+    `guess_level` is the level it expects those cards to be, or None for the same level as the rest of the match. This
+    only works in RustGame.
     """
 
     def __init__(self, seed=None, seconds=1.0, iterations=None, exploration=DEFAULT_EXPLORATION,
-                 playout_policy=DEFAULT_PLAYOUT, trees=None, workers=1, guess_deck=False):
+                 playout_policy=DEFAULT_PLAYOUT, trees=None, workers=1, guess_deck=False, guess_level=None):
         self.rng = random.Random(seed)
         self.seconds = seconds
         self.iterations = iterations
@@ -42,6 +43,7 @@ class RustAgent:
         self.trees = trees
         self.workers = workers
         self.guess_deck = guess_deck
+        self.guess_level = guess_level
 
     def choose_action(self, state):
         answer = self.search(state, self.rng.randrange(2 ** 32))

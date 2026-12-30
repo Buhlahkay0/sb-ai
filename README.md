@@ -75,6 +75,8 @@ finished card. The other AIs only exist in Python, so their matches use the Pyth
 - `--guess-deck` hides the opponent's deck list from `rust`, so it only sees their faction and has to guess the cards
   they haven't played. Add `-a` or `-b` for just one side. The settings are in `data/deck_guess.json`: which mana curve
   to use, how much each card they play takes off it, and how popular each card is.
+- `--guess-level 4` is the level `rust` expects for the cards it guesses. Leave it out to use the match's card level.
+  Cards they have already played always use their real level.
 - With `--cores 6`, the same seed can give different `rust` moves, because it depends on which core gets somewhere
   first.
 - `--trees 6` makes 6 separate `rust` trees vote on each move instead, and `--iterations` is then for each tree. The

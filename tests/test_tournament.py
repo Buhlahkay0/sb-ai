@@ -5,6 +5,7 @@ import pytest
 
 from agents.random_agent import RandomAgent
 from agents.registry import make_agent
+from agents.rust_game import describe_agent
 from harness.tournament import (
     RESULT_COLUMNS,
     agent_settings,
@@ -238,6 +239,38 @@ def test_only_rust_can_guess_decks():
     for agents in [["rust", "greedy"], ["random", "rust"]]:
         with pytest.raises(SystemExit):
             parse_args([*agents, "--deck", "swarm", "--guess-deck-a"])
+
+
+def test_guessed_cards_get_the_expected_level():
+    def guessed_levels(agent):
+        cards = describe_agent(agent, card_level=3)["deck_guess"]["cards"]
+        return {card.split(":")[1] for card in cards}
+
+    assert guessed_levels(make_agent("rust", 0, guess_deck=True)) == {"3"}
+    assert guessed_levels(make_agent("rust", 0, guess_deck=True, guess_level=5)) == {"5"}
+
+
+def test_the_expected_level_needs_an_ai_that_guesses():
+    args = parse_args(["rust", "rust", "--guess-deck-a", "--guess-level", "4"])
+    assert side_value(args, "guess_level", "a") == 4
+    assert agent_settings(make_agent("rust", 0, guess_deck=True, guess_level=4))["guess_level"] == 4
+    assert agent_settings(make_agent("rust", 0, guess_level=4))["guess_level"] is None
+    for options in [["--guess-level", "4"], ["--guess-deck-a", "--guess-level-b", "4"],
+                    ["--guess-deck", "--guess-level", "6"]]:
+        with pytest.raises(SystemExit):
+            parse_args(["rust", "rust", *options])
+
+
+@needs_rust
+def test_a_wrong_expected_level_still_plays_and_changes_the_match():
+    """The real cards are level 2, and the AI finds out as they're played."""
+    match = {"games": 12, "deck_a": "swarm", "deck_b": "ironclad", "jobs": 6, "card_level": 2}
+    knower = make_agent("rust", 0, iterations=200)
+    right = run_rust_match(make_agent("rust", 0, iterations=200, guess_deck=True), knower, **match)
+    same = run_rust_match(make_agent("rust", 0, iterations=200, guess_deck=True, guess_level=2), knower, **match)
+    wrong = run_rust_match(make_agent("rust", 0, iterations=200, guess_deck=True, guess_level=5), knower, **match)
+    assert [right[name] for name in COUNTS] == [same[name] for name in COUNTS]
+    assert [right[name] for name in COUNTS] != [wrong[name] for name in COUNTS]
 
 
 @needs_rust

@@ -52,12 +52,12 @@ def describe_agent(agent, card_level):
     if isinstance(agent, RustAgent):
         settings = {"name": "rust", **agent.settings()}
         if agent.guess_deck:
-            settings["deck_guess"] = load_deck_guess(card_level)
+            settings["deck_guess"] = load_deck_guess(agent.guess_level or card_level)
         return settings
     return {"name": "random"}
 
 
-def load_deck_guess(card_level):
+def load_deck_guess(level):
     """How to guess the opponent's deck, and the cards that could be in it. Unfinished cards are left out."""
     with open(CARD_FILE) as file:
         cards = json.load(file)
@@ -66,7 +66,7 @@ def load_deck_guess(card_level):
     settings["cards"] = []
     for name, card in cards.items():
         if not card.get("token") and is_finished(card):
-            settings["cards"].append(f"{name}:{card_level}")
+            settings["cards"].append(f"{name}:{level}")
     return settings
 
 
