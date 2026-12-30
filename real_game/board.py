@@ -56,9 +56,9 @@ def is_dimmed(picture):
     return all(picture[y, x][0] < DIMMED_BLUE for x, y in BUTTON_SPOTS)
 
 
-def open_tile(camera, mouse, row, col):
-    """Click a tile and read the card that opens, or None if the tile is empty."""
-    mouse.click(tile_spot(row, col))
+def open_card(camera, mouse, spot):
+    """Click a spot and read the card that opens, or None if nothing does."""
+    mouse.click(spot)
     time.sleep(CARD_SECONDS)
     picture = camera.look()
     card = read_opened_card(picture)
@@ -85,7 +85,7 @@ def read_board(camera, mouse):
         for col in range(COLS):
             if looks_empty(picture, row, col):
                 continue
-            card = open_tile(camera, mouse, row, col)
+            card = open_card(camera, mouse, tile_spot(row, col))
             if card is not None:
                 board[row, col] = card
                 close_card(camera, mouse)

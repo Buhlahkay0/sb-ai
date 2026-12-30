@@ -87,20 +87,23 @@ finished card. The other AIs only exist in Python, so their matches use the Pyth
 `real_game/` is the start of a program that plays the real Stormbound. So far it recognizes which screen the game is
 on, when a match starts, both factions, whether the game history is open, both players' mana and base health, the cards
 in our hand, and when it's ready for the next move. When a card is open, it reads which card it is, whose it is,
-its strength and its status effects. It can also read the whole board by clicking each tile
-that has something on it.
+its strength and its status effects. It can also read the whole board by clicking each tile that has something on it,
+and keep track of the cards the opponent has played from the game history.
 
 ```bash
 .venv/bin/python -m real_game.watch
 .venv/bin/python -m real_game.play
 .venv/bin/python -m real_game.board
+.venv/bin/python -m real_game.history
 ```
 
 - `watch` prints what it sees and never clicks.
 - `play` uses the real mouse. So far it only waits for a match, reads the factions and opens the game history. To stop
   it, press Ctrl+C or push the mouse into a corner of the main screen.
 - `board` uses the real mouse to read the board once and print it. It has to be your turn.
+- `history` uses the real mouse to read the opponent's cards in the game history once and print them. It has to be your
+  turn.
 
 Run the game in fullscreen on a 1920x1080 monitor. On a Mac, the app you run this from needs permission in System
-Settings > Privacy & Security: Screen Recording for all of them, and Accessibility for `play`
-and `board`.
+Settings > Privacy & Security: Screen Recording for all of them, and Accessibility for everything except
+`watch`.
