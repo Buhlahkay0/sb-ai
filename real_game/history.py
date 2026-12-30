@@ -76,6 +76,7 @@ class HistoryTracker:
     def __init__(self):
         self.shown = []
         self.enemy_cards = []  # ids in the order they were played, or None for a card we couldn't read
+        self.enemy_levels = {}  # the level of each card we have seen them play
         self.may_have_missed = False
 
     def update(self, camera, mouse):
@@ -102,9 +103,18 @@ class HistoryTracker:
                 opened = open_card(camera, mouse, card_spot(number))
                 cards.append(opened.card if opened else None)
                 if opened:
+                    if opened.card and opened.level:
+                        self.enemy_levels[opened.card] = opened.level
                     close_card(camera, mouse)
         self.enemy_cards += cards
         return cards
+
+    def cards_with_levels(self, guess_level):
+        """The opponent's cards the way the AI writes them, like "doppelbocks:3", without the ones we couldn't read.
+
+        guess_level is for cards whose level we haven't been able to read yet.
+        """
+        return [f"{card}:{self.enemy_levels.get(card, guess_level)}" for card in self.enemy_cards if card]
 
 
 def main():
@@ -115,8 +125,10 @@ def main():
         raise SystemExit("It has to be your turn in a match.")
     if is_dimmed(picture):
         close_card(camera, mouse)
-    cards = HistoryTracker().update(camera, mouse)
-    print("The opponent played, oldest first:", ", ".join(card or "unknown" for card in cards) or "nothing yet")
+    tracker = HistoryTracker()
+    cards = tracker.update(camera, mouse)
+    names = [f"{card} (level {tracker.enemy_levels.get(card, 'unknown')})" if card else "unknown" for card in cards]
+    print("The opponent played, oldest first:", ", ".join(names) or "nothing yet")
 
 
 if __name__ == "__main__":

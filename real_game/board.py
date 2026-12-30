@@ -63,7 +63,7 @@ def open_card(camera, mouse, spot):
     picture = camera.look()
     card = read_opened_card(picture)
     if card is None and is_dimmed(picture):
-        return OpenedCard(owner=None, card=None, strength=None, effects=[])
+        return OpenedCard(owner=None, card=None, level=None, strength=None, effects=[])
     return card
 
 
@@ -105,7 +105,8 @@ def main():
     board = read_board(camera, mouse)
     for (row, col), card in board.items():
         effects = ", ".join(card.effects) or "no effects"
-        print(f"row {row}, column {col}: {card.owner} {card.card}, strength {card.strength}, {effects}")
+        name = f"{card.owner} {card.card}, level {card.level}"
+        print(f"row {row}, column {col}: {name}, strength {card.strength}, {effects}")
     print(f"{len(board)} cards in {time.monotonic() - start:.1f} seconds")
 
 

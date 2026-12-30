@@ -87,8 +87,8 @@ finished card. The other AIs only exist in Python, so their matches use the Pyth
 `real_game/` is the start of a program that plays the real Stormbound. So far it recognizes which screen the game is
 on, when a match starts, both factions, whether the game history is open, both players' mana and base health, the cards
 in our hand, and when it's ready for the next move. When a card is open, it reads which card it is, whose it is,
-its strength and its status effects. It can also read the whole board by clicking each tile that has something on it,
-and keep track of the cards the opponent has played from the game history.
+its level, its strength and its status effects. It can also read the whole board by clicking each tile that has
+something on it, and keep track of the cards the opponent has played from the game history.
 
 ```bash
 .venv/bin/python -m real_game.watch

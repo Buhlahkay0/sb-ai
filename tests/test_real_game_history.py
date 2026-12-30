@@ -92,7 +92,16 @@ def test_only_new_enemy_cards_are_opened():
     assert tracker.update(game, game) == []
     assert len(game.clicks) == 4
     assert tracker.enemy_cards == ["summon_militia", "copperskin_ranger"]
+    assert tracker.enemy_levels == {"summon_militia": 2, "copperskin_ranger": 2}
     assert not tracker.may_have_missed
+
+
+def test_a_level_is_guessed_until_we_see_it():
+    tracker = HistoryTracker()
+    tracker.enemy_cards = ["doppelbocks", None, "felflares"]
+    assert tracker.cards_with_levels(guess_level=3) == ["doppelbocks:3", "felflares:3"]
+    tracker.enemy_levels["doppelbocks"] = 1
+    assert tracker.cards_with_levels(guess_level=3) == ["doppelbocks:1", "felflares:3"]
 
 
 @needs_screenshots

@@ -23,6 +23,8 @@ SPOTS = {
     "my_base": ("base", TextSpot(920, 690, 64, 80, 16, 24, dark_text=True)),
     "enemy_base": ("base", TextSpot(932, 42, 64, 60, 16, 24, dark_text=True)),
     "strength": ("card", TextSpot(826, 702, 60, 44, 25, 31)),
+    # Just the digit after the word LEVEL
+    "level": ("card", TextSpot(986, 718, 18, 24, 9, 18)),
 }
 
 

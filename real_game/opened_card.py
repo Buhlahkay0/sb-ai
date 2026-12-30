@@ -34,6 +34,7 @@ MOST_EFFECTS = 4
 class OpenedCard:
     owner: str | None  # "my" or "enemy", or None if we couldn't tell
     card: str | None  # the card's id, or None if we couldn't read its name
+    level: int | None  # tokens don't have one
     strength: int | None  # spells don't have one, and it's also None if there's a digit we don't know
     effects: list[str]
 
@@ -75,4 +76,5 @@ def read_opened_card(picture):
     if owner is None:
         return None
     card, _ = closest_card(read_letters(picture, OPENED_NAME))
-    return OpenedCard(owner, card, read_number(picture, "strength"), read_effects(picture))
+    level, strength = read_number(picture, "level"), read_number(picture, "strength")
+    return OpenedCard(owner, card, level, strength, read_effects(picture))

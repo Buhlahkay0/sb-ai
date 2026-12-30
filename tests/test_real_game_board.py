@@ -104,7 +104,7 @@ def test_read_board():
 def test_a_card_we_cannot_read_is_not_an_empty_tile():
     game = PretendGame({(1, 1): "15_unit_card_open"})
     game.hide_border = True
-    assert read_board(game, game) == {(1, 1): OpenedCard(None, None, None, [])}
+    assert read_board(game, game) == {(1, 1): OpenedCard(None, None, None, None, [])}
 
 
 @needs_screenshots

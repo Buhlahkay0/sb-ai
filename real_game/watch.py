@@ -26,7 +26,7 @@ def describe(picture):
             text += f", {name} {read_number(picture, name)}"
     card = read_opened_card(picture)
     if card is not None:
-        text += f", {card.owner} {card.card or 'unknown'} open, strength {card.strength}"
+        text += f", {card.owner} {card.card or 'unknown'} open, level {card.level}, strength {card.strength}"
         text += f", effects: {', '.join(card.effects) or 'none'}"
     return text
 
