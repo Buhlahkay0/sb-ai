@@ -99,6 +99,7 @@ history. It can play or cycle a card and end the turn when you tell it to.
 .venv/bin/python -m real_game.moves play doppelbocks 4 1
 .venv/bin/python -m real_game.moves cycle doppelbocks
 .venv/bin/python -m real_game.moves end
+.venv/bin/python -m real_game.think --deck pillar
 ```
 
 - `watch` prints what it sees and never clicks.
@@ -109,6 +110,8 @@ history. It can play or cycle a card and end the turn when you tell it to.
   turn.
 - `moves` uses the real mouse to play a card on a row and column, cycle a card or end the turn. Row 0 is the enemy's
   side.
+- `think` uses the real mouse to read everything, and prints the move the AI would make without making it. `--deck` has
+  to be the deck you're playing.
 
 Run the game in fullscreen on a 1920x1080 monitor. On a Mac, the app you run this from needs permission in System
 Settings > Privacy & Security: Screen Recording for all of them, and Accessibility for everything except

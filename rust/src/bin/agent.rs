@@ -38,6 +38,12 @@ fn answer(position: &Value, card_file: &str) -> Value {
 
 fn cards_in_game(position: &Value) -> Vec<String> {
     let mut card_ids = Vec::new();
+    // In the real game there can be cards that aren't in either deck list, so the bot sends every card it needs
+    if let Some(cards) = position["cards"].as_array() {
+        for card_id in cards {
+            card_ids.push(card_id.as_str().unwrap().to_string());
+        }
+    }
     for player in position["players"].as_array().unwrap() {
         for card_id in player["deck_list"].as_array().unwrap() {
             card_ids.push(card_id.as_str().unwrap().to_string());
@@ -68,10 +74,10 @@ fn read_state(position: &Value, cards: &[Card]) -> GameState {
                 strength: number(&unit["strength"]),
                 unit_id: unit["id"].as_u64().unwrap() as u32,
                 vitalized: unit["vitalized"].as_bool().unwrap(),
-                // The Python engine doesn't have these three
-                poisoned: false,
-                frozen: false,
-                confused: false,
+                // The Python engine doesn't have these three, so it doesn't send them
+                poisoned: unit["poisoned"] == true,
+                frozen: unit["frozen"] == true,
+                confused: unit["confused"] == true,
                 disabled: unit["disabled"].as_bool().unwrap(),
                 extra_movement: 0,
             },
