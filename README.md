@@ -88,13 +88,17 @@ finished card. The other AIs only exist in Python, so their matches use the Pyth
 on, when a match starts, both factions, whether the game history is open, both players' mana and base health, the cards
 in our hand, and when it's ready for the next move. When a card is open, it reads which card it is, whose it is,
 its level, its strength and its status effects. It can also read the whole board by clicking each tile that has
-something on it, and keep track of the cards the opponent has played from the game history.
+something on it, and keep track of the cards the opponent has played from the game
+history. It can play or cycle a card and end the turn when you tell it to.
 
 ```bash
 .venv/bin/python -m real_game.watch
 .venv/bin/python -m real_game.play
 .venv/bin/python -m real_game.board
 .venv/bin/python -m real_game.history
+.venv/bin/python -m real_game.moves play doppelbocks 4 1
+.venv/bin/python -m real_game.moves cycle doppelbocks
+.venv/bin/python -m real_game.moves end
 ```
 
 - `watch` prints what it sees and never clicks.
@@ -103,6 +107,8 @@ something on it, and keep track of the cards the opponent has played from the ga
 - `board` uses the real mouse to read the board once and print it. It has to be your turn.
 - `history` uses the real mouse to read the opponent's cards in the game history once and print them. It has to be your
   turn.
+- `moves` uses the real mouse to play a card on a row and column, cycle a card or end the turn. Row 0 is the enemy's
+  side.
 
 Run the game in fullscreen on a 1920x1080 monitor. On a Mac, the app you run this from needs permission in System
 Settings > Privacy & Security: Screen Recording for all of them, and Accessibility for everything except

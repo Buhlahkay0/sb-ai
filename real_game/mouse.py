@@ -16,6 +16,8 @@ HOME = (10, HEIGHT - 10)
 # The game can miss a click that is too short
 CLICK_SECONDS = 0.05
 
+DRAG_SECONDS = 0.3
+
 
 def check_permission():
     """Without permission a Mac ignores our clicks and gives no error, so ask for it here."""
@@ -56,10 +58,13 @@ class Mouse:
         self.awake = stay_awake()
         self.monitor = monitor
 
-    def move(self, spot):
+    def on_monitor(self, spot):
         x = self.monitor["left"] + spot[0] * self.monitor["width"] / WIDTH
         y = self.monitor["top"] + spot[1] * self.monitor["height"] / HEIGHT
-        pyautogui.moveTo(x, y)
+        return x, y
+
+    def move(self, spot):
+        pyautogui.moveTo(*self.on_monitor(spot))
 
     def go_home(self):
         self.move(HOME)
@@ -70,3 +75,13 @@ class Mouse:
         time.sleep(CLICK_SECONDS)
         pyautogui.mouseUp()
         self.go_home()
+
+    def drag(self, start, end):
+        self.move(start)
+        pyautogui.mouseDown()
+        try:
+            # We press and let go of the button ourselves. On a Mac, dragging only works if we say which button.
+            pyautogui.dragTo(*self.on_monitor(end), duration=DRAG_SECONDS, button="left", mouseDownUp=False)
+        finally:
+            pyautogui.mouseUp()
+            self.go_home()

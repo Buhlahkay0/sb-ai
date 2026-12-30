@@ -14,6 +14,10 @@ from real_game.screens import fit_to_screen
 
 HAND_CENTER = (1052, 950)
 MOST_CARDS = 4
+CARD_DISTANCE = 138
+
+# The hand and the deck are drawn bigger for the rest of the turn after we cycle a card
+SIZES = [1, 150 / 138]
 
 # The name is a strip this far above the middle of the card
 NAME_ABOVE_MIDDLE = 89
@@ -36,18 +40,9 @@ class HandCard:
     spot: tuple[int, int]  # the middle of the card on the 1920x1080 screen
 
 
-def card_size(count):
-    """Hands of one or two cards are sometimes drawn bigger, and so is the distance between the cards.
-
-    The names still read fine when they aren't.
-    """
-    return 150 / 138 if count <= 2 else 1
-
-
-def card_spots(count):
+def card_spots(count, size):
     x, y = HAND_CENTER
-    distance = 138 * card_size(count)
-    return [(round(x + (number - (count - 1) / 2) * distance), y) for number in range(count)]
+    return [(round(x + (number - (count - 1) / 2) * CARD_DISTANCE * size), y) for number in range(count)]
 
 
 def read_card(picture, spot, size):
@@ -68,11 +63,12 @@ def read_hand(picture):
     picture = fit_to_screen(picture)
     best_hand, best_total = [], 0
     for count in range(1, MOST_CARDS + 1):
-        hand, scores = [], []
-        for spot in card_spots(count):
-            card, score = read_card(picture, spot, card_size(count))
-            hand.append(HandCard(card, spot))
-            scores.append(score)
-        if max(scores) >= NAME_CUTOFF and sum(scores) > best_total:
-            best_hand, best_total = hand, sum(scores)
+        for size in SIZES:
+            hand, scores = [], []
+            for spot in card_spots(count, size):
+                card, score = read_card(picture, spot, size)
+                hand.append(HandCard(card, spot))
+                scores.append(score)
+            if max(scores) >= NAME_CUTOFF and sum(scores) > best_total:
+                best_hand, best_total = hand, sum(scores)
     return best_hand

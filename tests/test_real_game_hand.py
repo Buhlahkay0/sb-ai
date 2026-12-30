@@ -21,6 +21,9 @@ HANDS = {
     "28_enemy_base_9": ["vindicators", "head_start", "wild_saberpaws"],
     "29_two_cards_in_hand": ["vindicators", "shady_ghoul"],
     "31_after_card_played": ["shady_ghoul", "wild_saberpaws", "first_mutineer"],
+    "32_after_cycling": ["restless_goats", "sparkly_kitties", "wild_saberpaws", "vindicators"],
+    "33_three_cards_after_cycling": ["restless_goats", "sparkly_kitties", "vindicators"],
+    "34_two_cards_after_cycling": ["restless_goats", "vindicators"],
 }
 
 
@@ -46,6 +49,8 @@ def test_a_bigger_screen_works():
 def test_spots_are_where_the_cards_are():
     assert [card.spot[0] for card in read_hand(load("05_my_turn_first"))] == [845, 983, 1121, 1259]
     assert [card.spot[0] for card in read_hand(load("29_two_cards_in_hand"))] == [977, 1127]
+    # The cards are further apart after cycling
+    assert [card.spot[0] for card in read_hand(load("32_after_cycling"))] == [827, 977, 1127, 1277]
 
 
 @needs_screenshots
