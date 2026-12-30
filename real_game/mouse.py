@@ -35,11 +35,25 @@ def check_permission():
         )
 
 
+def stay_awake():
+    """A Mac slows down programs in the background, which made every click take three times as long.
+
+    This asks it not to, for as long as we keep what it returns.
+    """
+    if sys.platform != "darwin":
+        return None
+    from Foundation import NSActivityLatencyCritical, NSActivityUserInitiated, NSProcessInfo
+
+    options = NSActivityUserInitiated | NSActivityLatencyCritical
+    return NSProcessInfo.processInfo().beginActivityWithOptions_reason_(options, "Playing Stormbound")
+
+
 class Mouse:
     """Uses positions on the 1920x1080 game screen, wherever the game's monitor is."""
 
     def __init__(self, monitor):
         check_permission()
+        self.awake = stay_awake()
         self.monitor = monitor
 
     def move(self, spot):

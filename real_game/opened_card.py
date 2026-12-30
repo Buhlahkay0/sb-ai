@@ -32,7 +32,7 @@ MOST_EFFECTS = 4
 
 @dataclass
 class OpenedCard:
-    owner: str  # "my" or "enemy"
+    owner: str | None  # "my" or "enemy", or None if we couldn't tell
     card: str | None  # the card's id, or None if we couldn't read its name
     strength: int | None  # spells don't have one, and it's also None if there's a digit we don't know
     effects: list[str]
