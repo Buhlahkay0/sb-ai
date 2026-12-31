@@ -102,7 +102,12 @@ fn read_player(player: &Value, cards: &[Card]) -> PlayerState {
     for past_move in player["history"].as_array().unwrap() {
         let card_id = &past_move["card_id"];
         let card = if card_id.is_null() { 0 } else { find_card(card_id, cards) };
-        history.push(if past_move["kind"] == "play" { PastMove::Play(card) } else { PastMove::Cycle(card) });
+        history.push(match past_move["kind"].as_str().unwrap() {
+            "play" => PastMove::Play(card),
+            "cycle" => PastMove::Cycle(card),
+            "discard" => PastMove::Discard(card),
+            kind => panic!("unknown kind of move: {kind}"),
+        });
     }
 
     PlayerState {

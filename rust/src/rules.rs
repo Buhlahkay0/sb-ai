@@ -523,6 +523,14 @@ fn cycle(state: &mut GameState, card: usize) {
     state.record(EventKind::Cycle { player: player_index, card });
 }
 
+/// Send a card from the hand back to the deck without drawing a new one
+pub fn discard(state: &mut GameState, player_index: usize, card: usize) {
+    remove_from_hand(state, player_index, card);
+    return_to_deck(state, player_index, card);
+    state.players[player_index].history.push(PastMove::Discard(card));
+    state.record(EventKind::Discard { player: player_index, card });
+}
+
 pub fn legal_actions(state: &GameState, cards: &[Card]) -> Vec<Action> {
     if state.winner.is_some() {
         return Vec::new();

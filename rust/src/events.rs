@@ -12,6 +12,7 @@ pub enum EventKind {
     /// A spell was played. Some of them don't have a target.
     Cast { player: usize, card: usize, at: Option<Tile> },
     Cycle { player: usize, card: usize },
+    Discard { player: usize, card: usize },
     Move { unit: Unit, from: Tile, to: Tile },
     Attack { attacker: Unit, from: Tile, defender: Unit, to: Tile, damage: i32 },
     Die { unit: Unit, at: Tile },

@@ -161,6 +161,23 @@ def test_ai_cycles_are_hidden_from_the_human():
     assert ai_cycles > 0
 
 
+def test_ai_discards_are_hidden_from_the_human():
+    client = app.test_client()
+    settings = {"mode": "human_vs_ai", "opponent": "random", "decks": ["new_rush", "new_rush"]}
+    discards = {0: [], 1: []}
+    for i in range(10):
+        data = client.post("/api/games", json=settings).get_json()
+        while data["state"]["winner"] is None:
+            plays = [action for action in data["state"]["legal_actions"] if action["kind"] == "play"]
+            action = plays[0] if plays else {"kind": "end_turn"}
+            data = client.post(f"/api/games/{data['game_id']}/action", json=action).get_json()
+            for event in data["events"]:
+                if event["kind"] == "discard":
+                    discards[event["player"]].append(event["card_id"])
+    assert discards[0] and None not in discards[0]
+    assert discards[1] and set(discards[1]) == {None}
+
+
 def test_agents_endpoint_lists_the_ai_types():
     client = app.test_client()
     names = client.get("/api/agents").get_json()["agents"]

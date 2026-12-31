@@ -27,8 +27,8 @@ def table_with(board=None, **changes):
 
 
 def test_unfinished_cards_get_a_stand_in():
-    assert not can_use("first_mutineer")
-    assert stand_in("first_mutineer") == "token_pirates"
+    assert not can_use("northsea_dogs")
+    assert stand_in("northsea_dogs") == "token_pirates"
     # The first type that has a token
     assert stand_in("laurus_king_in_exile") == "token_felines"
     assert stand_in("temple_of_time") == "fort_of_ebonrock:1"
@@ -44,7 +44,7 @@ def test_cards_on_the_board_keep_their_level():
 def test_the_board():
     board = {
         (3, 1): OpenedCard("my", "doppelbocks", 3, 2, ["vitalized"]),
-        (0, 2): OpenedCard("enemy", "first_mutineer", 1, 7, ["unknown", "frozen"]),
+        (0, 2): OpenedCard("enemy", "northsea_dogs", 1, 7, ["poisoned", "frozen"]),
     }
     position = make_position(table_with(board), memory_with())
     enemy, mine = position["units"]
@@ -77,9 +77,9 @@ def test_our_deck():
 
 
 def test_enemy_cards_keep_the_level_we_saw():
-    memory = memory_with(["icicle_burst", "first_mutineer", None, "gifted_recruits"], {"icicle_burst": 4})
+    memory = memory_with(["icicle_burst", "northsea_dogs", None, "gifted_recruits"], {"icicle_burst": 4})
     enemy = make_position(table_with(), memory)["players"][1]
-    # First Mutineer isn't finished, so the AI doesn't hear about it
+    # Northsea Dogs isn't finished, so the AI doesn't hear about it
     assert [move["card_id"] for move in enemy["history"]] == ["icicle_burst:4", "gifted_recruits:2"]
     assert len(enemy["deck_list"]) == 12
 
@@ -87,7 +87,8 @@ def test_enemy_cards_keep_the_level_we_saw():
 @pytest.mark.parametrize(
     "changes",
     [{"enemy_base": None}, {"hand": ["doppelbocks", None]}, {"hand": ["icicle_burst"]},
-     {"board": {(1, 1): OpenedCard(None, None, None, None, [])}}],
+     {"board": {(1, 1): OpenedCard(None, None, None, None, [])}},
+     {"board": {(1, 1): OpenedCard("my", "doppelbocks", 3, 2, ["unknown"])}}],
 )
 def test_it_says_when_something_could_not_be_read(changes):
     with pytest.raises(CannotRead):
@@ -128,11 +129,21 @@ def test_the_ai_ends_the_turn_when_there_is_nothing_else(thinker):
 
 
 @needs_rust
+def test_the_ai_plays_new_rush(thinker):
+    memory = MatchMemory(load_deck("new_rush", 1), "Winter", guess_level=2)
+    memory.start_turn(5)
+    for kind, card in [("play", "first_mutineer"), ("discard", "vindicators"), ("cycle", "restless_goats")]:
+        memory.remember_move(kind, card)
+    table = table_with(hand=["first_mutineer", "doppelbocks", "head_start"])
+    assert isinstance(thinker.choose_move(make_position(table, memory)), Move)
+
+
+@needs_rust
 def test_the_ai_sees_status_effects(thinker):
     def votes(effects):
         board = {(1, 0): OpenedCard("my", "doppelbocks", 3, 4, effects), (0, 3): OpenedCard("enemy", None, None, 5, [])}
         return thinker.ask(make_position(table_with(board), memory_with()), seed=1)["votes"]
 
     assert votes([]) == votes([])
-    for effect in ["frozen", "confused", "unknown"]:
+    for effect in ["frozen", "confused", "poisoned"]:
         assert votes([effect]) != votes([])

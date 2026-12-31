@@ -73,11 +73,12 @@ impl Board {
     }
 }
 
-/// The other player sees which card was played, but not which was cycled
+/// The other player sees which card was played, but not which was cycled or discarded
 #[derive(Clone, Copy)]
 pub enum PastMove {
     Play(usize),
     Cycle(usize),
+    Discard(usize),
     /// The card that was just played came back to the hand as this cheaper copy
     Return(usize),
 }
@@ -85,7 +86,7 @@ pub enum PastMove {
 impl PastMove {
     pub fn card(self) -> usize {
         match self {
-            PastMove::Play(card) | PastMove::Cycle(card) | PastMove::Return(card) => card,
+            PastMove::Play(card) | PastMove::Cycle(card) | PastMove::Discard(card) | PastMove::Return(card) => card,
         }
     }
 }

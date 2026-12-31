@@ -10,8 +10,8 @@ use crate::effects::{
 };
 use crate::frontline::{baseline, frontline, placement_tiles};
 use crate::rules::{
-    cast_spell, force_attack, forced_targets, movement_order, resolve_deaths, run_turn_start_abilities, spell_targets,
-    step_forward,
+    cast_spell, discard, force_attack, forced_targets, movement_order, resolve_deaths, run_turn_start_abilities,
+    spell_targets, step_forward,
 };
 use crate::state::{GameState, PastMove};
 
@@ -129,6 +129,7 @@ pub fn find_ability(name: &str) -> Ability {
         "felflares" => (Trigger::Play, felflares),
         "feral_shamans" => (Trigger::BeforeAttack, feral_shamans),
         "finite_loopers" => (Trigger::Death, spawn_beside),
+        "first_mutineer" => (Trigger::Play, first_mutineer),
         "fleshmenders" => (Trigger::Play, fleshmenders),
         "flooding_the_gates" => (Trigger::Spell, flooding_the_gates),
         "fluffy_badboxers" => (Trigger::AfterAttack, fluffy_badboxers),
@@ -982,6 +983,15 @@ fn feral_shamans(state: &mut GameState, cards: &[Card], this: Use) {
         if strength_at(state, row, col) > strength_at(state, this.row, this.col) {
             drain(state, &this, row, col, this.amount);
         }
+    }
+}
+
+fn first_mutineer(state: &mut GameState, cards: &[Card], this: Use) {
+    let mut choices = state.players[this.player].hand.clone();
+    choices.retain(|&card| !cards[card].unit_types.contains(&UnitType::Pirate));
+    if !choices.is_empty() {
+        let card = choices[state.rng.below(choices.len())];
+        discard(state, this.player, card);
     }
 }
 

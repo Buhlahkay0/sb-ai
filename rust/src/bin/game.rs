@@ -187,10 +187,10 @@ impl Game {
         json!({ "state": self.describe_state(), "events": shown })
     }
 
-    /// The human isn't told which card the AI cycled
+    /// The human isn't told which card the AI cycled or discarded
     fn is_secret(&self, event: &Event) -> bool {
         match event.kind {
-            EventKind::Cycle { player, .. } => self.human.is_some_and(|human| human != player),
+            EventKind::Cycle { player, .. } | EventKind::Discard { player, .. } => self.human.is_some_and(|human| human != player),
             _ => false,
         }
     }

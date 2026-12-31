@@ -1,4 +1,4 @@
-use crate::cards::Card;
+use crate::cards::{Card, UnitType};
 use crate::deck_guess::DeckGuesser;
 use crate::draw::{DeckCard, HAND_SIZE, next_weight, opening_weights, pick_weighted};
 use crate::effects::opponent;
@@ -42,6 +42,7 @@ pub fn determinize(
 enum Seen {
     Play(usize),
     Cycle,
+    Discard,
     Return(usize),
 }
 
@@ -51,6 +52,7 @@ fn public_history(history: &[PastMove]) -> Vec<Seen> {
         seen.push(match past_move {
             PastMove::Play(card) => Seen::Play(*card),
             PastMove::Cycle(_) => Seen::Cycle,
+            PastMove::Discard(_) => Seen::Discard,
             PastMove::Return(card) => Seen::Return(*card),
         });
     }
@@ -71,7 +73,7 @@ fn guess_own_deck(state: &GameState, player: usize, rng: &mut Rng) -> Vec<DeckCa
         }
     }
 
-    // Never-drawn cards get a guessed opening spot, then one reweigh for every card we have played or cycled
+    // Never-drawn cards get a guessed opening spot, then one reweigh for every card we have sent back
     never_drawn.sort();
     let mut openings = opening_weights(me.deck_list.len());
     rng.shuffle(&mut openings);
@@ -90,7 +92,7 @@ fn guess_own_deck(state: &GameState, player: usize, rng: &mut Rng) -> Vec<DeckCa
     deck
 }
 
-/// Guess each card's draw weight from the deck list and the public history of plays and cycles.
+/// Guess each card's draw weight from the deck list and the public history of plays, cycles and discards.
 /// Also returns a card that must be in the hand, if there is one: a cheaper copy that came back and wasn't used yet.
 fn guess_weights(
     cards: &[Card],
@@ -127,6 +129,9 @@ fn guess_weights(
             // Any card in their hand could be the one they cycled
             Seen::Cycle if known.is_some() && rng.below(HAND_SIZE) == 0 => put_back(&mut copies, &mut known),
             Seen::Cycle => pick_weighted(rng, &copies),
+            // The card that discards is already played, so there's one card less to pick from
+            Seen::Discard if known.is_some() && rng.below(HAND_SIZE - 1) == 0 => put_back(&mut copies, &mut known),
+            Seen::Discard => pick_discard(rng, &copies, cards),
         };
         for copy in &mut copies {
             copy.weight = next_weight(copy.weight);
@@ -134,6 +139,17 @@ fn guess_weights(
         copies[returned].weight = 1.0;
     }
     (copies, known)
+}
+
+/// Any card could be the one they discarded, except a Pirate
+fn pick_discard(rng: &mut Rng, copies: &[DeckCard], cards: &[Card]) -> usize {
+    let mut choices = copies.to_vec();
+    for choice in &mut choices {
+        if cards[choice.card].unit_types.contains(&UnitType::Pirate) {
+            choice.weight = 0.0;
+        }
+    }
+    pick_weighted(rng, &choices)
 }
 
 fn find(copies: &[DeckCard], card: usize) -> usize {

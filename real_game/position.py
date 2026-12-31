@@ -22,8 +22,6 @@ STAND_IN_BY_TYPE = {
     card["unit_type"]: card_id for card_id, card in CARDS.items() if card.get("token") and card["type"] == "unit"
 }
 
-# We don't have a picture of poisoned yet, and it's the only effect that shows up as unknown
-EFFECT_NAMES = {"unknown": "poisoned"}
 EFFECTS = ["vitalized", "poisoned", "frozen", "confused", "disabled"]
 
 
@@ -61,7 +59,7 @@ class MatchMemory:
         self.front = None
 
     def remember_move(self, kind, card):
-        """Call this after we play or cycle a card. kind is "play" or "cycle"."""
+        """Call this after a card leaves our hand. kind is "play", "cycle" or "discard"."""
         self.my_moves.append({"kind": kind, "card_id": self.with_level(card)})
         if kind == "cycle":
             self.cycled = True
@@ -73,7 +71,7 @@ class MatchMemory:
         raise CannotRead(f"{card} is in our hand but not in our deck list")
 
     def deck_weights(self):
-        """How likely we are to draw each card we have played or cycled. The AI guesses the ones we never drew."""
+        """How likely we are to draw each card we have sent back to the deck. The AI guesses the ones we never drew."""
         weights = {}
         for move in self.my_moves:
             for card_id in weights:
@@ -110,7 +108,8 @@ def describe_units(board, guess_level):
     for (row, col), opened in sorted(board.items()):
         if opened.owner is None or opened.strength is None:
             raise CannotRead(f"the card on row {row}, column {col}")
-        effects = [EFFECT_NAMES.get(effect, effect) for effect in opened.effects]
+        if "unknown" in opened.effects:
+            raise CannotRead(f"an effect of the card on row {row}, column {col}")
         units.append({
             "row": row,
             "col": col,
@@ -118,7 +117,7 @@ def describe_units(board, guess_level):
             "owner": 0 if opened.owner == "my" else 1,
             "card_id": board_card_id(opened, guess_level),
             "strength": opened.strength,
-            **{effect: effect in effects for effect in EFFECTS},
+            **{effect: effect in opened.effects for effect in EFFECTS},
         })
     return units
 

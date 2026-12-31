@@ -227,5 +227,5 @@ fn every_change_has_an_event() {
 
     let missing: Vec<&String> = finished.iter().filter(|name| !placed.contains(*name)).collect();
     assert!(missing.is_empty(), "never played: {missing:?}");
-    assert_eq!(seen.len(), 26, "some kinds of event never happened: {seen:?}");
+    assert_eq!(seen.len(), 27, "some kinds of event never happened: {seen:?}");
 }

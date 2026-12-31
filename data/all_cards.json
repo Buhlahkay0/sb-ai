@@ -473,7 +473,8 @@
         "cost": 3,
         "strength": [1, 2, 3, 4, 5],
         "movement": 2,
-        "ability": "On play, discard a random non-Pirate card from your hand"
+        "ability": "On play, discard a random non-Pirate card from your hand",
+        "ability_id": "first_mutineer"
     },
     "fort_of_ebonrock": {
         "name": "Fort of Ebonrock",

@@ -157,6 +157,7 @@ fn describe_kind(kind: EventKind, cards: &[Card]) -> Value {
             json!({"kind": "cast", "player": player, "card_id": card_id(card), "at": at})
         }
         EventKind::Cycle { player, card } => json!({"kind": "cycle", "player": player, "card_id": card_id(card)}),
+        EventKind::Discard { player, card } => json!({"kind": "discard", "player": player, "card_id": card_id(card)}),
         EventKind::GainMana { player, amount } => json!({"kind": "gain_mana", "player": player, "amount": amount}),
         EventKind::LoseMana { player, amount } => json!({"kind": "lose_mana", "player": player, "amount": amount}),
         EventKind::BaseDamage { player, target_player, amount } => {

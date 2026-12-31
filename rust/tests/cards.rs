@@ -10,7 +10,7 @@ use common::*;
 use stormbound::actions::Action;
 use stormbound::belief::determinize;
 use stormbound::cards::{Card, CardType, UnitType};
-use stormbound::draw::{DeckCard, setup_deck};
+use stormbound::draw::{DeckCard, next_weight, setup_deck};
 use stormbound::effects::{Tile, all_tiles, bordering_tiles, spawn_unit, surrounding_tiles};
 use stormbound::frontline::frontline;
 use stormbound::ismcts::{Budget, IsmctsAgent};
@@ -1026,6 +1026,35 @@ fn finite_loopers() {
         assert_eq!(strengths(&state, &[(2, 1), (4, 1), (3, 0), (3, 2)]).iter().sum::<i32>(), strength);
         let left = units_of(&state, 0);
         assert_eq!((left.len(), &cards[left[0].card].unit_types), (1, &vec![UnitType::Construct]));
+    }
+}
+
+#[test]
+fn first_mutineer() {
+    for (level, strength) in levels([1, 2, 3, 4, 5]) {
+        let mut discarded = HashSet::new();
+        for seed in 0..20 {
+            // The second First Mutineer is a Pirate, so it's safe
+            let (mut state, cards) = holding("first_mutineer", level, seed);
+            state.players[0].hand = vec![0, PLAIN, 0, FORT];
+            play(&mut state, &cards, Some((4, 1)));
+            assert_eq!(strength_at(&state, 2, 1), strength);
+            let me = &state.players[0];
+            let card = if me.hand == [PLAIN, 0] { FORT } else { PLAIN };
+            assert_eq!(me.hand, if card == FORT { [PLAIN, 0] } else { [0, FORT] });
+            // It goes back into the deck like a cycled card, but we can still cycle
+            let deck: Vec<(usize, f64)> = me.deck.iter().map(|entry| (entry.card, entry.weight)).collect();
+            assert_eq!(deck, [(0, next_weight(1.0)), (card, 1.0)]);
+            assert!(!me.cycled_this_turn);
+            assert!(matches!(me.history[..], [PastMove::Play(0), PastMove::Discard(old)] if old == card));
+            discarded.insert(card);
+        }
+        assert_eq!(discarded, HashSet::from([PLAIN, FORT]));
+
+        let (mut state, cards) = holding("first_mutineer", level, 0);
+        state.players[0].hand = vec![0, 0];
+        play(&mut state, &cards, Some((4, 1)));
+        assert_eq!((state.players[0].hand.len(), state.players[0].history.len()), (1, 1));
     }
 }
 
