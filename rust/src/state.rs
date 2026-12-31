@@ -73,7 +73,7 @@ impl Board {
     }
 }
 
-/// The other player sees which card was played, but not which was cycled or discarded
+/// The other player sees which card was played. They don't see cycles, and don't know which card was discarded.
 #[derive(Clone, Copy)]
 pub enum PastMove {
     Play(usize),

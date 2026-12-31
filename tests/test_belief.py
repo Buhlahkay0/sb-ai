@@ -89,8 +89,8 @@ def test_real_hidden_cards_never_leak_into_the_guess():
     real = played_game(7, 25)
     swapped = real.clone()
 
-    # Same information for player 0, different hidden information: the opponent's hand, deck and cycled
-    # cards, the weights of player 0's never-drawn cards, and the random generator
+    # Same information for player 0, different hidden information: the opponent's hand, deck and
+    # cycles, the weights of player 0's never-drawn cards, and the random generator
     shuffler = random.Random(99)
     opponent = swapped.players[1]
     pile = all_cards(opponent)
@@ -101,12 +101,9 @@ def test_real_hidden_cards_never_leak_into_the_guess():
     for card_id in pile[hand_size:]:
         opponent.deck.append(DeckCard(card_id, shuffler.random() * 1000))
 
-    cycles = 0
-    for entry in swapped.history[1]:
-        if entry["kind"] == "cycle":
-            entry["card_id"] = "guards_3"
-            cycles += 1
-    assert cycles > 0
+    plays = [entry for entry in swapped.history[1] if entry["kind"] == "play"]
+    assert len(plays) < len(swapped.history[1])
+    swapped.history[1] = plays
 
     returned = []
     for entry in swapped.history[0]:
@@ -171,14 +168,12 @@ def test_a_guessed_world_can_be_played_to_the_end():
     assert world.winner is not None
 
 
-def test_observation_hides_which_card_the_opponent_cycled():
+def test_observation_hides_the_opponents_cycles():
     state = played_game(9, 30)
     seen = observation(state, 0)
-    for entry in seen["history"][1]:
-        if entry["kind"] == "cycle":
-            assert entry["card_id"] is None
-    for entry in seen["history"][0]:
-        assert entry["card_id"] is not None
+    assert {entry["kind"] for entry in state.history[1]} == {"play", "cycle"}
+    assert seen["history"][1] == [entry for entry in state.history[1] if entry["kind"] == "play"]
+    assert seen["history"][0] == state.history[0]
 
 
 def test_own_played_cards_keep_their_exact_weight():
@@ -197,12 +192,3 @@ def test_own_played_cards_keep_their_exact_weight():
             assert entry.weight == real_weights[entry.card_id]
             checked += 1
     assert checked > 0
-
-
-def test_guess_weights_handles_a_hidden_cycle():
-    rng = random.Random(1)
-    copies = guess_weights(["a", "b", "c"], [{"kind": "cycle", "card_id": None}], rng)
-    weights = []
-    for copy in copies:
-        weights.append(copy.weight)
-    assert weights.count(1) == 1

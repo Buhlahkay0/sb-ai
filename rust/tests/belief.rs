@@ -35,7 +35,7 @@ fn played_game(seed: u64, moves: usize, cards: &[Card], deck: &[usize]) -> GameS
     state
 }
 
-/// Change everything player 0 can't see: the opponent's hand, deck, weights and cycled cards, the weights of
+/// Change everything player 0 can't see: the opponent's hand, deck, weights, cycles and discards, the weights of
 /// player 0's never-drawn cards, and the random generator
 fn swap_hidden_cards(state: &mut GameState) {
     let mut shuffler = Rng::new(99);
@@ -49,10 +49,11 @@ fn swap_hidden_cards(state: &mut GameState) {
         enemy.deck.push(DeckCard { card, weight: shuffler.random() * 1000.0 });
     }
     for past_move in &mut enemy.history {
-        if let PastMove::Cycle(card) | PastMove::Discard(card) = past_move {
+        if let PastMove::Discard(card) = past_move {
             *card = (*card + 1) % pile.len();
         }
     }
+    enemy.history.retain(|past_move| !matches!(past_move, PastMove::Cycle(_)));
 
     let me = &mut state.players[0];
     let mut never_drawn = Vec::new();

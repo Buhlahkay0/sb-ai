@@ -89,8 +89,8 @@ fn the_guess_never_uses_cards_they_have_not_played() {
     }
     let mut real = game(&cards, &swarm, &swarm[..4]);
     let mut changed = game(&cards, &other, &swarm[..4]);
-    real.players[1].history.push(PastMove::Cycle(swarm[7]));
-    changed.players[1].history.push(PastMove::Cycle(other[9]));
+    real.players[1].history.push(PastMove::Discard(swarm[7]));
+    changed.players[1].history.push(PastMove::Discard(other[9]));
 
     let guess = |state: &GameState, seed| {
         let guesser = DeckGuesser::new(&GuessSettings::new(&settings, &cards), state, &cards, 0);

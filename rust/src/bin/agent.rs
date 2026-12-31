@@ -92,16 +92,15 @@ fn read_player(player: &Value, cards: &[Card]) -> PlayerState {
         deck.push(DeckCard { card: find_card(&entry[0], cards), weight: entry[1].as_f64().unwrap() });
     }
 
-    // Python hides the opponent's hand and cycled cards by sending null. The search never looks at those,
-    // it only counts them, so card 0 stands in for each one.
+    // Python hides the opponent's hand by sending null for each card. The search only counts those, so card 0 stands
+    // in for each one.
     let mut hand = Vec::new();
     for card_id in player["hand"].as_array().unwrap() {
         hand.push(if card_id.is_null() { 0 } else { find_card(card_id, cards) });
     }
     let mut history = Vec::new();
     for past_move in player["history"].as_array().unwrap() {
-        let card_id = &past_move["card_id"];
-        let card = if card_id.is_null() { 0 } else { find_card(card_id, cards) };
+        let card = find_card(&past_move["card_id"], cards);
         history.push(match past_move["kind"].as_str().unwrap() {
             "play" => PastMove::Play(card),
             "cycle" => PastMove::Cycle(card),

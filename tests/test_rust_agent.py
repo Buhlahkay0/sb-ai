@@ -292,12 +292,13 @@ def most_votes(answer):
 
 def test_hidden_cards_are_never_sent():
     state = played_swarm_game(6, 14)
+    assert "cycle" in [past_move["kind"] for history in state.history for past_move in history]
     for player in range(2):
         other = visible_position(state, player)["players"][1 - player]
         assert other["hand"] == [None] * len(state.players[1 - player].hand)
         assert other["deck"] == []
-        for past_move in other["history"]:
-            assert past_move["kind"] == "play" or past_move["card_id"] is None
+        assert not other["cycled_this_turn"]
+        assert all(past_move["kind"] == "play" for past_move in other["history"])
 
 
 @needs_rust

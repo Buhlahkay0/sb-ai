@@ -38,10 +38,9 @@ pub fn determinize(
     world
 }
 
-/// What the other player sees of a move
+/// What the other player sees of a move. They don't see cycles at all.
 enum Seen {
     Play(usize),
-    Cycle,
     Discard,
     Return(usize),
 }
@@ -51,7 +50,7 @@ fn public_history(history: &[PastMove]) -> Vec<Seen> {
     for past_move in history {
         seen.push(match past_move {
             PastMove::Play(card) => Seen::Play(*card),
-            PastMove::Cycle(_) => Seen::Cycle,
+            PastMove::Cycle(_) => continue,
             PastMove::Discard(_) => Seen::Discard,
             PastMove::Return(card) => Seen::Return(*card),
         });
@@ -92,7 +91,7 @@ fn guess_own_deck(state: &GameState, player: usize, rng: &mut Rng) -> Vec<DeckCa
     deck
 }
 
-/// Guess each card's draw weight from the deck list and the public history of plays, cycles and discards.
+/// Guess each card's draw weight from the deck list and the public history of plays and discards.
 /// Also returns a card that must be in the hand, if there is one: a cheaper copy that came back and wasn't used yet.
 fn guess_weights(
     cards: &[Card],
@@ -126,9 +125,6 @@ fn guess_weights(
                 copies[position].card = cards[*card].copy_of.unwrap_or(*card);
                 position
             }
-            // Any card in their hand could be the one they cycled
-            Seen::Cycle if known.is_some() && rng.below(HAND_SIZE) == 0 => put_back(&mut copies, &mut known),
-            Seen::Cycle => pick_weighted(rng, &copies),
             // The card that discards is already played, so there's one card less to pick from
             Seen::Discard if known.is_some() && rng.below(HAND_SIZE - 1) == 0 => put_back(&mut copies, &mut known),
             Seen::Discard => pick_discard(rng, &copies, cards),

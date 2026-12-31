@@ -177,22 +177,35 @@ impl Game {
         let events = self.state.take_events();
         let mut shown = describe_events(&events, &self.cards);
         for (i, event) in events.iter().enumerate() {
-            if self.is_secret(event) {
-                shown[i]["card_id"] = Value::Null;
+            if let EventKind::Discard { player, .. } = event.kind {
+                if self.is_ai_against_human(player) {
+                    shown[i]["card_id"] = Value::Null;
+                }
             }
         }
         for search in self.searches.drain(..) {
             shown[search.event]["search"] = json!({ "iterations": search.iterations, "seconds": search.seconds });
         }
-        json!({ "state": self.describe_state(), "events": shown })
+        // This comes last, because each search knows its event by its position in the full list
+        let mut visible = Vec::new();
+        for (i, event) in events.iter().enumerate() {
+            if !self.is_hidden(event) {
+                visible.push(shown[i].take());
+            }
+        }
+        json!({ "state": self.describe_state(), "events": visible })
     }
 
-    /// The human isn't told which card the AI cycled or discarded
-    fn is_secret(&self, event: &Event) -> bool {
+    /// The human can't see the AI cycle
+    fn is_hidden(&self, event: &Event) -> bool {
         match event.kind {
-            EventKind::Cycle { player, .. } | EventKind::Discard { player, .. } => self.human.is_some_and(|human| human != player),
+            EventKind::Cycle { player, .. } => self.is_ai_against_human(player),
             _ => false,
         }
+    }
+
+    fn is_ai_against_human(&self, player: usize) -> bool {
+        self.human.is_some_and(|human| human != player)
     }
 
     fn describe_state(&self) -> Value {

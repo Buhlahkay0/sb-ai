@@ -146,19 +146,26 @@ def test_events_carry_board_snapshots():
 
 def test_ai_cycles_are_hidden_from_the_human():
     client, data = start("human_vs_ai")
-    events = []
+    cyclers = set()
     for i in range(10):
-        result = client.post(f"/api/games/{data['game_id']}/action", json={"kind": "end_turn"}).get_json()
-        events.extend(result["events"])
-        if result["state"]["winner"] is not None:
+        cycle = next(action for action in data["state"]["legal_actions"] if action["kind"] == "cycle")
+        for action in [cycle, {"kind": "end_turn"}]:
+            data = client.post(f"/api/games/{data['game_id']}/action", json=action).get_json()
+            cyclers.update(event["player"] for event in data["events"] if event["kind"] == "cycle")
+        if data["state"]["winner"] is not None:
             break
+    assert cyclers == {0}
 
-    ai_cycles = 0
-    for event in events:
-        if event["kind"] == "cycle" and event["player"] == 1:
-            assert event["card_id"] is None
-            ai_cycles += 1
-    assert ai_cycles > 0
+
+def test_both_players_cycles_show_when_two_ais_play():
+    client, data = start("ai_vs_ai")
+    cyclers = set()
+    for i in range(200):
+        data = client.post(f"/api/games/{data['game_id']}/step").get_json()
+        cyclers.update(event["player"] for event in data["events"] if event["kind"] == "cycle")
+        if data["state"]["winner"] is not None:
+            break
+    assert cyclers == {0, 1}
 
 
 def test_ai_discards_are_hidden_from_the_human():

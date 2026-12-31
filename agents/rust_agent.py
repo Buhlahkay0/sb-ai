@@ -92,7 +92,7 @@ def ask_rust(position):
 
 
 def visible_position(state, player):
-    """The game as this player sees it. The opponent's hand, deck weights and cycled cards are never sent."""
+    """The game as this player sees it. The opponent's hand, deck weights and cycles are never sent."""
     units = []
     for row, col, unit in state.board.units():
         units.append({
@@ -123,6 +123,7 @@ def visible_position(state, player):
     other["hand"] = [None] * len(other["hand"])
     other["deck"] = []
     other["history"] = public_history(other["history"])
+    other["cycled_this_turn"] = False
 
     return {
         "current_player": state.current_player,

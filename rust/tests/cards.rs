@@ -3381,7 +3381,7 @@ fn temple_of_space_costs_2_until_it_is_played_again() {
     assert_eq!(all_cards_of(&state, 0), [copy]);
 }
 
-/// Everyone sees Temple of Space come back to the hand, so guesses should have it there until it might be cycled
+/// Everyone sees Temple of Space come back to the hand, so guesses have it there until it's played
 #[test]
 fn guesses_know_about_the_returned_temple() {
     let (mut state, cards) = holding("temple_of_space", 5, 0);
@@ -3409,18 +3409,17 @@ fn guesses_know_about_the_returned_temple() {
         assert_eq!(world.players[0].hand.len(), state.players[0].hand.len());
     }
 
-    // The guess is the same whether it was the temple they cycled or something else
+    // Nobody sees a cycle, so the guess stays the same whether they cycled the temple, something else or nothing
+    let before = state.clone();
     let other = state.players[0].hand.iter().copied().find(|&card| card != copy).unwrap();
     let mut cycled_other = state.clone();
     apply_action(&mut state, &cards, Action::Cycle { card: copy });
     apply_action(&mut cycled_other, &cards, Action::Cycle { card: other });
-    let mut in_hand = 0;
-    for (world, other_world) in guesses(&state).iter().zip(guesses(&cycled_other)) {
-        assert_eq!(world.players[0].hand, other_world.players[0].hand);
-        assert_eq!(all_cards_of(world, 0), with_copy);
-        in_hand += i32::from(world.players[0].hand.contains(&copy));
-    }
-    assert!((130..200).contains(&in_hand), "the temple was in hand in {in_hand} of 200 guesses");
+    let hands = |state: &GameState| -> Vec<Vec<usize>> {
+        guesses(state).iter().map(|world| world.players[0].hand.clone()).collect()
+    };
+    assert_eq!(hands(&state), hands(&before));
+    assert_eq!(hands(&cycled_other), hands(&before));
     let own_guess = determinize(&state, &cards, 0, None, &mut Rng::new(0));
     assert_eq!(all_cards_of(&own_guess, 0), with_copy);
 

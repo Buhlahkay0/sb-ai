@@ -5,7 +5,7 @@ from engine.effects import opponent
 
 
 def observation(state, player):
-    """Everything this player is allowed to know. The opponent's hand, their cycled cards, and hidden weights are left out."""
+    """Everything this player is allowed to know. The opponent's hand, their cycles, and hidden weights are left out."""
     other = opponent(player)
     history = [None, None]
     history[player] = list(state.history[player])
@@ -27,12 +27,10 @@ def observation(state, player):
 
 
 def public_history(entries):
-    """What the other player sees"""
+    """What the other player sees, which is every play but none of the cycles"""
     result = []
     for entry in entries:
-        if entry["kind"] == "cycle":
-            result.append({"kind": "cycle", "card_id": None})
-        else:
+        if entry["kind"] != "cycle":
             result.append({"kind": entry["kind"], "card_id": entry["card_id"]})
     return result
 
@@ -100,7 +98,7 @@ def card_id_of(entry):
 
 
 def guess_weights(card_ids, history, rng):
-    """Guess each card's draw weight from the deck list and the public history of plays and cycles."""
+    """Guess each card's draw weight from the deck list and the public history of plays."""
     order = list(card_ids)
     rng.shuffle(order)
     weights = opening_weights(len(order))
@@ -109,10 +107,7 @@ def guess_weights(card_ids, history, rng):
         copies.append(DeckCard(order[i], weights[i]))
 
     for entry in history:
-        if entry["card_id"] is None:
-            returned = pick_weighted(rng, copies)
-        else:
-            returned = find_card(copies, entry["card_id"])
+        returned = find_card(copies, entry["card_id"])
         for copy in copies:
             if copy is not returned:
                 copy.weight = next_weight(copy.weight)

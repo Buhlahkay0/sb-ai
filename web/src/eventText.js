@@ -102,7 +102,7 @@ export function eventText(event, cards, mode) {
     case 'lose_mana':
       return `${who} ${verb('lose', event.player, mode)} ${event.amount} mana`
     case 'cycle':
-      return `${who} ${verb('cycle', event.player, mode)} ${card || 'a card'}`
+      return `${who} ${verb('cycle', event.player, mode)} ${card}`
     case 'discard':
       return `${who} ${verb('discard', event.player, mode)} ${card || 'a card'}`
     case 'game_over':
