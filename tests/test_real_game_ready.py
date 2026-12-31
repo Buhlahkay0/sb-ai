@@ -13,6 +13,8 @@ READY = [
     "27_ironclad_enemy",
     "28_enemy_base_9",
     "29_two_cards_in_hand",
+    "38_enemy_base_4",
+    "39_ten_mana",
 ]
 
 

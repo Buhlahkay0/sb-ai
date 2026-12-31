@@ -28,6 +28,13 @@ NUMBERS = {
     "29_two_cards_in_hand": (0, 7, 10, 7),
     "30_card_being_played": (1, 8, 10, 6),
     "31_after_card_played": (1, 8, 10, 5),
+    "35_card_poisoned": (4, 0, None, 6),
+    "36_level_4_card": (5, 1, None, 6),
+    "37_one_card_in_hand": (0, 6, 15, 6),
+    "38_enemy_base_4": (9, 10, 15, 4),
+    "39_ten_mana": (10, 11, 15, 3),
+    "40_structure_on_board": (0, 8, 15, 9),
+    "41_enemy_base_8": (11, 12, 13, 8),
 }
 
 
@@ -57,7 +64,7 @@ def test_a_digit_we_have_no_picture_of_is_none(lettering):
 
 
 def write_mana(picture, number):
-    """Paint over my mana and write a different number, since we have no screenshot with 10 or more yet."""
+    """Paint over my mana and write a different number, since we don't have a screenshot of every number."""
     gem = picture[859:887, 456:498]
     gem[:] = np.median(gem, axis=(0, 1))
     digits = [DIGITS["mana"][digit][4:-4] for digit in str(number)]

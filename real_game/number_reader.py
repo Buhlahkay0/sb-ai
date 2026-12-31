@@ -1,7 +1,6 @@
 """Read the numbers on the screen, one digit at a time.
 
-The mana, the bases and the cards use different lettering, so each has its own folder of pictures of 0 to 9. We don't
-have a 4 or an 8 for the bases yet.
+The mana, the bases and the cards use different lettering, so each has its own folder of pictures of 0 to 9.
 """
 
 from pathlib import Path
@@ -17,8 +16,9 @@ DIGIT_CUTOFF = 0.88
 
 # Which digit pictures to use, and where the number is
 SPOTS = {
-    "my_mana": ("mana", TextSpot(452, 855, 50, 36, 20, 26)),
-    "enemy_mana": ("mana", TextSpot(452, 38, 50, 36, 20, 26)),
+    # The gem's edge is almost as bright as the digits and touches the 1 in 10, so only the brightest parts count
+    "my_mana": ("mana", TextSpot(452, 855, 50, 36, 20, 26, cutoff=0.7)),
+    "enemy_mana": ("mana", TextSpot(452, 38, 50, 36, 20, 26, cutoff=0.7)),
     # The bases move a little from board to board, so these areas are bigger
     "my_base": ("base", TextSpot(920, 690, 64, 80, 16, 24, dark_text=True)),
     "enemy_base": ("base", TextSpot(932, 42, 64, 60, 16, 24, dark_text=True)),

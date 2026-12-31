@@ -40,6 +40,14 @@ EXPECTED = {
     "29_two_cards_in_hand": "my_turn",
     "30_card_being_played": "my_turn",
     "31_after_card_played": "my_turn",
+    "35_card_poisoned": "enemy_turn",
+    "36_level_4_card": "enemy_turn",
+    "37_one_card_in_hand": "my_turn",
+    "38_enemy_base_4": "my_turn",
+    "39_ten_mana": "my_turn",
+    "40_structure_on_board": "my_turn",
+    # The button says YOUR TURN for a moment
+    "41_enemy_base_8": None,
 }
 
 # The screenshots show player names, so they aren't in git

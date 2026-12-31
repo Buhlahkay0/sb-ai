@@ -16,6 +16,8 @@ OPENED_CARDS = {
     "22_card_confused": OpenedCard("my", "iceflakes", 1, 4, ["confused"]),
     "23_structure_card_open": OpenedCard("my", "the_hearth", 2, 4, []),
     "24_token_card_open": OpenedCard("enemy", "token_satyrs", None, 1, []),
+    "35_card_poisoned": OpenedCard("my", "acid_greenhorns", 2, 2, ["poisoned"]),
+    "36_level_4_card": OpenedCard("my", "green_prototypes", 4, 4, []),
 }
 
 

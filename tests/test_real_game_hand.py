@@ -24,6 +24,10 @@ HANDS = {
     "32_after_cycling": ["restless_goats", "sparkly_kitties", "wild_saberpaws", "vindicators"],
     "33_three_cards_after_cycling": ["restless_goats", "sparkly_kitties", "vindicators"],
     "34_two_cards_after_cycling": ["restless_goats", "vindicators"],
+    "37_one_card_in_hand": ["copperskin_ranger"],
+    "38_enemy_base_4": ["green_prototypes", "toxic_sacrifice", "brood_sages", "sweetcap_kittens"],
+    "39_ten_mana": ["acid_greenhorns", "copperskin_ranger", "gifted_recruits", "erratic_neglects"],
+    "40_structure_on_board": ["sparkly_kitties"],
 }
 
 

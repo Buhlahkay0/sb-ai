@@ -27,6 +27,8 @@ FACTIONS_SHOWN = {
     "29_two_cards_in_hand": ("Swarm", "Shadowfen"),
     "30_card_being_played": ("Swarm", "Shadowfen"),
     "31_after_card_played": ("Swarm", "Shadowfen"),
+    "39_ten_mana": ("Shadowfen", "Shadowfen"),
+    "40_structure_on_board": ("Shadowfen", "Ironclad"),
 }
 
 HISTORY_OPEN = [
@@ -41,6 +43,13 @@ HISTORY_OPEN = [
     "29_two_cards_in_hand",
     "30_card_being_played",
     "31_after_card_played",
+    "35_card_poisoned",
+    "36_level_4_card",
+    "37_one_card_in_hand",
+    "38_enemy_base_4",
+    "39_ten_mana",
+    "40_structure_on_board",
+    "41_enemy_base_8",
 ]
 
 
@@ -62,7 +71,7 @@ def test_an_unknown_faction_symbol_is_none():
 @needs_screenshots
 @pytest.mark.parametrize("name", EXPECTED)
 def test_history_button(name):
-    if EXPECTED[name] in MATCH_SCREENS:
+    if EXPECTED[name] in MATCH_SCREENS or name in HISTORY_OPEN:
         assert history_is_open(load(name)) == (name in HISTORY_OPEN)
     else:
         assert history_is_open(load(name)) is None

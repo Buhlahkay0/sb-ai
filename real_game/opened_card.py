@@ -40,7 +40,6 @@ class OpenedCard:
 
 
 def load_symbols():
-    # We don't have a picture of poisoned yet, so it shows up as "unknown"
     symbols = {}
     for path in sorted(EFFECT_FOLDER.glob("*.png")):
         symbols[path.stem] = cv2.imread(str(path))
